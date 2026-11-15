@@ -11,6 +11,15 @@ def ffmpeg(args: list) -> None:
         raise RuntimeError("ffmpeg failed:\n" + result.stderr[-2000:])
 
 
+def ffmpeg_log(args: list) -> str:
+    """Run ffmpeg and return what it printed (for filters that report measurements)."""
+    cmd = ["ffmpeg", "-hide_banner", "-nostats", "-y", *[str(a) for a in args]]
+    result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if result.returncode != 0:
+        raise RuntimeError("ffmpeg failed:\n" + result.stderr[-2000:])
+    return result.stderr
+
+
 def probe(path: Path) -> dict:
     cmd = ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)]
     result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")

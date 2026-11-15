@@ -1,7 +1,4 @@
-"""The pipeline: cheap stages first, a budget gate, then the expensive ones.
-
-validate -> voice -> timing -> estimate (gate) -> picture -> assemble -> qc
-"""
+"""The pipeline: cheap stages first, a budget gate, then the expensive ones."""
 import json
 import math
 import os
@@ -11,13 +8,17 @@ import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, ff, providers, qc
+from . import __version__, captions, media, providers, qc
 from .cache import Cache, file_sha256
-from .project import deliverable_name, load, spoken_text
+from .project import caption_name, deliverable_name, load, spoken_text
 from .settings import ROOT, cache_dir, load_settings
 
-STAGES = ["validate", "voice", "timing", "estimate", "picture", "assemble", "qc"]
-ASSEMBLE_RECIPE = 1  # bump when the assembly command changes, so old renders are not reused
+STAGES = ["validate", "voice", "timing", "captions", "mix", "estimate", "picture", "assemble", "qc"]
+
+# Bump a recipe when its ffmpeg command changes, so old cached results are not reused.
+MIX_RECIPE = 1
+ASSEMBLE_RECIPE = 2
+WHATSAPP_RECIPE = 1
 
 
 class Stop(Exception):
@@ -57,30 +58,11 @@ def _link(source: Path, target: Path) -> None:
         shutil.copy2(source, target)
 
 
-def _assemble(out: Path, scenes: list, width: int, height: int, fps: int, encode: dict) -> None:
-    inputs, parts = [], []
-    n = len(scenes)
-    for i, scene in enumerate(scenes):
-        d = scene["duration"]
-        inputs += ["-i", scene["clip"], "-i", scene["voice"]]
-        parts.append(
-            f"[{2 * i}:v]trim=duration={d},setpts=PTS-STARTPTS,"
-            f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
-            f"fps={fps},setsar=1,format=yuv420p[v{i}]")
-        parts.append(
-            f"[{2 * i + 1}:a]aresample=48000,aformat=channel_layouts=stereo,"
-            f"apad=whole_dur={d},atrim=duration={d},asetpts=PTS-STARTPTS[a{i}]")
-    parts.append("".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[v]")
-    parts.append("".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1[a]")
-    ff.ffmpeg([
-        *inputs, "-filter_complex", ";".join(parts), "-map", "[v]", "-map", "[a]",
-        "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
-        "-crf", encode["crf"], "-preset", encode["preset"],
-        "-g", fps // 2, "-bf", 2, "-flags", "+cgop", "-r", fps,
-        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-        "-c:a", "aac", "-b:a", encode["audio_bitrate"], "-ar", 48000,
-        "-movflags", "+faststart", out,
-    ])
+def _check_budget(project: dict, cost: dict, what: str) -> None:
+    for currency in ("usd", "inr"):
+        if cost[currency] > project["budget"][currency]:
+            raise Stop(f"Over budget: {what} would cost {currency.upper()} {cost[currency]}, "
+                       f"but project.yaml allows {project['budget'][currency]}. Nothing was spent on it.", 3)
 
 
 def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) -> dict:
@@ -88,11 +70,22 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     settings = load_settings()
     cache = Cache(cache_dir())
     fps = settings["fps"]
+    tolerance = settings["qc"]["duration_tolerance"]
     last = STAGES.index(until)
-    hits = misses = 0
+    counts = {"hits": 0, "misses": 0}
     spent = {"usd": 0, "inr": 0}
 
-    # 1. validate ---------------------------------------------------------------
+    def fetch(kind, request, ext, produce, cost=None):
+        path, sidecar, cached = cache.fetch(kind, request, ext, produce, cost)
+        counts["hits" if cached else "misses"] += 1
+        if not cached and cost:
+            _add(spent, cost)
+        return path, sidecar, cached
+
+    def done(stage: str) -> bool:
+        return last < STAGES.index(stage) + 1
+
+    # validate ------------------------------------------------------------------
     project = load(project_dir)
     pdir = project["_dir"]
     voice_provider = providers.voice(project["voice"]["provider"], settings)
@@ -102,17 +95,19 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
 
     def finish() -> dict:
         manifest["run"] = {"started": started, "pipeline": __version__, "commit": _git_commit(),
-                           "stopped_after": until, "cache_hits": hits, "cache_misses": misses, "spent": spent}
+                           "stopped_after": until, "cache_hits": counts["hits"],
+                           "cache_misses": counts["misses"], "spent": spent}
         (pdir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
         with open(pdir / "runs.jsonl", "a", encoding="utf-8") as log:
             log.write(json.dumps(manifest["run"]) + "\n")
-        say(f"\ncache: {hits} hits, {misses} misses   spent: USD {spent['usd']}, INR {spent['inr']}")
+        say(f"\ncache: {counts['hits']} hits, {counts['misses']} misses   "
+            f"spent: USD {spent['usd']}, INR {spent['inr']}")
         return manifest
 
-    if last < STAGES.index("voice"):
+    if done("validate"):
         return finish()
 
-    # 2. voice (cheap, so it runs before the gate) --------------------------------
+    # voice (cheap, so it runs before the gate) -----------------------------------
     voice_requests = _voice_requests(project)
     voice_cost = {"usd": 0, "inr": 0}
     for request in voice_requests:
@@ -121,22 +116,19 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
 
     voices = {}
     for request in voice_requests:
-        cost = voice_provider.cost(request)
-        path, sidecar, cached = cache.fetch("voice", request, "wav",
-                                            lambda tmp, r=request: voice_provider.synthesize(r, tmp), cost)
+        path, sidecar, cached = fetch("voice", request, "wav",
+                                      lambda tmp, r=request: voice_provider.synthesize(r, tmp),
+                                      voice_provider.cost(request))
         with wave.open(str(path), "rb") as w:
             seconds = w.getnframes() / w.getframerate()
-        hits, misses = hits + cached, misses + (not cached)
-        if not cached:
-            _add(spent, cost)
         voices[request["scene"]] = {"path": path, "seconds": seconds}
         manifest["voice"].append({"scene": request["scene"], "key": sidecar["key"], "sha256": sidecar["sha256"],
                                   "seconds": round(seconds, 3), "cached": cached, "text": request["text"]})
         say(f"voice     {'HIT ' if cached else 'MISS'} {request['scene']}  {seconds:.2f}s")
-    if last < STAGES.index("timing"):
+    if done("voice"):
         return finish()
 
-    # 3. timing: narration length sizes each scene --------------------------------
+    # timing: narration length sizes each scene -----------------------------------
     pad = settings["voice"]["pad_seconds"]
     timeline, start = [], 0.0
     for scene in project["scenes"]:
@@ -146,23 +138,52 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                          "narration": scene["narration"], "on_screen_text": scene.get("on_screen_text", "")})
         start += duration
     total = round(start, 4)
-    (pdir / "build").mkdir(exist_ok=True)
-    (pdir / "build" / "timeline.json").write_text(
+    build = pdir / "build"
+    build.mkdir(exist_ok=True)
+    (build / "timeline.json").write_text(
         json.dumps({"fps": fps, "duration": total, "scenes": timeline}, indent=2, ensure_ascii=False),
         encoding="utf-8")
     say(f"timing    ok   {total:.2f}s total")
-    if last < STAGES.index("estimate"):
+    if done("timing"):
         return finish()
 
-    # 4. estimate and gate ----------------------------------------------------------
+    # captions: one cue list, written as SRT and WebVTT ---------------------------
+    cues = captions.build_cues(
+        [{"start": slot["start"], "voice_seconds": voices[slot["scene"]]["seconds"], "narration": slot["narration"]}
+         for slot in timeline], settings["captions"])
+    problems = captions.check(cues, total, settings["captions"])
+    if problems:
+        finish()
+        raise Stop("Captions failed their checks: " + "; ".join(problems), 4)
+    caption_files = {"srt": captions.to_srt(cues), "vtt": captions.to_vtt(cues)}
+    for ext, text in caption_files.items():
+        (build / f"captions.{ext}").write_text(text, encoding="utf-8", newline="\n")
+    manifest["captions"] = {"cues": len(cues), "files": ["build/captions.srt", "build/captions.vtt"]}
+    say(f"captions  ok   {len(cues)} cues")
+    if done("captions"):
+        return finish()
+
+    # mix: narration on the timeline, normalised once for every format -------------
+    loudness = settings["loudness"]
+    mix_scenes = [{"duration": slot["duration"], "voice": voices[slot["scene"]]["path"]} for slot in timeline]
+    mix_request = {"recipe": MIX_RECIPE, "loudness": {k: loudness[k] for k in ("target_lufs", "true_peak_db", "range_lu")},
+                   "scenes": [{"duration": slot["duration"], "voice": v["key"]}
+                              for slot, v in zip(timeline, manifest["voice"])]}
+    mix_path, mix_sidecar, cached = fetch("mix", mix_request, "wav",
+                                          lambda tmp: media.build_mix(tmp, mix_scenes, loudness))
+    manifest["mix"] = {"key": mix_sidecar["key"], "sha256": mix_sidecar["sha256"], "cached": cached,
+                       "target_lufs": loudness["target_lufs"]}
+    say(f"mix       {'HIT ' if cached else 'MISS'} normalised to {loudness['target_lufs']} LUFS")
+    if done("mix"):
+        return finish()
+
+    # estimate and gate ---------------------------------------------------------------
     spec = project["picture"]
-    clip_requests = []
-    for scene, slot in zip(project["scenes"], timeline):
-        clip_requests.append({
-            "provider": spec["provider"], "model": spec["model"], "params": spec.get("params", {}),
-            "scene": scene["id"], "prompt": scene["visual"]["prompt"],
-            "seconds": picture_provider.clip_seconds(slot["duration"]), "take": scene.get("picture_take", 1),
-        })
+    clip_requests = [{
+        "provider": spec["provider"], "model": spec["model"], "params": spec.get("params", {}),
+        "scene": scene["id"], "prompt": scene["visual"]["prompt"],
+        "seconds": picture_provider.clip_seconds(slot["duration"]), "take": scene.get("picture_take", 1),
+    } for scene, slot in zip(project["scenes"], timeline)]
     picture_cost = {"usd": 0, "inr": 0}
     for request in clip_requests:
         _add(picture_cost, picture_provider.cost(request))
@@ -175,19 +196,15 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     if (picture_cost["usd"] or picture_cost["inr"]) and not approve:
         finish()
         raise Stop("Picture generation costs money. Re-run with --approve to spend it.", 3)
-    if last < STAGES.index("picture"):
+    if done("estimate"):
         return finish()
 
-    # 5. picture --------------------------------------------------------------------
-    tolerance = settings["qc"]["duration_tolerance"]
+    # picture -------------------------------------------------------------------------
     clips = {}
     for request in clip_requests:
-        cost = picture_provider.cost(request)
-        path, sidecar, cached = cache.fetch("clip", request, "mp4",
-                                            lambda tmp, r=request: picture_provider.generate(r, tmp), cost)
-        hits, misses = hits + cached, misses + (not cached)
-        if not cached:
-            _add(spent, cost)
+        path, sidecar, cached = fetch("clip", request, "mp4",
+                                      lambda tmp, r=request: picture_provider.generate(r, tmp),
+                                      picture_provider.cost(request))
         failures = qc.check_clip(path, request["seconds"], tolerance)
         clips[request["scene"]] = path
         manifest["clips"].append({"scene": request["scene"], "key": sidecar["key"], "sha256": sidecar["sha256"],
@@ -197,51 +214,74 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
         if failures:
             finish()
             raise Stop(f"Clip {request['scene']} failed its checks.", 4)
-    if last < STAGES.index("assemble"):
+    if done("picture"):
         return finish()
 
-    # 6. assemble every format, 7. check every file -----------------------------------
-    scenes = [{"duration": slot["duration"], "clip": clips[slot["scene"]], "voice": voices[slot["scene"]]["path"]}
-              for slot in timeline]
+    # assemble every format, then check every file ---------------------------------------
+    with_qc = not done("assemble")
+    renders_dir = pdir / "renders"
     failed = []
-    for aspect in project["formats"]:
-        width, height = settings["aspects"][aspect]
-        request = {
-            "recipe": ASSEMBLE_RECIPE, "aspect": aspect, "size": [width, height], "fps": fps,
-            "encode": settings["encode"],
-            "scenes": [{"duration": slot["duration"], "clip": c["key"], "voice": v["key"]}
-                       for slot, c, v in zip(timeline, manifest["clips"], manifest["voice"])],
-        }
-        path, sidecar, cached = cache.fetch(
-            "render", request, "mp4",
-            lambda tmp, w=width, h=height: _assemble(tmp, scenes, w, h, fps, settings["encode"]))
-        hits, misses = hits + cached, misses + (not cached)
-        name = deliverable_name(project, aspect, min(width, height))
-        entry = {"format": aspect, "file": f"renders/{name}", "key": sidecar["key"], "sha256": sidecar["sha256"],
-                 "bytes": sidecar["bytes"], "cached": cached}
-        say(f"assemble  {'HIT ' if cached else 'MISS'} {name}")
-        if last >= STAGES.index("qc"):
-            checks = qc.check_deliverable(path, width, height, fps, total, tolerance)
-            problems = {k: v for k, v in checks.items() if v != "ok"}
-            entry["qc"] = {"passed": not problems, "checks": checks}
+
+    def deliver(name: str, path: Path, entry: dict, checks) -> None:
+        """Check one final file; only a passing file reaches renders/."""
+        say(f"assemble  {'HIT ' if entry['cached'] else 'MISS'} {name}")
+        if with_qc:
+            results = checks()
+            problems = {k: v for k, v in results.items() if v != "ok"}
+            entry["qc"] = {"passed": not problems, "checks": results}
             say(f"qc        {'ok  ' if not problems else 'FAIL'} {name}"
                 + "".join(f"\n            {k}: {v}" for k, v in problems.items()))
             if problems:
                 failed.append(name)
-                (pdir / "renders" / name).unlink(missing_ok=True)
+                (renders_dir / name).unlink(missing_ok=True)
             else:
-                _link(path, pdir / "renders" / name)
-                assert file_sha256(pdir / "renders" / name) == sidecar["sha256"]
+                _link(path, renders_dir / name)
+                assert file_sha256(renders_dir / name) == entry["sha256"]
         manifest["deliverables"].append(entry)
+
+    scenes = [{"duration": slot["duration"], "clip": clips[slot["scene"]]} for slot in timeline]
+    renders = {}
+    for aspect in project["formats"]:
+        width, height = settings["aspects"][aspect]
+        request = {"recipe": ASSEMBLE_RECIPE, "aspect": aspect, "size": [width, height], "fps": fps,
+                   "encode": settings["encode"], "mix": mix_sidecar["key"],
+                   "scenes": [{"duration": slot["duration"], "clip": c["key"]}
+                              for slot, c in zip(timeline, manifest["clips"])]}
+        path, sidecar, cached = fetch(
+            "render", request, "mp4",
+            lambda tmp, w=width, h=height: media.assemble(tmp, scenes, mix_path, w, h, fps, settings["encode"]))
+        renders[aspect] = (path, sidecar["key"])
+        name = deliverable_name(project, aspect, min(width, height))
+        deliver(name, path,
+                {"format": aspect, "variant": "", "file": f"renders/{name}", "key": sidecar["key"],
+                 "sha256": sidecar["sha256"], "bytes": sidecar["bytes"], "cached": cached},
+                lambda p=path, w=width, h=height: qc.check_deliverable(p, w, h, fps, total, tolerance, loudness))
+
+    wa = settings["whatsapp"]
+    for aspect in project.get("whatsapp_formats", []):
+        source, source_key = renders[aspect]
+        plan = media.whatsapp_plan(*settings["aspects"][aspect], total, wa)
+        if plan["video_kbps"] < wa["min_video_kbps"]:
+            finish()
+            raise Stop(f"A {total:.0f}s video cannot fit WhatsApp's {wa['max_mb']} MB limit at acceptable quality.", 4)
+        request = {"recipe": WHATSAPP_RECIPE, "source": source_key, "plan": plan, "fps": fps}
+        path, sidecar, cached = fetch("whatsapp", request, "mp4",
+                                      lambda tmp, s=source, p=plan: media.whatsapp(tmp, s, p, fps))
+        name = deliverable_name(project, aspect, wa["short_side"], "whatsapp")
+        deliver(name, path,
+                {"format": aspect, "variant": "whatsapp", "file": f"renders/{name}", "key": sidecar["key"],
+                 "sha256": sidecar["sha256"], "bytes": sidecar["bytes"], "cached": cached},
+                lambda p=path, pl=plan: qc.check_deliverable(
+                    p, pl["width"], pl["height"], fps, total, tolerance, loudness,
+                    profile="Main", b_frames=False, max_bytes=wa["max_mb"] * 1024 * 1024))
+
+    if with_qc and not failed:
+        for ext, text in caption_files.items():
+            name = caption_name(project, ext)
+            (renders_dir / name).write_text(text, encoding="utf-8", newline="\n")
+            manifest["captions"]["files"].append(f"renders/{name}")
 
     finish()
     if failed:
         raise Stop("Failed checks, not released: " + ", ".join(failed), 4)
     return manifest
-
-
-def _check_budget(project: dict, cost: dict, what: str) -> None:
-    for currency in ("usd", "inr"):
-        if cost[currency] > project["budget"][currency]:
-            raise Stop(f"Over budget: {what} would cost {currency.upper()} {cost[currency]}, "
-                       f"but project.yaml allows {project['budget'][currency]}. Nothing was spent on it.", 3)

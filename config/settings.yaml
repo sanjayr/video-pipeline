@@ -22,5 +22,27 @@ encode:
   preset: medium
   audio_bitrate: 192k
 
+# Loudness of the final mix. -14 LUFS is the common social/streaming convention
+# (not an official platform figure); broadcast (EBU R 128) is -23.
+loudness:
+  target_lufs: -14
+  true_peak_db: -1.0
+  range_lu: 11
+  tolerance_lu: 1.0       # allowed difference when a final file is checked
+
+# Netflix English style guide limits; revisit per language for Indian scripts.
+captions:
+  max_chars_per_line: 42
+  max_lines: 2
+
+# WhatsApp: 16 MB cap, H.264 Main profile without B-frames (Android clients).
+whatsapp:
+  short_side: 720
+  max_mb: 16
+  fill: 0.92              # aim below the cap to leave room for container overhead
+  max_video_kbps: 2500
+  min_video_kbps: 250     # below this the video is too long to send at usable quality
+  audio_kbps: 96
+
 qc:
   duration_tolerance: 0.1   # seconds

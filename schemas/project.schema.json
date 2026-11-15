@@ -15,6 +15,11 @@
       "type": "array", "minItems": 1, "uniqueItems": true,
       "items": {"enum": ["16x9", "9x16", "4x5", "1x1"]}
     },
+    "whatsapp_formats": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["16x9", "9x16", "4x5", "1x1"]},
+      "description": "Formats that also get an under-16 MB WhatsApp version; each must be in formats"
+    },
     "budget": {
       "type": "object", "additionalProperties": false,
       "required": ["usd", "inr"],

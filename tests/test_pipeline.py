@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from pipeline import captions, media
 from pipeline.project import ProjectError, deliverable_name, load, spoken_text
 from pipeline.run import Stop, run
 from pipeline.settings import ROOT
@@ -34,13 +35,22 @@ def quiet(*_):
 
 def test_second_run_is_all_cache_hits(project):
     first = run(project, say=quiet)
-    assert first["run"]["cache_misses"] == 6 and first["run"]["cache_hits"] == 0
+    assert first["run"]["cache_misses"] == 10 and first["run"]["cache_hits"] == 0
     assert all(d["qc"]["passed"] for d in first["deliverables"])
     assert (project / "renders" / "fixture_test5_v001_16x9_en-IN_1080p.mp4").is_file()
-    assert (project / "renders" / "fixture_test5_v001_9x16_en-IN_1080p.mp4").is_file()
+    names = sorted(p.name for p in (project / "renders").iterdir())
+    assert names == [
+        "fixture_test5_v001_16x9_en-IN_1080p.mp4", "fixture_test5_v001_1x1_en-IN_1080p.mp4",
+        "fixture_test5_v001_4x5_en-IN_1080p.mp4", "fixture_test5_v001_9x16_en-IN_1080p.mp4",
+        "fixture_test5_v001_9x16_en-IN_720p_whatsapp.mp4",
+        "fixture_test5_v001_en-IN.srt", "fixture_test5_v001_en-IN.vtt",
+    ]
+    whatsapp = first["deliverables"][-1]
+    assert whatsapp["variant"] == "whatsapp" and whatsapp["qc"]["checks"]["no_b_frames"] == "ok"
+    assert all(d["qc"]["checks"]["loudness"] == "ok" for d in first["deliverables"])
 
     second = run(project, say=quiet)
-    assert second["run"]["cache_misses"] == 0 and second["run"]["cache_hits"] == 6
+    assert second["run"]["cache_misses"] == 0 and second["run"]["cache_hits"] == 10
     assert [d["sha256"] for d in second["deliverables"]] == [d["sha256"] for d in first["deliverables"]]
 
 
@@ -86,6 +96,12 @@ def test_invalid_project_is_rejected(project):
     assert "language" in str(error.value) and "product" in str(error.value)
 
 
+def test_whatsapp_format_must_be_a_listed_format(project):
+    edit(project, lambda d: d.update(formats=["16x9"], whatsapp_formats=["9x16"]))
+    with pytest.raises(ProjectError, match="whatsapp_formats: 9x16"):
+        load(project)
+
+
 def test_duplicate_scene_ids_are_rejected(project):
     edit(project, lambda d: d["scenes"][1].update(id="s01"))
     with pytest.raises(ProjectError, match="duplicate id s01"):
@@ -102,3 +118,35 @@ def test_pronunciation_changes_speech_not_captions():
 def test_deliverable_names():
     project = {"product": "finshield", "cut": "promo60", "version": 3, "language": "kn-IN"}
     assert deliverable_name(project, "9x16", 1080, "whatsapp") == "finshield_promo60_v003_9x16_kn-IN_1080p_whatsapp.mp4"
+
+
+CAPTIONS = {"max_chars_per_line": 42, "max_lines": 2}
+
+
+def test_long_narration_is_split_into_timed_cues():
+    narration = ("FinShield watches every bank login, flags unusual activity within seconds, "
+                 "and sends your chartered accountant a clear report before the month closes.")
+    cues = captions.build_cues([{"start": 10.0, "voice_seconds": 9.0, "narration": narration}], CAPTIONS)
+    assert len(cues) == 2 and all(len(line) <= 42 for c in cues for line in c["lines"])
+    assert " ".join(line for c in cues for line in c["lines"]) == narration
+    assert cues[0]["start"] == 10.0 and cues[0]["end"] == cues[1]["start"] and cues[1]["end"] == 19.0
+    assert captions.check(cues, 20.0, CAPTIONS) == []
+    assert captions.check(cues, 16.0, CAPTIONS) == ["cue 2 ends after the video"]
+
+
+def test_caption_files():
+    cues = [{"start": 0.0, "end": 2.2, "lines": ["ನಮಸ್ಕಾರ", "second line"]}, {"start": 3661.5, "end": 3662.0, "lines": ["x"]}]
+    assert captions.to_srt(cues).splitlines() == [
+        "1", "00:00:00,000 --> 00:00:02,200", "ನಮಸ್ಕಾರ", "second line", "",
+        "2", "01:01:01,500 --> 01:01:02,000", "x"]
+    assert captions.to_vtt(cues).splitlines()[:4] == [
+        "WEBVTT", "", "00:00:00.000 --> 00:00:02.200", "ನಮಸ್ಕಾರ"]
+
+
+def test_whatsapp_bitrate_shrinks_with_length():
+    config = {"short_side": 720, "max_mb": 16, "fill": 0.92, "max_video_kbps": 2500, "audio_kbps": 96}
+    short = media.whatsapp_plan(1080, 1920, 20, config)
+    long = media.whatsapp_plan(1920, 1080, 240, config)
+    assert (short["width"], short["height"], short["video_kbps"]) == (720, 1280, 2500)
+    assert (long["width"], long["height"]) == (1280, 720)
+    assert (long["video_kbps"] + long["audio_kbps"]) * 1000 / 8 * 240 < 16 * 1024 * 1024 * 0.93

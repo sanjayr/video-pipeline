@@ -8,9 +8,9 @@ reviews output - it does not call paid APIs itself.
 
 - `vp validate projects\<name>` - check a project file, generate nothing
 - `vp run projects\<name>` - run all stages; unchanged work comes from the cache
-- `vp run projects\<name> --until timing` - stop early (stages: validate, voice, timing, estimate, picture, assemble, qc)
+- `vp run projects\<name> --until timing` - stop early (stages: validate, voice, timing, captions, mix, estimate, picture, assemble, qc)
 - `vp run projects\<name> --approve` - allow paid picture generation, still capped by `budget`
-- `.venv\Scripts\python.exe -m pytest -q` - tests (about 30 s, no paid calls)
+- `.venv\Scripts\python.exe -m pytest -q` - tests (about a minute, no paid calls)
 
 `vp.cmd` uses the project's own environment in `.venv`. From Git Bash: `./.venv/Scripts/python.exe -m pipeline ...`.
 
@@ -22,12 +22,13 @@ reviews output - it does not call paid APIs itself.
 - Never hand-edit `build/timeline.json`, `manifest.json` or file names in `renders/`; they are generated.
 - Volatile numbers (canvas sizes, encode settings, tolerances) belong in `config/settings.yaml`, not in code.
 - A new provider is one class in `pipeline/providers/` plus a registry line; model IDs stay in `project.yaml`.
-- If `_assemble` changes, bump `ASSEMBLE_RECIPE` in `pipeline/run.py` so old renders are not reused.
+- If an ffmpeg job in `pipeline/media.py` changes, bump its `*_RECIPE` number in `pipeline/run.py` so old cached results are not reused.
 - This machine has 8 GB RAM: run one heavy job (ffmpeg, Remotion) at a time.
 
 ## Layout
 
 - `projects/<name>/project.yaml` - the only file a person edits for a video
-- `projects/<name>/renders/` - final files (git-ignored; they go to GitHub Releases later)
+- `projects/<name>/build/` - generated timeline and master captions (tracked in git)
+- `projects/<name>/renders/` - final videos and caption files (git-ignored; they go to GitHub Releases later)
 - `cache/` - every generated voice line, clip and render, stored by a hash of its inputs (git-ignored)
 - `schemas/project.schema.json` - what a valid project file looks like
