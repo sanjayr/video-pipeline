@@ -46,3 +46,8 @@ whatsapp:
 
 qc:
   duration_tolerance: 0.1   # seconds
+
+# Where `vp backup` copies the cache and a bundle of the repository. Local folders only
+# for now, e.g. an external disk: ["E:/VideoPipelineBackup"]. Unplug the disk afterwards.
+backup:
+  destinations: []

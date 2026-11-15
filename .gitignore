@@ -19,3 +19,4 @@ projects/*/renders/
 
 # per-run log (manifest.json and build/timeline.json ARE tracked)
 projects/*/runs.jsonl
+restore-*/

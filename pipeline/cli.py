@@ -3,8 +3,24 @@ from pathlib import Path
 
 import click
 
+from . import backup as backup_module
+from . import release as release_module
 from .project import ProjectError, load
 from .run import STAGES, Stop, run
+from .settings import load_settings
+
+PROJECT = click.argument("project", type=click.Path(exists=True, file_okay=False, path_type=Path))
+
+
+def _guarded(action):
+    try:
+        return action()
+    except ProjectError as error:
+        click.echo(str(error), err=True)
+        sys.exit(2)
+    except Stop as stop:
+        click.echo(f"\nSTOPPED: {stop}", err=True)
+        sys.exit(stop.code)
 
 
 @click.group()
@@ -30,11 +46,37 @@ def validate(project):
 @click.option("--approve", is_flag=True, help="Allow paid picture generation (still capped by the budget).")
 def run_command(project, until, approve):
     """Run the pipeline. Unchanged work is reused from the cache."""
-    try:
-        run(project, until=until, approve=approve, say=click.echo)
-    except ProjectError as error:
-        click.echo(str(error), err=True)
+    _guarded(lambda: run(project, until=until, approve=approve, say=click.echo))
+
+
+@main.command()
+@PROJECT
+def release(project):
+    """Publish this video version as a GitHub Release with every format and checksums."""
+    _guarded(lambda: release_module.release(project, say=click.echo))
+
+
+@main.command(name="verify-release")
+@PROJECT
+def verify_release(project):
+    """Restore test: download the release from GitHub and compare checksums."""
+    _guarded(lambda: release_module.verify_release(project, say=click.echo))
+
+
+@main.command()
+def catalogue():
+    """Rebuild CATALOGUE.md from the release records."""
+    click.echo(f"catalogue {release_module.write_catalogue()} releases listed in CATALOGUE.md")
+
+
+@main.command()
+@click.option("--verify-all", is_flag=True, help="Re-read every file already at the destination and check it.")
+def backup(verify_all):
+    """Copy the cache and a bundle of the repository to each backup destination."""
+    destinations = load_settings()["backup"]["destinations"]
+    if not destinations:
+        click.echo("No backup destination is set. Add one under `backup: destinations:` in config/settings.yaml.",
+                   err=True)
         sys.exit(2)
-    except Stop as stop:
-        click.echo(f"\nSTOPPED: {stop}", err=True)
-        sys.exit(stop.code)
+    if not backup_module.backup(destinations, verify_all, say=click.echo):
+        sys.exit(6)

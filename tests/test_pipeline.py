@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from pipeline import captions, media
+from pipeline import backup, captions, media, release
 from pipeline.project import ProjectError, deliverable_name, load, spoken_text
 from pipeline.run import Stop, run
 from pipeline.settings import ROOT
@@ -150,3 +150,42 @@ def test_whatsapp_bitrate_shrinks_with_length():
     assert (short["width"], short["height"], short["video_kbps"]) == (720, 1280, 2500)
     assert (long["width"], long["height"]) == (1280, 720)
     assert (long["video_kbps"] + long["audio_kbps"]) * 1000 / 8 * 240 < 16 * 1024 * 1024 * 0.93
+
+
+def test_backup_copies_verifies_and_detects_corruption(project, tmp_path):
+    run(project, until="picture", say=quiet)
+    destination = tmp_path / "disk"
+    destination.mkdir()
+    first = backup.backup_to(destination, say=quiet)
+    assert first["copied"] == 10 and first["problems"] == []          # 5 media files + 5 sidecars
+    assert (destination / "repo" / f"{ROOT.name}.bundle").is_file()
+
+    second = backup.backup_to(destination, verify_all=True, say=quiet)
+    assert second["copied"] == 0 and second["present"] == 10 and second["problems"] == []
+
+    clip = next((destination / "cache" / "clip").rglob("*.mp4"))
+    data = bytearray(clip.read_bytes())
+    data[-1] ^= 0xFF                                                   # same size, different bytes
+    clip.write_bytes(bytes(data))
+    third = backup.backup_to(destination, verify_all=True, say=quiet)
+    assert len(third["problems"]) == 1 and "corrupt" in third["problems"][0]
+
+
+def test_unconnected_backup_drive_is_reported(project):
+    assert backup.backup(["Q:/nowhere"], say=quiet) is False
+
+
+def test_checksums_and_catalogue():
+    assets = [{"name": "a_16x9.mp4", "bytes": 1, "sha256": "ab" * 32, "format": "16x9", "variant": ""},
+              {"name": "a_9x16_wa.mp4", "bytes": 1, "sha256": "cd" * 32, "format": "9x16", "variant": "whatsapp"},
+              {"name": "a.srt", "bytes": 1, "sha256": "ef" * 32}]
+    assert release.checksums(assets).splitlines()[0] == "ab" * 32 + "  a_16x9.mp4"
+    record = {"product": "finshield", "cut": "promo60", "version": 3, "language": "kn-IN", "duration": 60.0,
+              "released": "2026-11-15T10:00:00+00:00", "tag": "finshield-promo60-v003-kn-IN",
+              "url": "https://example.test/r", "assets": assets}
+    older = dict(record, version=2, tag="finshield-promo60-v002-kn-IN")
+    rows = release.catalogue([older, record]).splitlines()[6:]
+    assert rows[0] == ("| finshield | promo60 | v003 | kn-IN | 2026-11-15 | 60s | 16x9, 9x16 whatsapp "
+                       "| [finshield-promo60-v003-kn-IN](https://example.test/r) |")
+    assert "v002" in rows[1]
+    assert release.tag_for({"product": "finshield", "cut": "promo60", "version": 3, "language": "kn-IN"})         == "finshield-promo60-v003-kn-IN"
