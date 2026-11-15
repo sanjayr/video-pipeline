@@ -4,10 +4,12 @@ Voice provider:   cost(request) -> {"usd","inr"};  synthesize(request, out_wav)
 Picture provider: cost(request) -> {"usd","inr"};  clip_seconds(wanted) -> seconds the
                   provider will actually deliver;  generate(request, out_mp4)
 """
-from . import dryrun, fal, sarvam
+from . import dryrun, fal, flow, sarvam
 
 VOICE = {"dryrun": dryrun.DryRunVoice, "sarvam": sarvam.SarvamVoice}
-PICTURE = {"dryrun": dryrun.DryRunPicture, "fal": fal.FalPicture}
+# A picture provider with `needs_still = True` (Google Flow) makes each clip from an image the owner approved
+# first: it also has image(request, out_jpg), and its generate() takes that image as `still`.
+PICTURE = {"dryrun": dryrun.DryRunPicture, "fal": fal.FalPicture, "flow": flow.FlowPicture}
 
 
 def voice(name: str, settings: dict):

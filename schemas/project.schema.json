@@ -130,15 +130,56 @@
           "visual": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "prompt"
-            ],
             "properties": {
               "prompt": {
                 "type": "string",
                 "minLength": 1
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Your own image or video for this scene, path relative to the project folder"
+              },
+              "still": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The approved image this scene's AI clip is made from (Google Flow), path relative to the project folder"
+              },
+              "design": {
+                "type": "object",
+                "required": [
+                  "template"
+                ],
+                "properties": {
+                  "template": {
+                    "enum": [
+                      "title",
+                      "bullets",
+                      "stat",
+                      "screenshot"
+                    ]
+                  }
+                },
+                "description": "An animated scene drawn in code: template plus its text fields (checked by pipeline/designed.py)"
               }
-            }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "prompt"
+                ]
+              },
+              {
+                "required": [
+                  "file"
+                ]
+              },
+              {
+                "required": [
+                  "design"
+                ]
+              }
+            ]
           },
           "on_screen_text": {
             "type": "string"
@@ -156,6 +197,33 @@
             "type": "integer",
             "minimum": 1,
             "description": "Raise to re-roll this clip without overwriting the old take"
+          },
+          "cast": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Names of the video's characters who appear in this scene (Google Flow keeps them looking the same)"
+          },
+          "direction": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "camera": { "type": "string", "minLength": 1 },
+              "movement": { "type": "string", "minLength": 1 },
+              "lighting": { "type": "string", "minLength": 1 },
+              "environment": { "type": "string", "minLength": 1 },
+              "characters": { "type": "string", "minLength": 1 }
+            },
+            "description": "Storyboard direction; added to the description sent to the AI video model (see pipeline/project.py picture_prompt)"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Production notes for people; never sent anywhere"
+          },
+          "approved": {
+            "type": "boolean",
+            "description": "Approved in the Storyboard: the website locks the scene against edits until it is unlocked"
           }
         }
       }
@@ -220,6 +288,91 @@
           "maximum": 10
         }
       }
+    },
+    "caption_style": {
+      "enum": [
+        "plain",
+        "highlight"
+      ],
+      "description": "How burned-in captions look: whole caption, or one word lit at a time"
+    },
+    "brand_kit": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Folder name under brands/; supplies logo, colours and end card unless the project sets its own"
+    },
+    "music": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "volume_db": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": 0
+        }
+      },
+      "description": "Background music you have the right to use; lowered automatically under the voice"
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      },
+      "description": "People who recur in the video. Google Flow makes each one once, then scenes cast them by name"
+    },
+    "thumbnail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "texts": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["headline"],
+            "properties": {
+              "headline": { "type": "string", "minLength": 1 },
+              "cta": { "type": "string" }
+            }
+          },
+          "description": "Words for the sample thumbnails, in order; samples without an entry get words from the title, end card and narration"
+        },
+        "choice": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Which of the five samples is this video's thumbnail"
+        },
+        "in_video": {
+          "type": "boolean",
+          "description": "Show the chosen thumbnail at the start of the video, before the first scene"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3,
+          "description": "How long the opening thumbnail stays on screen"
+        }
+      },
+      "description": "Five sample thumbnails are drawn on every build; this chooses one and can put it in the video"
+    },
+    "english_mix": {
+      "type": "boolean",
+      "description": "Narration mixes the language with everyday English (Hinglish, Kanglish and so on)"
     }
   },
   "$defs": {

@@ -1,0 +1,2 @@
+{"scene": "s01", "key": "d9926023bdfa66e0188bca58eaa20deebd78ef96146d4ebe79c88e2367a6316d", "provider": "dryrun", "seconds": 3.5667, "created": "2026-11-15T06:16:21+00:00", "cost": {"usd": 0.0, "inr": 0}, "model": "card", "prompt": "Sales team around a laptop", "take": 1}
+{"scene": "s02", "key": "1a130783902565874d9fc9f6519750c9b44941249d78f34530b5ce155fd82acf", "provider": "dryrun", "seconds": 1.8333, "created": "2026-11-15T06:16:24+00:00", "cost": {"usd": 0.0, "inr": 0}, "model": "card", "prompt": "End card", "take": 1}

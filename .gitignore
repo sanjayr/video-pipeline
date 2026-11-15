@@ -19,4 +19,17 @@ projects/*/renders/
 
 # per-run log (manifest.json and build/timeline.json ARE tracked)
 projects/*/runs.jsonl
+# choices made on the website for this computer only (backup folders)
+config/studio.json
 restore-*/
+
+# website source (ui/): npm leftovers only; the built site in pipeline/static IS tracked
+ui/node_modules/
+ui/dist/
+ui/.vite/
+ui/*.tsbuildinfo
+npm-debug.log*
+
+# designed scenes (designed/): the Remotion packages, its browser and the reusable bundle are fetched or rebuilt
+designed/node_modules/
+designed/.bundle/

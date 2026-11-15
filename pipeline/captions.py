@@ -64,3 +64,25 @@ def check(cues: list, total: float, config: dict) -> list:
                 failures.append(f"cue {i} line is {len(line)} characters: {line}")
         previous_end = cue["end"]
     return failures
+
+
+def states(cues: list, style: str) -> list:
+    """What is on screen when: [(start, end, (text, highlighted word index or None))].
+
+    "plain" shows each cue whole. "highlight" lights one word at a time; each word's share of
+    the cue's time is in proportion to its length, which is an estimate, not measured speech.
+    """
+    result = []
+    for cue in cues:
+        text = " ".join(cue["lines"])
+        if style != "highlight":
+            result.append((cue["start"], cue["end"], (text, None)))
+            continue
+        words = text.split()
+        weights = [len(word) + 1 for word in words]
+        at = cue["start"]
+        for i, weight in enumerate(weights):
+            length = (cue["end"] - cue["start"]) * weight / sum(weights)
+            result.append((round(at, 3), round(at + length, 3), (text, i)))
+            at += length
+    return result

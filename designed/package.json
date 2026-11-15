@@ -1,0 +1,21 @@
+{
+  "name": "ai-video-studio-designed",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Designed scenes: short animated clips drawn in code with Remotion.",
+  "scripts": {
+    "render": "node render.mjs",
+    "typecheck": "node ../ui/node_modules/typescript/bin/tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.543",
+    "@remotion/renderer": "4.0.543",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.543"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0"
+  }
+}

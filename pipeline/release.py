@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .cache import file_sha256
-from .project import load
+from .project import language_label, load
 from .run import Stop, run
 from .settings import ROOT, cache_dir
 
@@ -24,7 +24,7 @@ def _cmd(args: list, check: bool = True) -> subprocess.CompletedProcess:
 
 
 def tag_for(project: dict) -> str:
-    return f"{project['product']}-{project['cut']}-v{project['version']:03d}-{project['language']}"
+    return f"{project['product']}-{project['cut']}-v{project['version']:03d}-{language_label(project)}"
 
 
 def record_path(project: dict) -> Path:
@@ -67,6 +67,9 @@ def release(project_dir: Path, say=print) -> dict:
 
     files = [pdir / d["file"] for d in manifest["deliverables"]]
     files += [pdir / f for f in manifest["captions"]["files"] if f.startswith("renders/")]
+    # The chosen thumbnail is published with the video; all five samples when none has been chosen.
+    choice = project.get("thumbnail", {}).get("choice")
+    files += [pdir / t["file"] for t in manifest.get("thumbnails", []) if choice in (None, t["number"])]
     assets = [{"name": f.name, "bytes": f.stat().st_size, "sha256": file_sha256(f)} for f in files]
     for asset, entry in zip(assets, manifest["deliverables"]):
         asset.update(format=entry["format"], variant=entry["variant"])

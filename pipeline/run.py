@@ -8,9 +8,10 @@ import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, captions, graphics, media, providers, qc
+from . import __version__, captions, designed, ff, graphics, media, providers, qc
 from .cache import Cache, file_sha256, request_key
-from .project import caption_name, deliverable_name, load, spoken_text
+from .project import (caption_name, character_request, deliverable_name, load, picture_aspect, picture_prompt,
+                      spoken_text, still_request, thumbnail_name, thumbnail_texts)
 from .settings import ROOT, cache_dir, load_settings
 
 STAGES = ["validate", "voice", "timing", "captions", "mix", "estimate", "picture", "assemble", "qc"]
@@ -18,8 +19,11 @@ STAGES = ["validate", "voice", "timing", "captions", "mix", "estimate", "picture
 # Bump a recipe when its ffmpeg command changes, so old cached results are not reused.
 MIX_RECIPE = 1
 ASSEMBLE_RECIPE = 2
-GRAPHICS_RECIPE = 1
+GRAPHICS_RECIPE = 2
+OWN_MEDIA_RECIPE = 1
+DESIGNED_RECIPE = 1
 WHATSAPP_RECIPE = 1
+THUMBNAIL_RECIPE = 1  # bump when a thumbnail layout in pipeline/graphics.py changes
 
 
 class Stop(Exception):
@@ -40,6 +44,11 @@ def _git_commit() -> str:
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
+def voice_requests(project: dict) -> list:
+    """What is asked of the voice provider for each scene of a loaded project, in order."""
+    return _voice_requests(project)
+
+
 def _voice_requests(project: dict) -> list:
     spec = project["voice"]
     return [{
@@ -57,6 +66,121 @@ def _link(source: Path, target: Path) -> None:
         os.link(source, target)
     except OSError:
         shutil.copy2(source, target)
+
+
+def _history(project_dir: Path, name: str) -> list:
+    log = Path(project_dir) / name
+    if not log.is_file():
+        return []
+    return [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def clip_history(project_dir: Path) -> list:
+    """Every clip this project has used, oldest first: the lines of clips.jsonl."""
+    return _history(project_dir, "clips.jsonl")
+
+
+def voice_history(project_dir: Path) -> list:
+    """Every voice line this project has used, oldest first: the lines of voices.jsonl."""
+    return _history(project_dir, "voices.jsonl")
+
+
+def _remember(project_dir: Path, name: str, entry: dict) -> None:
+    """Note a clip or voice line in the project's history (once), so earlier takes can be found and chosen again."""
+    if any(old["key"] == entry["key"] for old in _history(project_dir, name)):
+        return
+    with open(Path(project_dir) / name, "a", encoding="utf-8") as log:
+        log.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def _remember_clip(project_dir: Path, request: dict, sidecar: dict) -> None:
+    entry = {"scene": request["scene"], "key": sidecar["key"], "provider": request["provider"],
+             "seconds": request["seconds"], "created": sidecar["created"], "cost": sidecar["cost"]}
+    entry.update({k: request[k] for k in ("model", "prompt", "take", "still", "cast") if k in request})
+    _remember(project_dir, "clips.jsonl", entry)
+
+
+def image_history(project_dir: Path) -> list:
+    """Every still image made for this project's scenes, oldest first: the lines of images.jsonl."""
+    return _history(project_dir, "images.jsonl")
+
+
+def character_history(project_dir: Path) -> list:
+    """Every character made in Google Flow for this project, oldest first: the lines of characters.jsonl."""
+    return _history(project_dir, "characters.jsonl")
+
+
+def make_characters(project_dir: Path, names: list | None = None, say=print) -> list:
+    """Make the video's characters in Google Flow, so scenes can cast them by name.
+
+    names: which ones; None means every character not made yet with its present description.
+    Flow keeps a character inside the Flow project that is open, so later images and clips
+    must be made with that same Flow project open."""
+    settings = load_settings()
+    project = load(project_dir)
+    provider = providers.picture(project["picture"]["provider"], settings)
+    if not hasattr(provider, "character"):
+        raise Stop("Characters are made by Google Flow. Choose Google Flow on this video's Scenes tab first.", 2)
+    cache = Cache(cache_dir())
+    done = {(e["name"], e["prompt"]) for e in character_history(project_dir)}
+    made = []
+    for character in project.get("characters", []):
+        request = character_request(character)
+        if names is None and (request["name"], request["prompt"]) in done or names is not None and character["name"] not in names:
+            continue
+        try:
+            path, sidecar, cached = cache.fetch("character", request, "jpg", lambda tmp, r=request: provider.character(r, tmp))
+        except Exception as error:
+            if "already exists" in str(error):  # Flow has it under this name already: it can be cast as it is
+                say(f"character HIT  {character['name']}  already in the open Flow project")
+                continue
+            raise Stop(f"Character {character['name']}: {error}", 4) from error
+        _remember(project_dir, "characters.jsonl", {**request, "key": sidecar["key"], "created": sidecar["created"]})
+        made.append(sidecar["key"])
+        say(f"character {'HIT ' if cached else 'MISS'} {character['name']}")
+    say(f"\n{len(made)} character(s) ready")
+    return made
+
+
+def make_images(project_dir: Path, scenes: list | None = None, again: bool = False, say=print) -> list:
+    """Make a still image for scenes that get an AI clip, with the provider that needs one (Google Flow).
+
+    scenes: ids to make an image for; None means every such scene that has no approved image yet.
+    again: make one more take even where an image for the same description already exists.
+    Nothing in project.yaml changes: the owner approves an image afterwards."""
+    settings = load_settings()
+    project = load(project_dir)
+    provider = providers.picture(project["picture"]["provider"], settings)
+    if not getattr(provider, "needs_still", False):
+        raise Stop("This video's AI video option makes clips straight from the description. "
+                   "Choose Google Flow on its Scenes tab to make and approve an image first.", 2)
+    cache = Cache(cache_dir())
+    history = image_history(project_dir)
+    made = []
+    for scene in project["scenes"]:
+        visual = scene["visual"]
+        if "file" in visual or "design" in visual or "prompt" not in visual:
+            continue
+        if scenes is None and "still" in visual or scenes is not None and scene["id"] not in scenes:
+            continue
+        wanted = still_request(project, scene, settings, 1)
+        same = [e["take"] for e in history if e["scene"] == scene["id"]
+                and all(e.get(k) == wanted.get(k) for k in ("model", "prompt", "aspect", "cast"))]
+        if same and not again and scenes is None:
+            say(f"image     HIT  {scene['id']}  already has an image waiting for approval")
+            continue
+        request = {**wanted, "take": max(same) + 1 if same else 1}
+        try:
+            path, sidecar, cached = cache.fetch(
+                "image", request, "jpg",
+                lambda tmp, r=request: provider.image({**r, "folder": f"video-studio-{project_dir.name}"}, tmp))
+        except Exception as error:
+            raise Stop(f"Scene {project['scenes'].index(scene) + 1}: {error}", 4) from error
+        _remember(project_dir, "images.jsonl", {**request, "key": sidecar["key"], "created": sidecar["created"]})
+        made.append(sidecar["key"])
+        say(f"image     {'HIT ' if cached else 'MISS'} {scene['id']}  take {request['take']}")
+    say(f"\n{len(made)} image(s) ready to look at")
+    return made
 
 
 def _check_budget(project: dict, cost: dict, what: str) -> None:
@@ -129,6 +253,8 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
         with wave.open(str(path), "rb") as w:
             seconds = w.getnframes() / w.getframerate()
         voices[request["scene"]] = {"path": path, "seconds": seconds}
+        _remember(pdir, "voices.jsonl", {**request, "key": sidecar["key"], "seconds": round(seconds, 3),
+                                         "created": sidecar["created"], "cost": sidecar["cost"]})
         manifest["voice"].append({"scene": request["scene"], "key": sidecar["key"], "sha256": sidecar["sha256"],
                                   "seconds": round(seconds, 3), "cached": cached, "text": request["text"]})
         say(f"voice     {'HIT ' if cached else 'MISS'} {request['scene']}  {seconds:.2f}s")
@@ -137,7 +263,11 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
 
     # timing: narration length sizes each scene -----------------------------------
     pad = settings["voice"]["pad_seconds"]
-    timeline, start = [], 0.0
+    thumb = project.get("thumbnail", {})
+    # The chosen thumbnail can open the video: the scenes, voice and captions then start after it.
+    head = thumb.get("seconds", settings["thumbnails"]["opening_seconds"]) if thumb.get("in_video") else 0
+    head = math.ceil(round(head * fps, 6)) / fps
+    timeline, start = [], head
     for scene in project["scenes"]:
         wanted = max(scene.get("min_duration", 0), voices[scene["id"]]["seconds"] + pad)
         duration = math.ceil(round(wanted * fps, 6)) / fps  # whole frames
@@ -152,6 +282,7 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     build.mkdir(exist_ok=True)
     (build / "timeline.json").write_text(
         json.dumps({"fps": fps, "duration": total, "scenes": timeline,
+                    **({"opening": {"start": 0, "duration": head}} if head else {}),
                     **({"end_card": {"start": scenes_end, "duration": end_seconds}} if card else {})},
                    indent=2, ensure_ascii=False),
         encoding="utf-8")
@@ -183,8 +314,17 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                               for slot, v in zip(timeline, manifest["voice"])]}
     if end_seconds:
         mix_request["tail"] = end_seconds
+    if head:
+        mix_request["head"] = head
+    music = None
+    if project.get("music"):
+        music = {"path": pdir / project["music"]["file"],
+                 "volume_db": project["music"].get("volume_db", settings["music"]["volume_db"]),
+                 "duck": settings["music"]["duck_ratio"]}
+        mix_request["music"] = {"file": file_sha256(music["path"]), "volume_db": music["volume_db"],
+                                "duck": music["duck"]}
     mix_path, mix_sidecar, cached = fetch("mix", mix_request, "wav",
-                                          lambda tmp: media.build_mix(tmp, mix_scenes, loudness, end_seconds))
+                                          lambda tmp: media.build_mix(tmp, mix_scenes, loudness, end_seconds, music, head))
     manifest["mix"] = {"key": mix_sidecar["key"], "sha256": mix_sidecar["sha256"], "cached": cached,
                        "target_lufs": loudness["target_lufs"]}
     say(f"mix       {'HIT ' if cached else 'MISS'} normalised to {loudness['target_lufs']} LUFS")
@@ -193,19 +333,55 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
 
     # estimate and gate ---------------------------------------------------------------
     spec = project["picture"]
-    try:
-        clip_seconds = [picture_provider.clip_seconds(slot["duration"]) for slot in timeline]
-    except ValueError as error:
-        finish()
-        raise Stop(str(error), 4) from error
-    clip_requests = [{
-        "provider": spec["provider"], "model": spec["model"], "params": spec.get("params", {}),
-        "scene": scene["id"], "prompt": scene["visual"]["prompt"],
-        "seconds": seconds, "take": scene.get("picture_take", 1),
-    } for scene, seconds in zip(project["scenes"], clip_seconds)]
+    clip_requests, own_files, stills = [], {}, {}
+    for scene, slot in zip(project["scenes"], timeline):
+        if "design" in scene["visual"]:  # drawn in code, once per format, during assembly
+            clip_requests.append({"provider": "designed", "scene": scene["id"], "seconds": slot["duration"],
+                                  "design": scene["visual"]["design"]})
+            continue
+        if "file" in scene["visual"]:  # the user's own image or video: free, made locally
+            own_files[scene["id"]] = pdir / scene["visual"]["file"]
+            clip_requests.append({"provider": "file", "recipe": OWN_MEDIA_RECIPE, "scene": scene["id"],
+                                  "file": file_sha256(own_files[scene["id"]]), "seconds": slot["duration"]})
+            continue
+        try:
+            seconds = picture_provider.clip_seconds(slot["duration"])
+        except ValueError as error:
+            finish()
+            raise Stop(str(error), 4) from error
+        request = {"provider": spec["provider"], "model": spec["model"], "params": spec.get("params", {}),
+                   "scene": scene["id"], "prompt": picture_prompt(scene),
+                   "seconds": seconds, "take": scene.get("picture_take", 1)}
+        if getattr(picture_provider, "needs_still", False):  # the clip is made from an image the owner approved
+            if "still" not in scene["visual"]:
+                number = project["scenes"].index(scene) + 1
+                if until == "picture":  # Scene Studio making clips: the scenes that are ready go ahead
+                    say(f"picture   --   {scene['id']}  scene {number} is waiting for an approved image")
+                    continue
+                finish()
+                raise Stop(f"Scene {number} has no approved image yet. Open Scene Studio, make an image for it "
+                           "and approve it, then build again.", 4)
+            stills[scene["id"]] = pdir / scene["visual"]["still"]
+            request["still"] = file_sha256(stills[scene["id"]])
+            if scene.get("cast"):
+                request["cast"] = list(scene["cast"])
+            request["params"] = {**request["params"], "aspect": picture_aspect(project)}
+        clip_requests.append(request)
+
+    def clip_cost(request: dict) -> dict:
+        return {"usd": 0, "inr": 0} if request["provider"] in ("file", "designed") else picture_provider.cost(request)
+
+    def make_clip(request: dict, tmp: Path) -> None:
+        if request["provider"] == "file":
+            media.own_clip(tmp, own_files[request["scene"]], request["seconds"], fps)
+        elif request["scene"] in stills:
+            picture_provider.generate(request, tmp, still=stills[request["scene"]])
+        else:
+            picture_provider.generate(request, tmp)
+
     picture_cost = {"usd": 0, "inr": 0}
     for request in clip_requests:
-        _add(picture_cost, picture_provider.cost(request))
+        _add(picture_cost, clip_cost(request))
     run_cost = dict(voice_cost)
     _add(run_cost, picture_cost)
     manifest["estimate"] = {"voice": voice_cost, "picture": picture_cost, "total": run_cost}
@@ -221,11 +397,16 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     # picture -------------------------------------------------------------------------
     clips = {}
     for request in clip_requests:
-        path, sidecar, cached = fetch("clip", request, "mp4",
-                                      lambda tmp, r=request: picture_provider.generate(r, tmp),
-                                      picture_provider.cost(request))
+        if request["provider"] == "designed":
+            manifest["clips"].append({"scene": request["scene"], "designed": request["design"]["template"],
+                                      "seconds": request["seconds"]})
+            say(f"picture   --   {request['scene']}  designed scene, drawn for each format")
+            continue
+        path, sidecar, cached = fetch("clip", request, "mp4", lambda tmp, r=request: make_clip(r, tmp),
+                                      clip_cost(request))
         failures = qc.check_clip(path, request["seconds"], tolerance)
         clips[request["scene"]] = path
+        _remember_clip(pdir, request, sidecar)
         manifest["clips"].append({"scene": request["scene"], "key": sidecar["key"], "sha256": sidecar["sha256"],
                                   "seconds": request["seconds"], "cached": cached, "failures": failures})
         say(f"picture   {'HIT ' if cached else 'MISS'} {request['scene']}  {request['seconds']:.2f}s"
@@ -258,15 +439,106 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                 assert file_sha256(renders_dir / name) == entry["sha256"]
         manifest["deliverables"].append(entry)
 
-    scenes = [{"duration": slot["duration"], "clip": clips[slot["scene"]]} for slot in timeline]
     gfx = settings["graphics"]
     brand = {**gfx["brand"], **project.get("brand", {})}
     logo_source = pdir / project["logo"] if project.get("logo") else None
     logo_sha = file_sha256(logo_source) if logo_source else None
+    designs = {r["scene"]: r["design"] for r in clip_requests if r["provider"] == "designed"}
+    clip_keys = {c["scene"]: c.get("key") for c in manifest["clips"]}
+
+    scene_sets = {}
+
+    def scenes_for(width: int, height: int) -> tuple:
+        """Each scene's clip for one format: (list for ffmpeg, list of cache keys). Worked out once per canvas."""
+        if (width, height) not in scene_sets:
+            scene_sets[width, height] = _scenes_for(width, height)
+        return scene_sets[width, height]
+
+    def _scenes_for(width: int, height: int) -> tuple:
+        made, keys = [], []
+        for slot in timeline:
+            scene_id = slot["scene"]
+            if scene_id in designs:
+                design = designs[scene_id]
+                image = design.get("image")
+                request = {"provider": "designed", "recipe": DESIGNED_RECIPE, "design": design,
+                           "image": file_sha256(pdir / image) if image else None, "canvas": [width, height],
+                           "fps": fps, "seconds": slot["duration"], "brand": brand, "logo": logo_sha,
+                           "language": project["language"]}
+                path, sidecar, cached = fetch("clip", request, "mp4", lambda tmp, d=design, s=slot: designed.render(
+                    tmp, d, width, height, fps, s["duration"], brand, logo_source, project["language"], pdir))
+                problems = qc.check_clip(path, slot["duration"], tolerance)
+                if problems:
+                    finish()
+                    raise Stop(f"Designed scene {scene_id} failed its checks: {'; '.join(problems)}", 4)
+                say(f"design    {'HIT ' if cached else 'MISS'} {scene_id}  {width}x{height}")
+                made.append({"duration": slot["duration"], "clip": path})
+                keys.append({"duration": slot["duration"], "clip": sidecar["key"]})
+            else:
+                made.append({"duration": slot["duration"], "clip": clips[scene_id]})
+                keys.append({"duration": slot["duration"], "clip": clip_keys[scene_id]})
+        return made, keys
+
+    texts = thumbnail_texts(project, graphics.THUMBNAIL_STYLES)
+    stills = {}
+
+    def still_of(scene: dict, scene_key: dict) -> tuple:
+        """A picture from the middle of a scene's clip, for a thumbnail: (path, sidecar)."""
+        at = round(scene_key["duration"] / 2, 3)
+        if (scene_key["clip"], at) not in stills:
+            path, sidecar, _ = fetch("still", {"recipe": THUMBNAIL_RECIPE, "clip": scene_key["clip"], "at": at}, "jpg",
+                                     lambda tmp: ff.ffmpeg(["-ss", at, "-i", scene["clip"], "-frames:v", 1, "-q:v", 2, tmp]))
+            stills[scene_key["clip"], at] = (path, sidecar)
+        return stills[scene_key["clip"], at]
+
+    def thumbnails_for(numbers: list, width: int, height: int, ext: str) -> dict:
+        """Sample thumbnails drawn for one canvas: {number: (path, sidecar, was cached)}.
+        Each layout takes its picture from a different part of the video; layout 4 uses the brand colours."""
+        scenes, scene_keys = scenes_for(*canvas_of[width, height])
+        requests, items = {}, {}
+        for number in numbers:
+            at = round((number - 1) * (len(scenes) - 1) / (graphics.THUMBNAIL_STYLES - 1))
+            still = None if number == 4 else still_of(scenes[at], scene_keys[at])
+            text = texts[number - 1]
+            requests[number] = {"recipe": THUMBNAIL_RECIPE, "style": number, "headline": text["headline"],
+                                "cta": text["cta"], "picture": still[1]["key"] if still else None,
+                                "brand": brand, "logo": logo_sha, "canvas": [width, height], "format": ext}
+            items[number] = {"style": number, **text, "picture": still[0] if still else None, "logo": logo_source}
+        missing = [n for n in numbers if not cache.path("thumb", request_key("thumb", requests[n]), ext).is_file()]
+        work = cache_dir() / f"thumbs-{width}x{height}.tmp"
+        try:
+            drawn = dict(zip(missing, graphics.render_thumbnails([items[n] for n in missing], width, height, brand,
+                                                                 settings, work))) if missing else {}
+            return {n: fetch("thumb", requests[n], ext, lambda tmp, n=n: graphics.save_image(
+                drawn[n], tmp, settings["thumbnails"]["jpeg_quality"])) for n in numbers}
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    # Thumbnails are drawn small (for uploading) in one shape, and full size in each format when one opens the video.
+    canvas_of = {tuple(size): tuple(size) for size in settings["aspects"].values()}
+    sample_aspect = "16x9" if "16x9" in project["formats"] else project["formats"][0]
+    full = settings["aspects"][sample_aspect]
+    shrink = settings["thumbnails"]["short_side"] / min(full)
+    sample_size = (round(full[0] * shrink / 2) * 2, round(full[1] * shrink / 2) * 2)
+    canvas_of[sample_size] = tuple(full)
+    manifest["thumbnails"] = []
+    for number, (path, sidecar, cached) in thumbnails_for(list(range(1, graphics.THUMBNAIL_STYLES + 1)),
+                                                          *sample_size, "jpg").items():
+        name = thumbnail_name(project, number)
+        if with_qc:
+            _link(path, renders_dir / name)
+        manifest["thumbnails"].append({"number": number, "file": f"renders/{name}", "key": sidecar["key"],
+                                       "sha256": sidecar["sha256"], "bytes": sidecar["bytes"], "cached": cached,
+                                       "size": list(sample_size), **texts[number - 1]})
+        say(f"thumbnail {'HIT ' if cached else 'MISS'} {name}")
 
     def graphics_for(aspect: str, width: int, height: int) -> tuple:
-        """Logo, burned-in captions and end card for one format: (ffmpeg inputs, cache-key part)."""
+        """Logo, burned-in captions, opening thumbnail and end card for one format: (ffmpeg inputs, cache-key part)."""
         unit, made, keys = min(width, height), {}, {}
+        if head:
+            path, sidecar, _ = thumbnails_for([thumb.get("choice", 1)], width, height, "png")[thumb.get("choice", 1)]
+            made["opening"] = {"path": path, "seconds": head}
+            keys["opening"] = [sidecar["key"], head]
         if logo_source:
             size = round(unit * gfx["logo"]["width"])
             request = {"recipe": GRAPHICS_RECIPE, "logo": logo_sha, "width": size}
@@ -275,23 +547,34 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
             made["logo"] = {"path": path, "margin": round(unit * gfx["logo"]["margin"])}
             keys["logo"] = sidecar["key"]
         if aspect in project.get("burned_captions", []):
-            texts = list(dict.fromkeys(" ".join(cue["lines"]) for cue in cues))
-            requests = {t: {"recipe": GRAPHICS_RECIPE, "caption": t, "canvas": [width, height],
-                            "style": gfx["caption"]} for t in texts}
-            missing = [t for t in texts
-                       if not cache.path("overlay", request_key("overlay", requests[t]), "png").is_file()]
+            states = captions.states(cues, project.get("caption_style", "plain"))
+            items = list(dict.fromkeys(item for _, _, item in states))
+            requests = {item: {"recipe": GRAPHICS_RECIPE, "caption": item[0], "highlight": item[1],
+                               "canvas": [width, height], "style": gfx["caption"]} for item in items}
+            missing = [i for i in items
+                       if not cache.path("overlay", request_key("overlay", requests[i]), "png").is_file()]
             work = cache_dir() / f"captions-{aspect}.tmp"
             try:
                 drawn = graphics.render_captions(missing, width, height, settings, work) if missing else {}
-                paths = {t: fetch("overlay", requests[t], "png",
-                                  lambda tmp, t=t: shutil.copyfile(drawn[t], tmp)) for t in texts}
+                paths = {i: fetch("overlay", requests[i], "png",
+                                  lambda tmp, i=i: shutil.copyfile(drawn[i], tmp)) for i in items}
             finally:
                 shutil.rmtree(work, ignore_errors=True)
-            made["captions"] = [{"path": paths[" ".join(cue["lines"])][0], "start": cue["start"], "end": cue["end"]}
-                                for cue in cues]
-            made["caption_bottom"] = round(height * (1 - gfx["caption"]["bottom"][aspect]))
-            keys["captions"] = [[paths[" ".join(cue["lines"])][1]["key"], cue["start"], cue["end"]] for cue in cues]
-            keys["caption_bottom"] = made["caption_bottom"]
+            band = graphics.caption_band(width, height, settings)
+            blank, blank_sidecar, _ = fetch("overlay", {"recipe": GRAPHICS_RECIPE, "blank": [width, band]}, "png",
+                                            lambda tmp: graphics.blank_band(tmp, width, band))
+            segments, segment_keys, at = [], [], 0.0
+            for begin, finish_at, item in states:  # blank between captions, then each state in turn
+                if begin - at > 0.001:
+                    segments.append((blank, begin - at))
+                    segment_keys.append([blank_sidecar["key"], round(begin - at, 4)])
+                segments.append((paths[item][0], finish_at - begin))
+                segment_keys.append([paths[item][1]["key"], round(finish_at - begin, 4)])
+                at = finish_at
+            segments.append((blank, max(scenes_end - at, 0.1)))
+            y = round(height * (1 - gfx["caption"]["bottom"][aspect])) - band
+            made["captions"] = {"segments": segments, "y": y}
+            keys["captions"] = {"segments": segment_keys, "y": y}
         if card:
             request = {"recipe": GRAPHICS_RECIPE, "end_card": card, "brand": brand, "logo": logo_sha,
                        "canvas": [width, height]}
@@ -305,15 +588,14 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     for aspect in project["formats"]:
         width, height = settings["aspects"][aspect]
         request = {"recipe": ASSEMBLE_RECIPE, "aspect": aspect, "size": [width, height], "fps": fps,
-                   "encode": settings["encode"], "mix": mix_sidecar["key"],
-                   "scenes": [{"duration": slot["duration"], "clip": c["key"]}
-                              for slot, c in zip(timeline, manifest["clips"])]}
+                   "encode": settings["encode"], "mix": mix_sidecar["key"]}
+        scenes, request["scenes"] = scenes_for(width, height)
         made, graphics_keys = graphics_for(aspect, width, height)
         if graphics_keys:
             request["graphics"] = graphics_keys
         path, sidecar, cached = fetch(
             "render", request, "mp4",
-            lambda tmp, w=width, h=height, g=made: media.assemble(tmp, scenes, mix_path, w, h, fps,
+            lambda tmp, w=width, h=height, g=made, scenes=scenes: media.assemble(tmp, scenes, mix_path, w, h, fps,
                                                                    settings["encode"], g))
         renders[aspect] = (path, sidecar["key"])
         name = deliverable_name(project, aspect, min(width, height))

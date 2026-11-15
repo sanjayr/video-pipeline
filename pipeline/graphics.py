@@ -33,34 +33,52 @@ def _screenshot(page: str, width: int, height: int, out: Path, settings: dict, t
         raise RuntimeError("Chrome could not draw the graphics: " + result.stderr.strip()[-300:])
 
 
-def render_captions(texts: list, width: int, height: int, settings: dict, out_dir: Path) -> dict:
-    """Draw each caption as its own transparent PNG. Returns {text: path}."""
+def caption_band(width: int, height: int, settings: dict) -> int:
+    """Height of the transparent strip every caption image shares, so they can be swapped in place."""
+    return round(min(width, height) * settings["graphics"]["caption"]["size"]) * 6
+
+
+def blank_band(out: Path, width: int, band: int) -> None:
+    Image.new("RGBA", (width, band), (0, 0, 0, 0)).save(out)
+
+
+def render_captions(items: list, width: int, height: int, settings: dict, out_dir: Path) -> dict:
+    """Draw each caption as a transparent strip, the box sitting on its bottom edge.
+
+    items: [(text, index of the word to highlight or None)]. Returns {item: path}.
+    """
     style = settings["graphics"]["caption"]
     size = round(min(width, height) * style["size"])
-    row = size * 8
+    row = caption_band(width, height, settings)
     css = (f"body{{margin:0;width:{width}px;background:transparent}}"
-           f".row{{height:{row}px;display:flex;align-items:center;justify-content:center}}"
+           f".row{{height:{row}px;display:flex;align-items:flex-end;justify-content:center}}"
+           f".hl{{color:{style['highlight']}}}"
            f".cap{{max-width:{style['max_width'] * 100:.0f}%;background:rgba(0,0,0,{style['box_opacity']});"
            f"color:#fff;font:700 {size}px/1.3 {FONTS};padding:.35em .7em;border-radius:.35em;"
            "text-align:center;text-wrap:balance}")
     out_dir.mkdir(parents=True, exist_ok=True)
     result = {}
-    for first in range(0, len(texts), ROWS_PER_SHEET):
-        batch = texts[first:first + ROWS_PER_SHEET]
-        rows = "".join(f'<div class="row"><div class="cap">{html.escape(t)}</div></div>' for t in batch)
+    def marked(text: str, highlight) -> str:
+        words = [html.escape(w) for w in text.split()]
+        if highlight is not None:
+            words[highlight] = f'<span class="hl">{words[highlight]}</span>'
+        return " ".join(words)
+
+    for first in range(0, len(items), ROWS_PER_SHEET):
+        batch = items[first:first + ROWS_PER_SHEET]
+        rows = "".join(f'<div class="row"><div class="cap">{marked(*item)}</div></div>' for item in batch)
         sheet = out_dir / f"sheet{first}.png"
         _screenshot(f"<!doctype html><meta charset='utf-8'><style>{css}</style>{rows}",
                     width, row * len(batch), sheet, settings, transparent=True)
         with Image.open(sheet) as image:
             image = image.convert("RGBA")
-            for i, text in enumerate(batch):
+            for i, item in enumerate(batch):
                 piece = image.crop((0, i * row, width, (i + 1) * row))
-                box = piece.getchannel("A").getbbox()
-                if not box:
-                    raise RuntimeError(f"Caption came out empty: {text}")
+                if not piece.getchannel("A").getbbox():
+                    raise RuntimeError(f"Caption came out empty: {item[0]}")
                 path = out_dir / f"cue{first + i}.png"
-                piece.crop(box).save(path)
-                result[text] = path
+                piece.save(path)
+                result[item] = path
         sheet.unlink()
     return result
 
@@ -70,6 +88,97 @@ def render_logo(source: Path, out: Path, target_width: int) -> None:
         image = image.convert("RGBA")
         height = round(image.height * target_width / image.width)
         image.resize((target_width, height), Image.LANCZOS).save(out)
+
+
+def save_image(source: Path, out: Path, quality: int = 90) -> None:
+    """Copy an image as a JPEG (when `out` ends in .jpg) or a PNG."""
+    with Image.open(source) as image:
+        if out.suffix.lower() in (".jpg", ".jpeg"):
+            image.convert("RGB").save(out, "JPEG", quality=quality, optimize=True)
+        else:
+            image.save(out, "PNG")
+
+
+THUMBNAIL_STYLES = 5  # layouts 1 to 5; layout 4 uses the brand colours instead of a picture from the video
+
+
+def _data_uri(path: Path) -> str:
+    kind = mimetypes.guess_type(path.name)[0] or "image/jpeg"
+    return f"data:{kind};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+
+
+def _thumbnail_css(width: int, height: int, brand: dict) -> str:
+    unit, tall = min(width, height), height > width
+    split_picture = "left:0;top:0;width:100%;height:56%" if tall else "left:44%;top:0;width:56%;height:100%"
+    split_box = ("left:0;right:0;top:56%;bottom:0;border-top:calc(var(--u)*.012) solid var(--accent)" if tall else
+                 "left:0;top:0;bottom:0;width:44%;border-right:calc(var(--u)*.012) solid var(--accent)")
+    return (
+        f"body{{margin:0;width:{width}px;font-family:{FONTS}}}"
+        f".t{{position:relative;width:{width}px;height:{height}px;overflow:hidden;background:{brand['background']};"
+        f"color:#fff;--u:{unit}px;--accent:{brand['accent']};--bg:{brand['background']};--text:{brand['text']}}}"
+        ".t .bg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}"
+        ".t .logo{position:absolute;top:calc(var(--u)*.05);right:calc(var(--u)*.05);"
+        "max-width:calc(var(--u)*.26);max-height:calc(var(--u)*.12)}"
+        ".t .h{font-weight:800;line-height:1.14;text-wrap:balance;font-size:calc(var(--u)*.11*var(--k))}"
+        ".t .c{display:inline-block;font-weight:700;font-size:calc(var(--u)*.05);background:var(--accent);color:#fff;"
+        "padding:.45em 1.1em;border-radius:99px;margin-top:calc(var(--u)*.04)}"
+        ".t .box{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;"
+        "align-items:flex-start}"
+        # 1: headline low on the left over the picture
+        ".s1 .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,.4) 55%,rgba(0,0,0,0) 82%)}"
+        ".s1 .box{left:6%;right:12%;bottom:8%;justify-content:flex-end}"
+        # 2: brand panel beside (or below) the picture
+        f".s2 .bg{{{split_picture}}}"
+        f".s2 .box{{{split_box};background:var(--bg);color:var(--text);padding:0 5%}}"
+        ".s2 .h{font-size:calc(var(--u)*.085*var(--k))}"
+        # 3: centred on a darkened picture, inside a thin frame
+        ".s3 .shade{position:absolute;inset:0;background:rgba(0,0,0,.6)}"
+        ".s3 .frame{position:absolute;inset:calc(var(--u)*.04);border:calc(var(--u)*.008) solid var(--accent);"
+        "border-radius:calc(var(--u)*.02)}"
+        ".s3 .box{inset:10%;align-items:center;text-align:center}"
+        # 4: brand colours only
+        ".s4{color:var(--text)}"
+        ".s4 .bar{position:absolute;left:0;top:0;bottom:0;width:calc(var(--u)*.035);background:var(--accent)}"
+        ".s4 .box{left:9%;right:9%;top:0;bottom:0}"
+        ".s4 .h{font-size:calc(var(--u)*.125*var(--k))}"
+        # 5: coloured band along the bottom, call to action as a badge
+        ".s5 .box{left:0;right:0;bottom:0;background:var(--accent);padding:calc(var(--u)*.05) 6%}"
+        ".s5 .h{font-size:calc(var(--u)*.088*var(--k))}"
+        ".s5 .c{position:absolute;left:5%;top:calc(var(--u)*.05);margin:0;background:#fff;color:#111}"
+    )
+
+
+def _thumbnail_html(item: dict) -> str:
+    """item: {"style": 1-5, "headline", "cta", "picture": Path or None, "logo": Path or None}."""
+    style, headline = item["style"], item["headline"].strip()
+    shrink = 1 if len(headline) <= 22 else 0.82 if len(headline) <= 40 else 0.66 if len(headline) <= 64 else 0.54
+    picture = f'<img class="bg" src="{_data_uri(item["picture"])}">' if item.get("picture") and style != 4 else ""
+    cta = f'<div class="c">{html.escape(item["cta"].strip())}</div>' if item.get("cta", "").strip() else ""
+    logo = f'<img class="logo" src="{_data_uri(item["logo"])}">' if item.get("logo") else ""
+    extra = {1: '<div class="shade"></div>', 3: '<div class="shade"></div><div class="frame"></div>',
+             4: '<div class="bar"></div>'}.get(style, "")
+    head = f'<div class="h">{html.escape(headline)}</div>'
+    box = f'<div class="box">{head}</div>{cta}' if style == 5 else f'<div class="box">{head}{cta}</div>'
+    return f'<section class="t s{style}" style="--k:{shrink}">{picture}{extra}{box}{logo}</section>'
+
+
+def render_thumbnails(items: list, width: int, height: int, brand: dict, settings: dict, out_dir: Path) -> list:
+    """Draw thumbnails (see _thumbnail_html for an item) in one go. Returns one PNG path per item, in order."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sheet = out_dir / "sheet.png"
+    page = (f"<!doctype html><meta charset='utf-8'><style>{_thumbnail_css(width, height, brand)}</style>"
+            + "".join(_thumbnail_html(item) for item in items))
+    _screenshot(page, width, height * len(items), sheet, settings, transparent=False)
+    paths = []
+    with Image.open(sheet) as image:
+        if image.size != (width, height * len(items)):
+            raise RuntimeError(f"Thumbnails came out {image.size[0]}x{image.size[1]}, not {width}x{height * len(items)}")
+        for i in range(len(items)):
+            path = out_dir / f"thumb{i}.png"
+            image.crop((0, i * height, width, (i + 1) * height)).convert("RGB").save(path)
+            paths.append(path)
+    sheet.unlink()
+    return paths
 
 
 def render_end_card(out: Path, width: int, height: int, card: dict, brand: dict, logo: Path | None,

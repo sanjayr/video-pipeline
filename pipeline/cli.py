@@ -86,7 +86,7 @@ def backup(verify_all):
 @click.option("--port", default=8765, show_default=True)
 @click.option("--no-browser", is_flag=True, help="Do not open the browser automatically.")
 def ui(port, no_browser):
-    """Open AI Video Studio, the website for this app (this computer only)."""
+    """Open Knobly Studio, the website for this app (this computer only)."""
     from .web import serve
-    click.echo(f"AI Video Studio is running at http://127.0.0.1:{port}  (close this window to stop it)")
+    click.echo(f"Knobly Studio is running at http://127.0.0.1:{port}  (close this window to stop it)")
     serve(port, open_browser=not no_browser)

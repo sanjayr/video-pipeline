@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: "Manrope Variable", "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", Consolas, "Cascadia Mono", ui-monospace, monospace;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-panel: var(--panel);
+  --color-sidebar: var(--sidebar);
+  --color-media: var(--media);
+  --color-media-foreground: var(--media-foreground);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  /* 10 to 12 px corners everywhere: large shapes do not get rounder than 12 px. */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.2);
+  --radius-2xl: calc(var(--radius) * 1.2);
+  --radius-3xl: calc(var(--radius) * 1.2);
+  --radius-4xl: calc(var(--radius) * 1.2);
+}
+
+@theme {
+  /* side: the left menu appears. wide: the home page gets its right-hand column. */
+  --breakpoint-side: 56rem;
+  --breakpoint-wide: 74rem;
+}
+
+/*
+ * Design tokens. Light is the default; `.dark` on <html> switches to dark (see lib/theme.ts).
+ * primary is the orange used for filled buttons and selection; primary-soft is the orange that is
+ * readable as text or an icon on the page. Text colours are a shade stronger than the style brief's
+ * where the brief's own value would miss WCAG AA contrast (4.5:1).
+ * media is the surface behind video and pictures: dark in both themes, as in an editing program.
+ */
+:root {
+  color-scheme: light;
+  --background: #f5f3ef;
+  --foreground: #242424;
+  --card: #ffffff;
+  --card-foreground: #242424;
+  --panel: #f8f7f4;
+  --sidebar: #fbfaf7;
+  --popover: #ffffff;
+  --popover-foreground: #242424;
+  --primary: #ef852f;
+  --primary-foreground: #1f1305;
+  --primary-soft: #a9520c;
+  --secondary: #efeee9;
+  --secondary-foreground: #242424;
+  --muted: #efeee9;
+  --muted-foreground: #6a6a6a;
+  --accent: #efeee9;
+  --accent-foreground: #242424;
+  --destructive: #b5493d;
+  --success: #4f6b57;
+  --warning: #96620a;
+  --border: #e5e2dc;
+  --input: #d6d2ca;
+  --ring: #ef852f;
+  --media: #17191d;
+  --media-foreground: #a4a8b0;
+  --radius: 0.625rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #17191d;
+  --foreground: #f5f3ef;
+  --card: #202329;
+  --card-foreground: #f5f3ef;
+  --panel: #272b31;
+  --sidebar: #1b1d22;
+  --popover: #272b31;
+  --popover-foreground: #f5f3ef;
+  --primary: #ef852f;
+  --primary-foreground: #1f1305;
+  --primary-soft: #f2a160;
+  --secondary: #272b31;
+  --secondary-foreground: #f5f3ef;
+  --muted: #272b31;
+  --muted-foreground: #a4a8b0;
+  --accent: #2e333a;
+  --accent-foreground: #f5f3ef;
+  --destructive: #d97870;
+  --success: #91aa95;
+  --warning: #e0b25c;
+  --border: #343840;
+  --input: #424751;
+  --ring: #ef852f;
+  --media: #0f1114;
+  --media-foreground: #a4a8b0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 15px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+  input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  input[type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 6px;
+  }
+}

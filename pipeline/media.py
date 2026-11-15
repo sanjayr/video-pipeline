@@ -14,8 +14,16 @@ def measure_loudness(path: Path) -> dict:
     return json.loads(log[log.rindex("{"):log.rindex("}") + 1])
 
 
-def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0) -> None:
-    """Place each voice line on the timeline, then normalise the whole mix in two passes."""
+AUDIO_TYPES = {".mp3", ".wav", ".m4a", ".flac", ".ogg"}
+
+
+def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0, music: dict | None = None,
+              head: float = 0) -> None:
+    """Place each voice line on the timeline, then normalise the whole mix in two passes.
+
+    head / tail: seconds without voice before the first scene (opening thumbnail) and after the last (end card).
+    music (optional): {"path", "volume_db", "duck"}: looped to the video's length, faded at
+    both ends, and pushed down while someone is speaking."""
     raw = out.with_name(out.stem + ".raw.wav")
     inputs, parts = [], []
     for i, scene in enumerate(scenes):
@@ -24,7 +32,17 @@ def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0) -> None:
         parts.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,"
                      f"apad=whole_dur={d},atrim=duration={d},asetpts=PTS-STARTPTS[a{i}]")
     parts.append("".join(f"[a{i}]" for i in range(len(scenes))) + f"concat=n={len(scenes)}:v=0:a=1"
-                 + (f",apad=pad_dur={tail}[a]" if tail else "[a]"))  # silence under the end card
+                 + (f",adelay={round(head * 1000)}:all=1" if head else "")  # silence under the opening thumbnail
+                 + (f",apad=pad_dur={tail}" if tail else "")  # silence under the end card
+                 + ("[voice]" if music else "[a]"))
+    if music:
+        total = head + sum(scene["duration"] for scene in scenes) + tail
+        inputs += ["-stream_loop", -1, "-i", music["path"]]
+        parts.append("[voice]asplit[say][key]")
+        parts.append(f"[{len(scenes)}:a]aresample=48000,aformat=channel_layouts=stereo,volume={music['volume_db']}dB,"
+                     f"atrim=duration={total},afade=t=in:d=0.5,afade=t=out:st={max(total - 1.5, 0)}:d=1.5[bed]")
+        parts.append(f"[bed][key]sidechaincompress=threshold=0.02:ratio={music['duck']}:attack=30:release=500[under]")
+        parts.append("[say][under]amix=inputs=2:duration=first:normalize=0[a]")
     try:
         ff.ffmpeg([*inputs, "-filter_complex", ";".join(parts), "-map", "[a]", "-c:a", "pcm_s24le", raw])
         m = measure_loudness(raw)
@@ -45,8 +63,10 @@ def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0) -> None:
 
 def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: int, encode: dict,
              graphics: dict | None = None) -> None:
-    """graphics (all optional): {"logo": {"path", "margin"}, "captions": [{"path", "start", "end"}],
-    "caption_bottom": pixels from the top where captions sit, "end": {"path", "seconds", "fade"}}"""
+    """graphics (all optional): {"logo": {"path", "margin"},
+    "captions": {"segments": [(image path, seconds)], "y": pixels from the top},
+    "end": {"path", "seconds", "fade"},
+    "opening": {"path", "seconds"}: a still shown before the first scene; captions are already timed after it}"""
     graphics = graphics or {}
     inputs, parts = [], []
     for i, scene in enumerate(scenes):
@@ -56,9 +76,16 @@ def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: i
             f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
             f"fps={fps},setsar=1,format=yuv420p[v{i}]")
     n = len(scenes)
-    parts.append("".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[m0]")
     inputs += ["-i", mix]
     index, step = n + 1, 0
+    opening = graphics.get("opening")
+    if opening:
+        inputs += ["-loop", 1, "-framerate", fps, "-t", opening["seconds"], "-i", opening["path"]]
+        parts.append(f"[{index}:v]scale={width}:{height},setsar=1,format=yuv420p[open]")
+        parts.append("[open]" + "".join(f"[v{i}]" for i in range(n)) + f"concat=n={n + 1}:v=1:a=0[m0]")
+        index += 1
+    else:
+        parts.append("".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[m0]")
 
     def overlay(path, position: str) -> None:
         nonlocal index, step
@@ -68,10 +95,21 @@ def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: i
 
     if "logo" in graphics:
         margin = graphics["logo"]["margin"]
-        overlay(graphics["logo"]["path"], f"x=W-w-{margin}:y={margin}")
-    for cue in graphics.get("captions", []):
-        overlay(cue["path"], f"x=(W-w)/2:y={graphics['caption_bottom']}-h"
-                             f":enable='between(t,{cue['start']},{cue['end']})'")
+        # The opening thumbnail carries the logo itself, so the corner logo starts with the first scene.
+        after = f":enable='gte(t,{opening['seconds']})'" if opening else ""
+        overlay(graphics["logo"]["path"], f"x=W-w-{margin}:y={margin}{after}")
+    playlist = out.with_name(out.stem + ".captions.txt")
+    if "captions" in graphics:
+        # One input for all captions: a timed list of same-sized images, so a long video
+        # with hundreds of word states does not need hundreds of inputs.
+        segments = graphics["captions"]["segments"]
+        lines = [f"file '{Path(path).as_posix()}'\nduration {seconds:.4f}\n" for path, seconds in segments]
+        lines.append(f"file '{Path(segments[-1][0]).as_posix()}'\n")  # the format needs the last file twice
+        playlist.write_text("".join(lines), encoding="utf-8")
+        inputs += ["-f", "concat", "-safe", 0, "-i", playlist]
+        parts.append(f"[{index}:v]fps={fps},format=rgba[cap]")
+        parts.append(f"[m{step}][cap]overlay=x=0:y={graphics['captions']['y']}:eof_action=pass[m{step + 1}]")
+        index, step = index + 1, step + 1
     if "end" in graphics:
         end = graphics["end"]
         inputs += ["-loop", 1, "-framerate", fps, "-t", end["seconds"], "-i", end["path"]]
@@ -88,6 +126,7 @@ def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: i
         "-c:a", "aac", "-b:a", encode["audio_bitrate"], "-ar", 48000,
         "-movflags", "+faststart", out,
     ])
+    playlist.unlink(missing_ok=True)
 
 
 def whatsapp_plan(width: int, height: int, seconds: float, config: dict) -> dict:
@@ -118,3 +157,27 @@ def whatsapp(out: Path, source: Path, plan: dict, fps: int) -> None:
     finally:
         for leftover in out.parent.glob(log.name + "*"):
             leftover.unlink(missing_ok=True)
+
+
+IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
+VIDEO_TYPES = {".mp4", ".mov", ".webm", ".mkv"}
+
+
+def own_clip(out: Path, source: Path, seconds: float, fps: int) -> None:
+    """A scene clip from the user's own file. A photo gets a slow push-in; a video that is
+    shorter than the scene holds its last frame. Sound is dropped."""
+    info = next(s for s in ff.probe(source)["streams"] if s["codec_type"] == "video")
+    scale = min(1.0, 1920 / max(info["width"], info["height"]))
+    width, height = (round(info[k] * scale / 2) * 2 for k in ("width", "height"))
+    # Photos and phone footage are often full-range; convert to the standard video range.
+    encode = ["-c:v", "libx264", "-crf", 18, "-pix_fmt", "yuv420p", "-color_range", "tv", "-an", "-t", seconds, out]
+    if source.suffix.lower() in IMAGE_TYPES:
+        frames = round(seconds * fps)
+        ff.ffmpeg(["-i", source, "-vf",
+                   f"scale={width * 3}:{height * 3},zoompan=z='1+0.06*on/{frames}':d={frames}"
+                   f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={width}x{height}:fps={fps},scale=out_range=tv,format=yuv420p",
+                   *encode])
+    else:
+        ff.ffmpeg(["-i", source, "-vf",
+                   f"scale={width}:{height},fps={fps},tpad=stop_mode=clone:stop_duration={seconds},scale=out_range=tv,format=yuv420p",
+                   *encode])

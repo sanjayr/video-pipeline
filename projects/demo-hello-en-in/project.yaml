@@ -1,23 +1,24 @@
-schema_version: 1
-product: demo
+budget:
+  inr: 0
+  usd: 0
+burned_captions:
+- 16x9
+- 9x16
+caption_style: highlight
 cut: hello
-version: 1
-title: Hello demo
-language: en-IN
+end_card:
+  cta: sales@knobly.in
+  headline: Book a free demo
+  subline: The CRM built for Indian sales teams
 formats:
 - 16x9
 - 9x16
-whatsapp_formats:
-- 9x16
-budget:
-  usd: 0
-  inr: 0
-voice:
-  provider: dryrun
-  model: tone
+language: en-IN
+logo: assets/logo.jpg
 picture:
-  provider: dryrun
   model: card
+  provider: dryrun
+product: demo
 pronunciation:
   CRM: see are em
 scenes:
@@ -29,9 +30,11 @@ scenes:
   narration: Book a free demo today.
   visual:
     prompt: End card
-burned_captions: [16x9, 9x16]
-logo: assets/logo.jpg
-end_card:
-  headline: Book a free demo
-  subline: The CRM built for Indian sales teams
-  cta: sales@knobly.in
+schema_version: 1
+title: Hello demo
+version: 1
+voice:
+  model: tone
+  provider: dryrun
+whatsapp_formats:
+- 9x16

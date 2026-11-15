@@ -42,9 +42,9 @@
       "format": "16x9",
       "variant": "",
       "file": "renders/demo_hello_v001_16x9_en-IN_1080p.mp4",
-      "key": "a3be4bff0a7d27381a4eeebd2da2cdd1ed3e61c31f453a0276fa5d73be392054",
-      "sha256": "e06e715aaf31a754bdc0ae9036cfba2b9651c9a830491871885cfc46a8941653",
-      "bytes": 589606,
+      "key": "e2ed3faac5616f414eb2eeb94d9e257b783bdf53bc78eeacc56a5a877b84363e",
+      "sha256": "4bf4662ab86433605896363d38c716f58b920a2d3eb47115da038f5a05844296",
+      "bytes": 617523,
       "cached": true,
       "qc": {
         "passed": true,
@@ -65,9 +65,9 @@
       "format": "9x16",
       "variant": "",
       "file": "renders/demo_hello_v001_9x16_en-IN_1080p.mp4",
-      "key": "972576d4e9259e083aefe019b043bd39ec6fa13ed7324d584a5bb0220e174392",
-      "sha256": "bb0e0a3a1139dbdcbe1e6f0b92c5e836b4a31f7b18b536a6f7a4e0df80a428bc",
-      "bytes": 717476,
+      "key": "e5094182da0654ba186570da581724764ab9da31bbaea2c007d83ffc7f859cf5",
+      "sha256": "24aee65852b1745bec75572e0c6fd6939880b98b7f9f543efabf1551e551adf9",
+      "bytes": 742337,
       "cached": true,
       "qc": {
         "passed": true,
@@ -88,9 +88,9 @@
       "format": "9x16",
       "variant": "whatsapp",
       "file": "renders/demo_hello_v001_9x16_en-IN_720p_whatsapp.mp4",
-      "key": "226b7498747471eca5a9d0e58007c655d0e1e4b5e13eaa48702ffdd40c295db9",
-      "sha256": "9bbf6b186e8aef1fd15e2913d2ebb02b98587f4de9e0763c84242a2d256000e1",
-      "bytes": 641605,
+      "key": "807436067e8c9bea14f23c78e6ae56e71bd1c295f78f52f565a8c0e2d4697553",
+      "sha256": "bcee7522559f1200ec116c5ed6a841ca375909f7631e3cba80f53b0a1aa48d14",
+      "bytes": 750493,
       "cached": true,
       "qc": {
         "passed": true,
@@ -139,13 +139,85 @@
       "inr": 0.0
     }
   },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/demo_hello_v001_en-IN_thumb1.jpg",
+      "key": "3b835ce8b44995e1164ae22c2e3e84e04a4cec0fe23bcb79822fb9082c91788d",
+      "sha256": "8d3653d82af84a29f0b839a69e47e0c6bc4446e98d37a49e7e3cfb157ddfa42a",
+      "bytes": 52202,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Hello demo",
+      "cta": "sales@knobly.in"
+    },
+    {
+      "number": 2,
+      "file": "renders/demo_hello_v001_en-IN_thumb2.jpg",
+      "key": "2cc664bc148cf41646efcf257e0e2935be474e3cd24dca74f9e1c9bfd6f0d9fb",
+      "sha256": "25c1c08ac7c1063ca85d31c4b79e535541ec5d0b9180dd158493b6b40627a553",
+      "bytes": 45947,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Book a free demo",
+      "cta": "sales@knobly.in"
+    },
+    {
+      "number": 3,
+      "file": "renders/demo_hello_v001_en-IN_thumb3.jpg",
+      "key": "b3dfcad2582d572d89c17b1088947217485920f75bcd522cfc4c5a17e3a24d9f",
+      "sha256": "26485994aaae6767cc8aa11f6b76d84a72859eb9e9f9c9a1260502680ee5a9a0",
+      "bytes": 62841,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Meet the CRM built for Indian sales teams",
+      "cta": "sales@knobly.in"
+    },
+    {
+      "number": 4,
+      "file": "renders/demo_hello_v001_en-IN_thumb4.jpg",
+      "key": "e9ec4e7e2e23db765bc54a3e0e8a8f7e8c0c56541e03aff5b7c856be96a0d4ad",
+      "sha256": "14deca531442f6561cb0a35c1a06be54b0c9e3e5a9ca00cb02bc6a5d1100638e",
+      "bytes": 45798,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "The CRM built for Indian sales teams",
+      "cta": "sales@knobly.in"
+    },
+    {
+      "number": 5,
+      "file": "renders/demo_hello_v001_en-IN_thumb5.jpg",
+      "key": "5d7afb25551bd01b998664e45c4aa36ad326948e52e5eec589eeb4c0a5432224",
+      "sha256": "30440093a93c33113b48c51557cbb6858a891d072cf082a50d17046d7347b904",
+      "bytes": 39358,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Book a free demo today",
+      "cta": "sales@knobly.in"
+    }
+  ],
   "run": {
-    "started": "2026-11-15T06:31:53+00:00",
+    "started": "2026-11-15T09:33:48+00:00",
     "pipeline": "0.1.0",
-    "commit": "502aad0",
+    "commit": "9ea5f31",
     "stopped_after": "qc",
-    "cache_hits": 16,
-    "cache_misses": 0,
+    "cache_hits": 40,
+    "cache_misses": 7,
     "spent": {
       "usd": 0,
       "inr": 0

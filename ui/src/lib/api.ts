@@ -1,0 +1,588 @@
+// The contract with pipeline/web.py. Nothing here changes what the back end receives.
+
+export type Status = "Draft" | "Built" | "Released"
+/** "clips" is Scene Studio's run (up to and including the pictures); "voice" is Voice Studio's (the voice lines only). Neither makes finished files. */
+/** "backup", "backup-check" and "sync" are about the whole studio, not one video: their job's project is STUDIO. */
+export type JobAction = "build" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
+export const STUDIO = "studio"
+
+export interface ProjectSummary {
+  name: string
+  title: string
+  language: string
+  version: number
+  formats: number
+  duration: number | null
+  scenes: number
+  status: Status
+  modified: number
+}
+
+export interface ReleaseAsset {
+  name: string
+  bytes: number
+  format?: string
+  variant?: string
+}
+
+export interface Release {
+  title: string
+  version: number
+  language: string
+  released: string
+  url: string
+  tag: string
+  assets: ReleaseAsset[]
+}
+
+export interface ProviderOption {
+  label: string
+  models: string[]
+}
+
+export interface Job {
+  running: boolean
+  project: string | null
+  action: JobAction | null
+  log: string[]
+  status: "idle" | "running" | "done" | "stopped" | "failed"
+  message: string
+  code?: number
+}
+
+export interface AppState {
+  projects: ProjectSummary[]
+  releases: Release[]
+  integrations: { sarvam: boolean; fal: boolean; github: boolean }
+  repo: string
+  unpushed: boolean
+  storage: { cache: number; free: number; total: number }
+  backup: string[]
+  options: {
+    languages: Record<string, string>
+    formats: string[]
+    voice: Record<string, ProviderOption>
+    picture: Record<string, ProviderOption>
+    prices: { sarvam: Record<string, number>; fal: Record<string, number> }
+    /** AI video options that make each clip from an image the owner approves first (Google Flow). */
+    needs_still: string[]
+    /** How a build lays out a timeline: frames per second, the pause after each voice line, and default lengths. */
+    timing: { fps: number; voice_pad: number; end_card_seconds: number; opening_seconds: number; music_db: number }
+    /** Pixel size of each format, as [width, height]. */
+    sizes: Record<string, [number, number]> & { whatsapp_short_side: number }
+    /** Sarvam speaker names for each voice model. */
+    speakers: Record<string, string[]>
+    /** Sarvam voice controls: [lowest, highest, Sarvam's default]. */
+    controls: Record<"pace" | "temperature", [number, number, number]>
+    mix_names?: Record<string, string>
+  }
+  brands: BrandKit[]
+  /** Pronunciations shared by every video: written form to spoken form. */
+  dictionary: Record<string, string>
+  job: Job
+}
+
+export interface Provider {
+  provider: string
+  model: string
+  params?: Record<string, unknown>
+}
+
+export type DesignTemplate = "title" | "bullets" | "stat" | "screenshot"
+
+/**
+ * A designed scene: a short animated clip the studio draws itself from a template and a few words.
+ * Each template uses only its own fields: title (headline, subline), bullets (heading, items),
+ * stat (value, label, note), screenshot (image as a path in the project such as assets/media-1a2b.png, caption).
+ */
+export interface Design {
+  template: DesignTemplate
+  headline?: string
+  subline?: string
+  heading?: string
+  items?: string[]
+  value?: string
+  label?: string
+  note?: string
+  image?: string
+  caption?: string
+}
+
+export interface Scene {
+  id: string
+  narration: string
+  /** Words for an AI or test clip, the owner's own file, or a designed scene; the words may sit beside either of the others. */
+  /** `still` is the approved image an AI clip is made from, when the AI video option works that way (Google Flow). */
+  visual: { prompt?: string; file?: string; design?: Design; still?: string }
+  min_duration?: number
+  /** Names of the video's characters who appear in this scene. */
+  cast?: string[]
+  /** Which recording of the voice line to use. Raising it records the line again; older takes are kept. */
+  voice_take?: number
+  /** The exact words to give the voice for this line, instead of the narration with the pronunciation dictionary applied. */
+  tts_text?: string
+  /** Which take of the AI clip to use. Raising it makes a new clip; older takes are kept. */
+  picture_take?: number
+  /** Storyboard direction. The studio adds the filled-in lines to the description sent to the AI video model. */
+  direction?: Direction
+  /** Production notes, for people only. */
+  notes?: string
+  /** Approved in the Storyboard: the scene is locked against edits until it is unlocked. */
+  approved?: boolean
+  [extra: string]: unknown
+}
+
+export const DIRECTION_FIELDS = [
+  ["camera", "Camera angle", "Eye level, medium shot"],
+  ["movement", "Camera movement", "Slow push in"],
+  ["lighting", "Lighting", "Soft morning light"],
+  ["environment", "Environment", "Small office in Bengaluru"],
+  ["characters", "People", "Two colleagues in their thirties"],
+] as const
+export type Direction = Partial<Record<(typeof DIRECTION_FIELDS)[number][0], string>>
+
+/** One clip that was made for a scene. */
+export interface SceneTake {
+  key: string
+  provider: string
+  model?: string
+  prompt?: string
+  take?: number
+  seconds: number
+  created: string
+  cost: Money
+  /** False when the clip's file is no longer in the cache on this computer. */
+  exists: boolean
+  /** True when it was made from the scene's description as saved now, so it can be chosen again without a new clip. */
+  same?: boolean
+}
+
+/** One recording that was made of a scene's voice line. */
+export interface VoiceTake {
+  key: string
+  provider: string
+  model: string
+  params: Record<string, unknown>
+  text: string
+  take: number
+  seconds: number
+  created: string
+  cost: Money
+  exists: boolean
+  /** True when it was recorded with the words and voice settings as saved now, so it can be chosen again for free. */
+  same: boolean
+}
+
+/** The voice of one scene of the saved video. */
+export interface SceneVoice {
+  /** The exact words the voice is given: the narration with pronunciations applied, or the scene's own spoken text. */
+  spoken: string
+  /** The take the next build will reuse, or null when the line has to be recorded. */
+  in_use: string | null
+  takes: VoiceTake[]
+}
+
+/** One still image that was made for a scene, to be approved before it becomes a clip. */
+export interface ImageTake {
+  key: string
+  model: string
+  prompt: string
+  take: number
+  created: string
+  exists: boolean
+  /** True when it was made from the scene's description as saved now. */
+  same: boolean
+}
+
+/** The still images of one scene of the saved video. */
+export interface SceneImages {
+  takes: ImageTake[]
+  /** The image the scene's clip is made from, when it is one of the takes. */
+  approved: string | null
+  /** The approved image's file in the project, if any. */
+  still?: string
+}
+
+/** One file in the Media Library. */
+export interface Asset {
+  id: string
+  /** final video, scene clip, scene image, voice line, thumbnail, caption file, character, or a file the owner added. */
+  type: "final" | "clip" | "image" | "voice" | "thumbnail" | "captions" | "character" | "own"
+  kind: "video" | "image" | "audio" | "text"
+  project: string
+  title: string
+  language: string
+  version: number
+  name: string
+  url: string
+  bytes: number
+  created: string
+  sha256?: string
+  /** The description an image or clip was made from, the words of a voice line, or a thumbnail's headline. */
+  prompt?: string
+  model?: string
+  provider?: string
+  take?: number
+  scene?: string
+  seconds?: number
+  format?: string
+  variant?: string
+  cost?: Money
+  /** True when the video uses it as things stand. */
+  in_use?: boolean
+}
+
+export interface FlowStatus {
+  installed: boolean
+  connected: boolean
+  visible: boolean
+  plan: string
+  text: string
+}
+
+/** What the Automations page shows. */
+export interface System {
+  tools: Record<"ffmpeg" | "claude" | "gh" | "flow" | "node", boolean>
+  keys: { sarvam: boolean; fal: boolean }
+  usage: Record<string, { count: number; bytes: number; usd: number; inr: number }>
+  jobs: { action: JobAction; project: string; status: Job["status"]; message: string; started: string; ended: string }[]
+  runs: { project: string; started: string; stopped_after: string; cache_hits: number; cache_misses: number; spent: Money }[]
+  flow: FlowStatus | null
+  auto_backup: boolean
+  backup_ready: boolean
+}
+
+/** What the Backups & GitHub page shows. */
+export interface Backups {
+  destinations: { path: string; connected: boolean; history: string[] }[]
+  auto: boolean
+  /** Folders written in settings.yaml, which the page cannot remove. */
+  from_settings: string[]
+  repository: { url: string; branch: string; last_commit: string; last_commit_at: string; unpushed: number | null; changed: number; changed_videos: number }
+}
+
+/** One caption as it is shown: start and end in seconds. */
+export interface Cue {
+  start: number
+  end: number
+  text: string
+}
+
+/** The timeline of the last build, as the pipeline wrote it. */
+export interface BuiltTimeline {
+  built: boolean
+  timeline: {
+    fps: number
+    duration: number
+    scenes: { scene: string; start: number; duration: number; narration: string }[]
+    opening?: { start: number; duration: number }
+    end_card?: { start: number; duration: number }
+  } | null
+  cues: Cue[]
+  /** Seconds of voice in each scene. */
+  voice: Record<string, number>
+  mix: boolean
+}
+
+/** What has been made for one scene of the saved video. */
+export interface SceneClips {
+  /** Length in the last build, if it has been built. */
+  seconds: number | null
+  /** The take the next build will reuse for the scene as saved, or null when a new clip has to be made. */
+  in_use: string | null
+  takes: SceneTake[]
+}
+
+export interface EndCard {
+  headline: string
+  subline?: string
+  cta?: string
+  seconds?: number
+}
+
+export interface Brand {
+  background?: string
+  accent?: string
+  text?: string
+}
+
+/** A product's logo, end-card colours and end-card text, saved once and picked by any video. */
+export interface BrandKit {
+  id: string
+  name: string
+  logo: string | null
+  colours: Brand
+  end_card: Partial<EndCard>
+}
+
+/** The project as the form holds it: optional lists and groups are always present. */
+export interface Project {
+  schema_version: 1
+  product: string
+  cut: string
+  version: number
+  title: string
+  language: string
+  formats: string[]
+  whatsapp_formats: string[]
+  burned_captions: string[]
+  caption_style?: "plain" | "highlight"
+  brand_kit?: string
+  logo?: string
+  end_card: EndCard
+  brand: Brand
+  budget: { usd: number; inr: number }
+  voice: Provider
+  picture: Provider
+  pronunciation: Record<string, string>
+  scenes: Scene[]
+  /** People who recur in the video. Google Flow makes each one once; scenes then cast them by name. */
+  characters?: Character[]
+  /** The sample thumbnails' own words, which sample is chosen, and whether it opens the video. */
+  thumbnail?: { texts?: ThumbnailText[]; choice?: number; in_video?: boolean; seconds?: number }
+  /** Background music: a file in the project's assets and how loud it plays (decibels, 0 is full volume). */
+  music?: { file: string; volume_db?: number }
+}
+
+/** A recurring person: a short name and what they look like. */
+export interface Character {
+  name: string
+  description: string
+}
+
+export interface ThumbnailText {
+  headline: string
+  cta?: string
+}
+
+/** One of the five sample thumbnails drawn by the last build. */
+export interface BuiltThumbnail {
+  number: number
+  name: string
+  headline: string
+  cta: string
+  bytes: number
+  exists: boolean
+}
+
+export interface BuiltFile {
+  name: string
+  format: string
+  variant: string
+  bytes: number
+  width: number
+  height: number
+  passed: boolean | null
+  exists: boolean
+  problems: Record<string, unknown>
+}
+
+export interface Money {
+  usd?: number
+  inr?: number
+}
+
+export interface ProjectDetails {
+  name: string
+  project: Partial<Project> & Record<string, unknown>
+  summary: ProjectSummary | null
+  files: BuiltFile[]
+  thumbnails: BuiltThumbnail[]
+  captions: string[]
+  estimate: { total?: Money } | null
+  release: Release | null
+}
+
+export type Result = { ok: true; name?: string; id?: string } | { ok: false; problems: string[] }
+export type UploadResult = { ok: true; file: string; kind: "image" | "video" | "audio" } | { ok: false; problems: string[] }
+
+/** A script drafted by Claude from a brief. Nothing is saved until the owner uses it and presses Save. */
+export interface DraftScript {
+  title: string
+  scenes: { id: string; narration: string; visual: { prompt: string } }[]
+  pronunciation: Record<string, string>
+  /** Only from an import: the people the pasted text describes. */
+  characters?: Character[]
+  /** Only from an import: "read" when the text was in the studio's own layout, "claude" when Claude Code sorted it out. */
+  how?: "read" | "claude"
+}
+export type WriteResult = { ok: true; script: DraftScript } | { ok: false; problems: string[] }
+/** A designed scene suggested by Claude from one scene's narration. Nothing is saved until the owner presses Save. */
+export type DesignResult = { ok: true; design: Design } | { ok: false; problems: string[] }
+
+const NOT_UNDERSTOOD = "The studio gave an answer this page did not understand."
+
+/** Keeps only what a suggested design may hold; null when it is not one of the templates the studio suggests. */
+function suggested(raw: unknown): Design | null {
+  if (!raw || typeof raw !== "object") return null
+  const given = raw as Record<string, unknown>
+  const text = (key: string) => (typeof given[key] === "string" ? (given[key] as string).trim() : "")
+  if (given.template === "title") return { template: "title", headline: text("headline"), subline: text("subline") }
+  if (given.template === "stat") return { template: "stat", value: text("value"), label: text("label"), note: text("note") }
+  if (given.template === "bullets" && Array.isArray(given.items))
+    return {
+      template: "bullets",
+      heading: text("heading"),
+      items: given.items.filter((item): item is string => typeof item === "string" && item.trim() !== "").map((item) => item.trim()),
+    }
+  return null
+}
+
+async function call<T>(path: string, body?: unknown): Promise<T> {
+  const response = await fetch(
+    path,
+    body === undefined
+      ? {}
+      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+  )
+  const text = await response.text()
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    throw new Error(
+      response.status === 404
+        ? "That video could not be found."
+        : `The studio answered with an error (${response.status}). Check the black window that started it.`,
+    )
+  }
+}
+
+/** Posts that answer {ok, problems}: a network failure becomes a problem the page can show. */
+async function post<T extends { ok: boolean } = Result>(path: string, body: unknown): Promise<T | { ok: false; problems: string[] }> {
+  try {
+    const result = await call<T>(path, body)
+    if (result && typeof result.ok === "boolean") return result
+    return { ok: false, problems: [NOT_UNDERSTOOD] }
+  } catch (error) {
+    const offline = error instanceof TypeError
+    return {
+      ok: false,
+      problems: [offline ? "Cannot reach the studio. Is the Knobly Studio window still open?" : (error as Error).message],
+    }
+  }
+}
+
+/**
+ * Sends one of the owner's own files, reporting how much has gone up (0 to 100):
+ * a "picture" (image or video) for a scene, or "music" for the soundtrack.
+ */
+function upload(
+  name: string,
+  file: File,
+  onProgress: (percent: number) => void,
+  kind: "picture" | "music" = "picture",
+): Promise<UploadResult> {
+  return new Promise((resolve) => {
+    const fail = (problem: string) => resolve({ ok: false, problems: [problem] })
+    const request = new XMLHttpRequest()
+    request.open("POST", `/api/projects/${encodeURIComponent(name)}/media`)
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total) onProgress(Math.round((event.loaded / event.total) * 100))
+    }
+    request.onerror = () => fail("Cannot reach the studio. Is the Knobly Studio window still open?")
+    request.onload = () => {
+      try {
+        const result = JSON.parse(request.responseText) as UploadResult
+        if (result && typeof result.ok === "boolean") return resolve(result)
+      } catch {
+        /* not JSON: explained below */
+      }
+      if (request.status === 413) fail("That file is too large. The limit is 600 MB.")
+      else if (request.status === 404) fail("Save the video once to add your own files.")
+      else fail(`The studio answered with an error (${request.status}). Check the black window that started it.`)
+    }
+    const form = new FormData()
+    form.append("file", file)
+    form.append("kind", kind)
+    request.send(form)
+  })
+}
+
+export const api = {
+  state: () => call<AppState>("/api/state"),
+  project: (name: string) => call<ProjectDetails>(`/api/projects/${encodeURIComponent(name)}`),
+  job: () => call<Job>("/api/job"),
+  scenes: (name: string) => call<{ scenes: Record<string, SceneClips> }>(`/api/projects/${encodeURIComponent(name)}/scenes`),
+  /** The voice takes of each scene. Empty when the saved video cannot be read (for example a missing file). */
+  voice: async (name: string): Promise<Record<string, SceneVoice>> =>
+    (await call<{ scenes?: Record<string, SceneVoice> }>(`/api/projects/${encodeURIComponent(name)}/voice`)).scenes ?? {},
+  /** Turns scenes pasted from Google NotebookLM (or any document) into a draft script. Saves and spends nothing. */
+  importScenes: async (text: string): Promise<WriteResult> => {
+    const result = await post<WriteResult>("/api/import-scenes", { text })
+    if (result.ok && !Array.isArray(result.script?.scenes)) return { ok: false, problems: [NOT_UNDERSTOOD] }
+    return result
+  },
+  /** The video's characters, each with its portrait once Google Flow has made it. */
+  characters: (name: string) =>
+    call<{ characters: { name: string; portrait: string | null }[] }>(`/api/projects/${encodeURIComponent(name)}/characters`),
+  /** Starts making characters in Google Flow: the ones named, or every one not made yet. */
+  makeCharacters: (name: string, names: string[] | null) =>
+    post(`/api/projects/${encodeURIComponent(name)}/characters`, names ? { names } : {}),
+  library: () => call<{ assets: Asset[] }>("/api/library"),
+  /** `flow` also asks Google Flow how it stands, which takes a second or two. */
+  system: (flow = false) => call<System>("/api/system" + (flow ? "?flow=1" : "")),
+  backups: () => call<Backups>("/api/backups"),
+  saveBackups: (destinations: string[], auto: boolean) => post("/api/backups/settings", { destinations, auto }),
+  /** Starts a studio-wide job: back up now, check every backed-up file, or save the video projects to GitHub. */
+  studioJob: (action: "backup" | "verify" | "sync") => post(`/api/backups/${action}`, {}),
+  images: (name: string) => call<{ scenes: Record<string, SceneImages> }>(`/api/projects/${encodeURIComponent(name)}/images`),
+  /** Starts making still images with Google Flow: for these scenes, or for every scene without an approved image. */
+  makeImages: (name: string, scenes: string[] | null, again: boolean) =>
+    post(`/api/projects/${encodeURIComponent(name)}/images`, { ...(scenes ? { scenes } : {}), again }),
+  /** Copies a chosen image into the video's own files and answers with its path, to be saved in the scene. */
+  approveStill: (name: string, key: string) =>
+    post<{ ok: true; file: string }>(`/api/projects/${encodeURIComponent(name)}/still`, { key }),
+  timeline: (name: string) => call<BuiltTimeline>(`/api/projects/${encodeURIComponent(name)}/timeline`),
+  saveDictionary: (words: Record<string, string>) => post("/api/dictionary", { words }),
+  save: (name: string | null, project: unknown, logoData: string | null) =>
+    post("/api/projects", { name, project, logo_data: logoData }),
+  saveBrand: (id: string | null, brand: Pick<BrandKit, "name" | "colours" | "end_card">, logoData: string | null) =>
+    post("/api/brands", { ...(id ? { id } : {}), brand, logo_data: logoData }),
+  upload,
+  /** Asks Claude Code on this computer for a script. Takes 10 to 60 seconds; saves and spends nothing. */
+  write: async (brief: string, language: string, seconds: number): Promise<WriteResult> => {
+    const result = await post<WriteResult>("/api/write", { brief, language, seconds })
+    if (result.ok && !Array.isArray(result.script?.scenes))
+      return { ok: false, problems: [NOT_UNDERSTOOD] }
+    return result
+  },
+  /** Asks Claude Code on this computer to design one scene from its narration. Takes 5 to 40 seconds; saves and spends nothing. */
+  design: async (narration: string, language: string): Promise<DesignResult> => {
+    let response: Response
+    try {
+      response = await fetch("/api/design", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ narration, language }),
+      })
+    } catch {
+      return { ok: false, problems: ["Cannot reach the studio. Is the Knobly Studio window still open?"] }
+    }
+    let answer: { ok?: unknown; design?: unknown; problems?: unknown } | null = null
+    try {
+      answer = await response.json()
+    } catch {
+      /* not JSON: explained below */
+    }
+    if (answer && answer.ok === false && Array.isArray(answer.problems) && answer.problems.length)
+      return { ok: false, problems: answer.problems.map(String) }
+    if (answer && answer.ok === true) {
+      const design = suggested(answer.design)
+      return design ? { ok: true, design } : { ok: false, problems: [NOT_UNDERSTOOD] }
+    }
+    if (response.status === 404 || response.status === 405)
+      return { ok: false, problems: ["This studio cannot design scenes yet. Close the Knobly Studio window, start it again and try once more."] }
+    return { ok: false, problems: [`The studio answered with an error (${response.status}). Check the black window that started it.`] }
+  },
+  /** Asks Claude Code on this computer for five thumbnail headlines with a call to action each. Saves and spends nothing. */
+  thumbnailText: async (title: string, narrations: string[], language: string, cta: string) => {
+    const result = await post<{ ok: true; texts: ThumbnailText[] }>("/api/thumbnail-text", { title, narrations, language, cta })
+    if (result.ok && !Array.isArray(result.texts)) return { ok: false as const, problems: [NOT_UNDERSTOOD] }
+    return result
+  },
+  /** Makes a sibling video in another language (10 to 60 seconds) and answers with its folder name. */
+  languageVersion: (name: string, language: string) =>
+    post(`/api/projects/${encodeURIComponent(name)}/language`, { language }),
+  act: (name: string, action: JobAction, approve: boolean) =>
+    post(`/api/projects/${encodeURIComponent(name)}/${action}`, { approve }),
+}

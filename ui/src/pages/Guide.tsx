@@ -1,0 +1,535 @@
+import type { ReactNode } from "react"
+
+import { PageHeader } from "@/components/shared"
+import { go } from "@/lib/studio"
+
+/** A link to another page of the studio, inside the guide's text. */
+function To({ hash, children }: { hash: string; children: ReactNode }) {
+  return (
+    <a
+      href={"#" + hash}
+      onClick={(event) => {
+        event.preventDefault()
+        go(hash)
+      }}
+      className="font-medium text-primary-soft underline underline-offset-2"
+    >
+      {children}
+    </a>
+  )
+}
+
+function Code({ children }: { children: ReactNode }) {
+  return <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground">{children}</code>
+}
+
+const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
+  {
+    id: "start",
+    title: "Starting the studio",
+    body: (
+      <>
+        <p>
+          Double-click <Code>Start Knobly Studio.cmd</Code> in <Code>D:\VideoPipeline</Code>. A black window opens and your browser shows the studio at{" "}
+          <Code>http://127.0.0.1:8765</Code>. Keep the black window open while you work; closing it stops the studio. Nothing is lost when you close it.
+        </p>
+        <p>The studio runs only on this computer. The switch at the top right changes between the light and dark look, and Ctrl+K jumps to the search box.</p>
+      </>
+    ),
+  },
+  {
+    id: "first",
+    title: "Making your first video",
+    body: (
+      <ol>
+        <li>
+          Press <To hash="new">Create Project</To>. On the <b>Brief</b> tab give the video a title, the product it is for and a short name for this cut (such as
+          Promo 30), choose the language and tick the formats you want. The studio turns the product and cut into the words used in file names.
+        </li>
+        <li>
+          On the <b>Scenes</b> tab press <b>Write my script</b>, describe the video in a few lines and choose a length. The studio drafts the scenes; read them and
+          edit any line. You can also type the scenes yourself.
+        </li>
+        <li>
+          For each scene choose its picture: describe it for an AI clip, use your own image or video, or pick a designed scene (animated title, bullet points, a big
+          number, or a screenshot).
+        </li>
+        <li>
+          On the <b>Voiceover</b> tab choose the voice. On <b>Captions &amp; branding</b> choose captions, logo, music and the end card; those four are optional.
+        </li>
+        <li>
+          Press <b>Save and build video</b>. The studio records the voice, makes the pictures, puts every format together and checks each file. Progress is on the{" "}
+          <b>Deliverables</b> tab, and that is where you play and download the finished files.
+        </li>
+        <li>
+          When you are happy, press <b>Publish to GitHub</b> on the Deliverables tab.
+        </li>
+      </ol>
+    ),
+  },
+  {
+    id: "free",
+    title: "Free test options and real ones",
+    body: (
+      <>
+        <p>
+          A new video starts with the free test options: the voice is a tone and AI clips are colour cards. Use them to check the script, timing, captions and layout
+          without spending anything. Your own files and designed scenes are always free and always real.
+        </p>
+        <p>
+          For real AI pictures choose <b>Google Flow</b> on the Scenes tab: it is free and needs no key (see the Google Flow section). For a real voice choose{" "}
+          <b>Sarvam AI</b> on the Voiceover tab; <b>fal.ai video</b> is a paid alternative for clips. Those two each need a key in the keys
+          file. <To hash="settings">Settings</To> shows which keys are found and the exact line to add. Restart the studio after adding a key.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "money",
+    title: "What costs money, and how you stay in control",
+    body: (
+      <ul>
+        <li>Each video has a spending limit in rupees (voice) and US dollars (AI video). A build stops rather than go over it.</li>
+        <li>Before any paid AI video is made, the studio shows the estimated cost and waits for you to press Approve.</li>
+        <li>
+          Everything made is kept. A rebuild reuses every voice line and clip whose text has not changed, so you pay for a scene again only when you change it or ask
+          for another take.
+        </li>
+        <li>Moving, adding or removing scenes never makes the other scenes' clips again.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "storyboard",
+    title: "Storyboard",
+    body: (
+      <>
+        <p>
+          <To hash="storyboard">Storyboard</To> is for planning a video scene by scene. Choose a video, then:
+        </p>
+        <ul>
+          <li>
+            <b>Left:</b> the scenes in playing order. Drag one to move it, or select it and use the arrows. Add scene puts a new one at the end.
+          </li>
+          <li>
+            <b>Middle:</b> the selected scene's picture and direction (camera angle, movement, lighting, environment, people). For an AI clip, whatever you fill in is
+            added to the description sent to the video model, so changing it makes a new clip.
+          </li>
+          <li>
+            <b>Right:</b> the narration, a shortest length for the scene, and production notes that are only for you.
+          </li>
+          <li>
+            <b>Approve and lock</b> marks a scene as agreed and stops it being edited by mistake. Unlock it to change it. Duplicate copies the scene; Delete removes it.
+          </li>
+        </ul>
+        <p>Nothing changes until you press Save.</p>
+      </>
+    ),
+  },
+  {
+    id: "scene-studio",
+    title: "Scene Studio",
+    body: (
+      <>
+        <p>
+          <To hash="scene-studio">Scene Studio</To> is for making and choosing the AI clip of one scene at a time.
+        </p>
+        <ul>
+          <li>
+            Edit the description on the right and press <b>Generate clip</b>. With a paid model you approve the cost first.
+          </li>
+          <li>
+            Not happy with it? <b>Generate another take</b> makes a new clip from the same description. Every take is kept under Takes.
+          </li>
+          <li>
+            Click a take to play it. <b>Compare with the one in use</b> shows the two side by side. <b>Use this take</b> switches the video to it at no cost.
+          </li>
+          <li>Takes marked Earlier were made from a previous description. They can be played, and their description is shown so you can reuse the words.</li>
+          <li>An amber dot in the scene list means that scene still needs a clip.</li>
+        </ul>
+        <p>
+          Scene Studio only makes clips. Afterwards open the video and press <b>Save and build video</b> to put the new clips into every format.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "notebooklm",
+    title: "Scenes from Google NotebookLM",
+    body: (
+      <>
+        <p>
+          NotebookLM cannot be reached by another program, so its scenes come in by copy and paste. It takes a minute and nothing is retyped.
+        </p>
+        <ol>
+          <li>
+            On the video's <b>Scenes</b> tab press <b>Import scenes from NotebookLM</b>, then <b>Copy the request</b>.
+          </li>
+          <li>In NotebookLM, open the notebook that holds your sources, paste the request into the chat and send it. Adjust the length or number of scenes in the request if you like.</li>
+          <li>
+            Copy NotebookLM's answer, paste it into the box in the studio and press <b>Read the scenes</b>.
+          </li>
+          <li>
+            Check the list and press <b>Use these scenes</b>. Each scene gets its narration and its visual description; any characters NotebookLM listed are added
+            to the video's characters.
+          </li>
+        </ol>
+        <p>
+          Scenes you already have in another layout, or in a document, can be pasted the same way. The studio then asks Claude Code on this computer to sort them
+          into scenes; the narration is kept word for word.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "flow",
+    title: "Scene pictures with Google Flow",
+    body: (
+      <>
+        <p>
+          Google Flow makes scene pictures for free, in your own Chrome window, in two steps with your approval in between: first a still image for the scene,
+          then that image turned into the scene's video clip.
+        </p>
+        <ol>
+          <li>
+            On the video's <b>Scenes</b> tab, under AI video, choose <b>Google Flow (image first, then video)</b> and save.
+          </li>
+          <li>
+            Open <To hash="scene-studio">Scene Studio</To> for the video. Press <b>Make images for all scenes</b> at the top, or <b>Make an image</b> for one scene.
+            Each image is made from the scene's description and its Storyboard direction.
+          </li>
+          <li>
+            Look at each scene's image. If it is not right, change the description and press <b>Make another image</b>; every image is kept so you can go back.
+            When you are happy press <b>Approve this image</b>.
+          </li>
+          <li>
+            Press <b>Turn the approved image into a clip</b>. Flow animates the image for as long as the scene's narration lasts (3 to 15 seconds). Scenes with an
+            approved image and no clip yet are done in the same run.
+          </li>
+          <li>
+            Open the video and press <b>Save and build video</b>. A build stops and tells you if a scene still has no approved image.
+          </li>
+        </ol>
+        <ul>
+          <li>
+            <b>Keep Flow visible.</b> Flow has no behind-the-scenes connection; the studio works the real flow.google.com page. Chrome must be open with the Flow
+            Connector extension, signed in to Google, and the Flow window must stay on screen, not minimised or covered. Put the two windows side by side: click
+            Chrome and press Win + ←, click the studio and press Win + →.
+          </li>
+          <li>
+            <b>Daily allowance.</b> On Flow's free plan about 40 images and 30 clips a day, one at a time. When it is used up the studio says so; carry on the next
+            day.
+          </li>
+          <li>
+            <b>Use it without animating</b> skips the video step: the approved image itself is shown with a slow zoom. It is instant and uses none of the clip
+            allowance.
+          </li>
+          <li>Flow puts a small Gemini mark in the corner of its images and clips. The studio leaves it as it is.</li>
+          <li>
+            <b>Characters.</b> For people who appear in more than one scene, add them under Characters in Scene Studio (a name and how they look) and press{" "}
+            <b>Make in Google Flow</b>. Then tick who appears in each scene before making its image, so the face and outfit stay the same. Flow keeps characters
+            inside the Flow project that is open: make this video's characters, images and clips with the same Flow project open, and keep the Flow window
+            maximised while a character is being made.
+          </li>
+          <li>
+            <b>Your own Flow work.</b> An image you made yourself in Flow can be the scene's image: press <b>Use my own image</b> in step 1, and it is approved
+            and ready to be turned into a clip. A video you made yourself goes in through the Storyboard: choose <b>Use my own image or video</b> for the scene.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "video-editor",
+    title: "Video Editor",
+    body: (
+      <>
+        <p>
+          <To hash="video-editor">Video Editor</To> shows a video on a timeline, with the last build playing above it. Tracks: V1 the scenes, V2 the opening
+          thumbnail, logo and end card, A1 the voice, A2 the music, T1 the captions.
+        </p>
+        <ul>
+          <li>Click anything to see it under Properties. Clicking a scene or a caption also jumps the player there.</li>
+          <li>
+            <b>Reorder:</b> drag a scene sideways onto another, or use Earlier and Later.
+          </li>
+          <li>
+            <b>Hold a scene longer:</b> drag its right edge, or type a minimum length. A scene cannot be shorter than its narration.
+          </li>
+          <li>Select the music to set its level, the end card or opening thumbnail to set how long it stays, a caption to choose which formats have captions drawn on.</li>
+          <li>
+            <b>Undo and Redo</b> (Ctrl+Z, Ctrl+Y) step back and forward through your changes.
+          </li>
+          <li>
+            The player shows the last build. After changing the timeline press <b>Save and build</b> to see the result.
+          </li>
+        </ul>
+        <p>Trimming inside a clip, cropping, transitions and separate sound effects are not available: the studio fits each picture to its narration itself.</p>
+      </>
+    ),
+  },
+  {
+    id: "voice-studio",
+    title: "Voice Studio",
+    body: (
+      <>
+        <p>
+          <To hash="voice-studio">Voice Studio</To> is for the narration: choosing the voice, fixing how words are said, and listening to each line.
+        </p>
+        <ul>
+          <li>
+            <b>Left:</b> the script, one line per scene. Click a line to edit it. Words that have a pronunciation are underlined.
+          </li>
+          <li>
+            <b>Middle:</b> the voice. With Sarvam AI you choose the model, a speaker for the video's language, the speed and the expressiveness. Below it is the
+            pronunciation dictionary: words for this video, and words for every video (brand names and the like).
+          </li>
+          <li>
+            <b>Right:</b> the selected line. Press play to hear it and see its waveform, download it as a WAV, or press <b>Record another take</b> to try again.
+            Only that line is recorded; every take is kept and you can switch back with <b>Use this take</b>.
+          </li>
+          <li>
+            <b>Record what is missing</b> at the top records every line that has no recording for its current words and voice.
+          </li>
+          <li>
+            If a word still sounds wrong, <b>Say it exactly like this</b> gives the voice different words for that line while captions keep the narration.
+          </li>
+        </ul>
+        <p>
+          Changing the voice, speaker, speed or expressiveness means all lines are recorded again. Voice Studio only records; press <b>Save and build video</b> on
+          the video afterwards to put the voice into every format.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "languages",
+    title: "Languages and pronunciation",
+    body: (
+      <ul>
+        <li>
+          A video has one language. To get the same video in another language, open its <b>Brief</b> tab and use <b>Make another language version</b>. The studio
+          makes a new video with the narration translated and the same pictures and branding; choose its voice and build it.
+        </li>
+        <li>
+          If the voice says a word wrongly, add it to <b>Pronunciation</b> on the Voiceover tab: the written form (GST) and how to say it (gee ess tee). Captions keep the
+          written form.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: "brand",
+    title: "Brand kits, captions, music and end card",
+    body: (
+      <ul>
+        <li>
+          A <To hash="brands">brand kit</To> stores a product's logo, colours and end card once. Pick it on a video's Captions &amp; branding tab; fill a field on the
+          video only to override the kit.
+        </li>
+        <li>Captions can be drawn on the picture for the formats you tick, either a whole line at a time or with each word highlighted as it is spoken.</li>
+        <li>Caption files (.srt and .vtt) are always made as well, for uploading to YouTube or LinkedIn.</li>
+        <li>Background music repeats to fit the video, lowers itself under the voice and fades out. Only use music you have the right to use.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "thumbnails",
+    title: "Thumbnails",
+    body: (
+      <>
+        <p>
+          Every build also draws five sample thumbnails (cover pictures), each in a different layout: a picture from the video, a headline, a call to action and
+          your logo. They are on the video's <b>Thumbnails</b> tab, sized 1280 × 720 for YouTube when the video has a 16:9 format.
+        </p>
+        <ul>
+          <li>
+            <b>Choose</b> the one you want and download it to upload as the cover on YouTube, LinkedIn or Instagram.
+          </li>
+          <li>
+            The words are automatic (from the title, end card and narration). To set your own, type them under <b>Words on the thumbnails</b>, or press{" "}
+            <b>Write them for me</b> for five different headlines. Build again to see them.
+          </li>
+          <li>
+            <b>Show the chosen thumbnail at the start of the video</b> makes every format open with it for about a second. Apps that use the first frame as the
+            cover (WhatsApp, LinkedIn and others) then show your thumbnail. The voice and captions start after it.
+          </li>
+          <li>When you publish, the chosen thumbnail is published with the video.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "formats",
+    title: "Formats and finished files",
+    body: (
+      <ul>
+        <li>16:9 for YouTube, LinkedIn and websites; 9:16 for Shorts, Reels and Stories; 4:5 for Instagram and LinkedIn feed; 1:1 for square posts.</li>
+        <li>For any format you can also get a WhatsApp version: under 16 MB, so it sends and plays on every phone.</li>
+        <li>Every finished file is checked automatically (size, length, loudness, picture). A file that fails is not offered for download; the reason is shown.</li>
+        <li>File names are made for you from the product, cut, version, format and language.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "publish",
+    title: "Publishing and versions",
+    body: (
+      <>
+        <p>
+          <To hash="exports">Export Studio</To> is where a video's files are collected. Choose a video there to tick the formats you want, build them, and download
+          each video with its resolution, length, size and check result. It also gives you the caption files, the chosen thumbnail, the soundtrack as a WAV, and
+          the project's settings and build record.
+        </p>
+        <p>
+          <b>Publish to GitHub</b> uploads every format, the caption files, the thumbnail and a checksum list as one version. Export Studio lists every published
+          version with download links, and each video's History tab lists its own.
+        </p>
+        <p>
+          A published version is final and cannot be changed or removed. To change a published video, raise the <b>Version</b> number on its Brief tab, build, and publish
+          again. <b>Check published copy</b> downloads the published files and confirms they match the ones on this computer.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "library",
+    title: "Media Library",
+    body: (
+      <>
+        <p>
+          <To hash="media">Media Library</To> lists every file the studio has made or been given, across all your videos: finished videos, scene clips, scene
+          images, characters, voice lines, thumbnails, caption files and your own uploads.
+        </p>
+        <ul>
+          <li>Narrow it down with the search box, the kind of file, the video, and <b>In use only</b>. Switch between a grid and a list at the top right.</li>
+          <li>
+            Click a file to see it larger, play it, and read where it came from: the description or words it was made from, the model, the take, when it was made,
+            its size and its checksum.
+          </li>
+          <li>Earlier takes that a video no longer uses stay in the library; the studio never deletes them.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "automations",
+    title: "Automations",
+    body: (
+      <>
+        <p>
+          <To hash="automations">Automations</To> shows what the studio does by itself when you press Save and build video, step by step, and what it relies on.
+        </p>
+        <ul>
+          <li>
+            <b>Services and programs</b> lists Sarvam, Google Flow, fal.ai, Claude Code, GitHub and FFmpeg, whether each is ready, and how much has been made
+            and spent with it. <b>Check now</b> asks Google Flow whether it is connected and its window visible.
+          </li>
+          <li>
+            <b>Recent activity</b> lists the jobs the studio ran, newest first, with the reason for any that stopped.
+          </li>
+          <li>Publishing is never automatic. The one thing you can switch on is a backup after every successful build.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "backups",
+    title: "Backups and GitHub",
+    body: (
+      <>
+        <p>
+          <To hash="backups">Backups &amp; GitHub</To> is where you make sure your work exists somewhere besides this computer.
+        </p>
+        <ul>
+          <li>
+            <b>Save video projects to GitHub</b> sends every video's script, settings and records to your private repository. Finished videos go there when you
+            publish.
+          </li>
+          <li>
+            <b>Backup folders:</b> type the path of a folder on another drive (for example <Code>E:\KnoblyStudioBackup</Code> on an external disk), press Save these
+            settings, then <b>Back up now</b>. Everything generated is copied there and checked; later backups only add what is new.
+          </li>
+          <li>
+            <b>Check every backed-up file</b> reads the whole backup again and compares it with the originals. Do this now and then.
+          </li>
+          <li>
+            <b>Back up after every successful build</b> does it for you each time.
+          </li>
+          <li>
+            <b>Download .zip</b> gives you one video complete in a single file, to keep or to move to another computer.
+          </li>
+        </ul>
+        <p>Until a backup folder is chosen, the only copies outside this computer are what is on GitHub.</p>
+      </>
+    ),
+  },
+  {
+    id: "trouble",
+    title: "If something goes wrong",
+    body: (
+      <ul>
+        <li>
+          <b>"Cannot reach the studio"</b>: the black window was closed. Start the studio again and reload the page.
+        </li>
+        <li>
+          <b>The build stopped</b>: the reason is shown in red on the Deliverables tab, with the activity log under it. Fix what it says and build again; finished steps
+          are not repeated.
+        </li>
+        <li>
+          <b>"Over budget"</b>: raise the spending limit on the Voiceover tab (rupees) or the Scenes tab (dollars), or shorten the video.
+        </li>
+        <li>
+          <b>"Key needed"</b>: add the key shown in <To hash="settings">Settings</To> to the keys file and restart the studio.
+        </li>
+        <li>
+          <b>"Version is already published"</b>: raise the version number on the Brief tab.
+        </li>
+        <li>
+          <b>Buttons are greyed out</b>: the studio works on one video at a time. Wait for the job shown at the top of the page to finish.
+        </li>
+      </ul>
+    ),
+  },
+]
+
+export function Guide() {
+  return (
+    <>
+      <PageHeader title="User Guide" hint="How to make, check and publish videos with the studio." />
+      <div className="grid items-start gap-8 wide:grid-cols-[220px_minmax(0,1fr)]">
+        <nav aria-label="Guide contents" className="top-20 rounded-xl border bg-card p-3 wide:sticky">
+          <ol className="space-y-0.5 text-sm">
+            {SECTIONS.map((section, index) => (
+              <li key={section.id}>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById("guide-" + section.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  className="flex w-full gap-2 rounded-md px-2 py-1.5 text-left text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span className="w-5 shrink-0 font-mono text-xs leading-5">{index + 1}</span>
+                  {section.title}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="max-w-3xl min-w-0 space-y-10">
+          {SECTIONS.map((section, index) => (
+            <section
+              key={section.id}
+              id={"guide-" + section.id}
+              className="scroll-mt-20 [&_li]:leading-relaxed [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_p]:leading-relaxed [&_p+p]:mt-3 [&_p+ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul+p]:mt-3"
+            >
+              <h2 className="mb-3 flex items-baseline gap-2.5 border-b pb-2 font-heading text-lg font-bold tracking-tight">
+                <span className="font-mono text-sm font-normal text-muted-foreground">{index + 1}</span>
+                {section.title}
+              </h2>
+              {section.body}
+            </section>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
