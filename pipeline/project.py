@@ -1,0 +1,53 @@
+"""Load and validate a project.yaml, and derive what the stages need from it."""
+import json
+import re
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+
+from .settings import ROOT
+
+
+class ProjectError(Exception):
+    pass
+
+
+def load(project_dir: Path) -> dict:
+    project_dir = Path(project_dir).resolve()
+    path = project_dir / "project.yaml"
+    if not path.is_file():
+        raise ProjectError(f"No project.yaml in {project_dir}")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+
+    schema = json.loads((ROOT / "schemas" / "project.schema.json").read_text(encoding="utf-8"))
+    errors = sorted(Draft202012Validator(schema).iter_errors(data), key=lambda e: list(e.absolute_path))
+    problems = ["/".join(str(p) for p in e.absolute_path) + ": " + e.message for e in errors]
+
+    if not problems:
+        ids = [s["id"] for s in data["scenes"]]
+        problems += [f"scenes: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    if problems:
+        raise ProjectError("project.yaml is not valid:\n  " + "\n  ".join(problems))
+
+    data["_dir"] = project_dir
+    return data
+
+
+def spoken_text(scene: dict, pronunciation: dict) -> str:
+    """Text sent to the voice provider: explicit tts_text, else narration with respellings."""
+    if "tts_text" in scene:
+        return scene["tts_text"]
+    text = scene["narration"]
+    for written, spoken in pronunciation.items():
+        text = re.sub(rf"(?<!\w){re.escape(written)}(?!\w)", spoken, text)
+    return text
+
+
+def deliverable_name(project: dict, aspect: str, height: int, variant: str = "", ext: str = "mp4") -> str:
+    """{product}_{cut}_v003_{aspect}_{lang}_{height}p[_variant].ext - generated, never typed."""
+    parts = [project["product"], project["cut"], f"v{project['version']:03d}", aspect,
+             project["language"], f"{height}p"]
+    if variant:
+        parts.append(variant)
+    return "_".join(parts) + "." + ext

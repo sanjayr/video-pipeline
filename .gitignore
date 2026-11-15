@@ -1,0 +1,21 @@
+# environment and secrets
+.venv/
+.env
+.env.*
+*.env
+__pycache__/
+.pytest_cache/
+
+# paid/generated media never goes in git (cache -> bucket + disk, finals -> GitHub Releases)
+cache/
+projects/*/renders/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.flac
+
+# per-run log (manifest.json and build/timeline.json ARE tracked)
+projects/*/runs.jsonl

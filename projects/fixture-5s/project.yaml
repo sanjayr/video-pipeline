@@ -1,0 +1,35 @@
+# Five-second test video. Uses the free "dryrun" providers, so it costs nothing.
+schema_version: 1
+product: fixture
+cut: test5
+version: 1
+title: Fixture five-second test
+language: en-IN
+formats: [16x9, 9x16]
+
+budget:
+  usd: 0
+  inr: 0
+
+voice:
+  provider: dryrun
+  model: tone
+picture:
+  provider: dryrun
+  model: card
+
+# caption spelling -> spoken spelling
+pronunciation:
+  GST: gee ess tee
+
+scenes:
+  - id: s01
+    narration: File your GST in minutes.
+    visual:
+      prompt: Office desk, laptop showing a tax dashboard
+    min_duration: 2.5
+  - id: s02
+    narration: Book a free demo today.
+    visual:
+      prompt: End card with logo and call to action
+    min_duration: 2.5

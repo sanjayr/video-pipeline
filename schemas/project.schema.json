@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Video project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "product", "cut", "version", "title", "language", "formats", "budget", "voice", "picture", "scenes"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "product": {"type": "string", "pattern": "^[a-z0-9]+$", "description": "File-name field: lowercase letters and digits only"},
+    "cut": {"type": "string", "pattern": "^[a-z0-9]+$", "description": "File-name field, e.g. promo60"},
+    "version": {"type": "integer", "minimum": 1},
+    "title": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "pattern": "^[a-z]{2,3}-[A-Z]{2}$", "description": "BCP 47 tag, e.g. en-IN, hi-IN, kn-IN"},
+    "formats": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"enum": ["16x9", "9x16", "4x5", "1x1"]}
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["usd", "inr"],
+      "properties": {
+        "usd": {"type": "number", "minimum": 0},
+        "inr": {"type": "number", "minimum": 0}
+      },
+      "description": "Hard cap per currency for one full run; the pipeline refuses to exceed it"
+    },
+    "voice": {"$ref": "#/$defs/provider"},
+    "picture": {"$ref": "#/$defs/provider"},
+    "pronunciation": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "description": "Caption spelling -> spoken spelling, applied to narration before synthesis"
+    },
+    "scenes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "narration", "visual"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^s[0-9]{2,3}$"},
+          "narration": {"type": "string", "minLength": 1, "description": "Text as it appears in captions"},
+          "tts_text": {"type": "string", "minLength": 1, "description": "Optional: exact text to speak, overriding the pronunciation table"},
+          "visual": {
+            "type": "object", "additionalProperties": false,
+            "required": ["prompt"],
+            "properties": {"prompt": {"type": "string", "minLength": 1}}
+          },
+          "on_screen_text": {"type": "string"},
+          "min_duration": {"type": "number", "exclusiveMinimum": 0},
+          "voice_take": {"type": "integer", "minimum": 1, "description": "Raise to re-roll this line without overwriting the old take"},
+          "picture_take": {"type": "integer", "minimum": 1, "description": "Raise to re-roll this clip without overwriting the old take"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "provider": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model"],
+      "properties": {
+        "provider": {"type": "string"},
+        "model": {"type": "string"},
+        "params": {"type": "object"}
+      }
+    }
+  }
+}

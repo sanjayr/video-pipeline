@@ -1,0 +1,108 @@
+{
+  "project": "fixture-5s",
+  "title": "Fixture five-second test",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "9e76e9a3e388ed617a58d4bdfbe21487bf15a516d75790f79c8d746e8d234b1a",
+      "sha256": "467e5d386729bae6270a8c0e7430520fecf10a6c6a8ab4d090ca517782a06a01",
+      "seconds": 2.2,
+      "cached": true,
+      "text": "File your gee ess tee in minutes."
+    },
+    {
+      "scene": "s02",
+      "key": "2afd76afd5b7cf04719cbd20918fac8d2ce84bf9834fb4f88915f458807103c8",
+      "sha256": "27a691af788aa1c72cc92cbbe8c5b5d43365ee8111de8eedf4f1f134707f9929",
+      "seconds": 1.533,
+      "cached": true,
+      "text": "Book a free demo today."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "key": "5b42b31c9d7ac156f623a3ee968c77d73746aaecdc96a3b5e60e92ce4b910a2f",
+      "sha256": "fbc79c0b69d12ea2fff0019f4af99bee23ac807b67a267fa917a2e3b5c43e780",
+      "seconds": 2.5,
+      "cached": true,
+      "failures": []
+    },
+    {
+      "scene": "s02",
+      "key": "715d1dea54052a8ea5b9bd7ff45654878c3dd94aca2aabe6e8e64d220985bfbe",
+      "sha256": "a8ecc40ce902b91193a911f95b7069abef36c582bef087886f90626b557c1bc4",
+      "seconds": 2.5,
+      "cached": true,
+      "failures": []
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "file": "renders/fixture_test5_v001_16x9_en-IN_1080p.mp4",
+      "key": "169d0a1dd5e63d1002c5d30bfaf57a63b0400dd098eb07596232c27e2c17d393",
+      "sha256": "5f0397dd38b5235b91cdaf18fa965d94392a0c0e6c8824df2540ffaee18d2228",
+      "bytes": 217989,
+      "cached": true,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok"
+        }
+      }
+    },
+    {
+      "format": "9x16",
+      "file": "renders/fixture_test5_v001_9x16_en-IN_1080p.mp4",
+      "key": "543115e4b09f868c802ad0648a70c60bb83e0b404672b20cf97dbbb5df8369b2",
+      "sha256": "70bd66029197eda5aa51cde822f9171fcbf6578de5781dee67d5662b96fc7fda",
+      "bytes": 335757,
+      "cached": true,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok"
+        }
+      }
+    }
+  ],
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0.0
+    },
+    "picture": {
+      "usd": 0.0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0.0,
+      "inr": 0.0
+    }
+  },
+  "run": {
+    "started": "2026-11-15T05:32:46+00:00",
+    "pipeline": "0.1.0",
+    "commit": "",
+    "stopped_after": "qc",
+    "cache_hits": 6,
+    "cache_misses": 0,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

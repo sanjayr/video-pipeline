@@ -1,0 +1,26 @@
+# Every volatile number lives here, not in code.
+
+# API keys are read only by the pipeline, from a file outside every repository.
+keys_file: D:/_cache/ai-keys.env
+
+voice:
+  sample_rate: 48000
+  pad_seconds: 0.3        # silence after each narration line
+
+fps: 30
+
+# Final canvas per aspect ratio (width, height).
+aspects:
+  16x9: [1920, 1080]
+  9x16: [1080, 1920]
+  4x5: [1080, 1350]
+  1x1: [1080, 1080]
+
+# One H.264 profile accepted by YouTube, LinkedIn and X.
+encode:
+  crf: 18
+  preset: medium
+  audio_bitrate: 192k
+
+qc:
+  duration_tolerance: 0.1   # seconds
