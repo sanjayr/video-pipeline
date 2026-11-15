@@ -23,6 +23,8 @@ def problems_in(data) -> list:
         problems += [f"scenes: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
         problems += [f"whatsapp_formats: {f} is not listed in formats"
                      for f in data.get("whatsapp_formats", []) if f not in data["formats"]]
+        problems += [f"burned_captions: {f} is not listed in formats"
+                     for f in data.get("burned_captions", []) if f not in data["formats"]]
     return problems
 
 
@@ -35,6 +37,8 @@ def load(project_dir: Path) -> dict:
     problems = problems_in(data)
     if problems:
         raise ProjectError("project.yaml is not valid:\n  " + "\n  ".join(problems))
+    if data.get("logo") and not (project_dir / data["logo"]).is_file():
+        raise ProjectError("project.yaml is not valid:" + chr(10) + f"  logo: file not found: {data['logo']}")
     data["_dir"] = project_dir
     return data
 

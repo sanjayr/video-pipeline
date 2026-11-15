@@ -1,4 +1,5 @@
 """AI Video Studio: a local website over the pipeline. Runs on this computer only."""
+import base64
 import json
 import os
 import re
@@ -152,6 +153,15 @@ def save():
         if old != data:
             return jsonify({"ok": False, "problems": [
                 f"Version {data['version']} is already published. Raise the version number to change it."]}), 400
+    upload = body.get("logo_data")
+    if upload:
+        kind, _, encoded = upload.partition(";base64,")
+        ext = {"data:image/png": "png", "data:image/jpeg": "jpg", "data:image/webp": "webp"}.get(kind)
+        if not ext:
+            return jsonify({"ok": False, "problems": ["Logo: please choose a PNG, JPG or WebP image"]}), 400
+        (folder / "assets").mkdir(parents=True, exist_ok=True)
+        (folder / "assets" / f"logo.{ext}").write_bytes(base64.b64decode(encoded))
+        data["logo"] = f"assets/logo.{ext}"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "project.yaml").write_text(
         yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8", newline="\n")
@@ -224,6 +234,11 @@ def job():
 @app.get("/media/<name>/<path:filename>")
 def media(name, filename):
     return send_from_directory(_project_dir(name) / "renders", filename, conditional=True)
+
+
+@app.get("/asset/<name>/<path:filename>")
+def asset(name, filename):
+    return send_from_directory(_project_dir(name) / "assets", filename, max_age=0)
 
 
 @app.get("/thumb/<name>.jpg")

@@ -14,7 +14,7 @@ def measure_loudness(path: Path) -> dict:
     return json.loads(log[log.rindex("{"):log.rindex("}") + 1])
 
 
-def build_mix(out: Path, scenes: list, loudness: dict) -> None:
+def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0) -> None:
     """Place each voice line on the timeline, then normalise the whole mix in two passes."""
     raw = out.with_name(out.stem + ".raw.wav")
     inputs, parts = [], []
@@ -23,7 +23,8 @@ def build_mix(out: Path, scenes: list, loudness: dict) -> None:
         inputs += ["-i", scene["voice"]]
         parts.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,"
                      f"apad=whole_dur={d},atrim=duration={d},asetpts=PTS-STARTPTS[a{i}]")
-    parts.append("".join(f"[a{i}]" for i in range(len(scenes))) + f"concat=n={len(scenes)}:v=0:a=1[a]")
+    parts.append("".join(f"[a{i}]" for i in range(len(scenes))) + f"concat=n={len(scenes)}:v=0:a=1"
+                 + (f",apad=pad_dur={tail}[a]" if tail else "[a]"))  # silence under the end card
     try:
         ff.ffmpeg([*inputs, "-filter_complex", ";".join(parts), "-map", "[a]", "-c:a", "pcm_s24le", raw])
         m = measure_loudness(raw)
@@ -42,7 +43,11 @@ def build_mix(out: Path, scenes: list, loudness: dict) -> None:
         raw.unlink(missing_ok=True)
 
 
-def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: int, encode: dict) -> None:
+def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: int, encode: dict,
+             graphics: dict | None = None) -> None:
+    """graphics (all optional): {"logo": {"path", "margin"}, "captions": [{"path", "start", "end"}],
+    "caption_bottom": pixels from the top where captions sit, "end": {"path", "seconds", "fade"}}"""
+    graphics = graphics or {}
     inputs, parts = [], []
     for i, scene in enumerate(scenes):
         inputs += ["-i", scene["clip"]]
@@ -51,9 +56,32 @@ def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: i
             f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
             f"fps={fps},setsar=1,format=yuv420p[v{i}]")
     n = len(scenes)
-    parts.append("".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[v]")
+    parts.append("".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[m0]")
+    inputs += ["-i", mix]
+    index, step = n + 1, 0
+
+    def overlay(path, position: str) -> None:
+        nonlocal index, step
+        inputs.extend(["-i", path])
+        parts.append(f"[m{step}][{index}:v]overlay={position}[m{step + 1}]")
+        index, step = index + 1, step + 1
+
+    if "logo" in graphics:
+        margin = graphics["logo"]["margin"]
+        overlay(graphics["logo"]["path"], f"x=W-w-{margin}:y={margin}")
+    for cue in graphics.get("captions", []):
+        overlay(cue["path"], f"x=(W-w)/2:y={graphics['caption_bottom']}-h"
+                             f":enable='between(t,{cue['start']},{cue['end']})'")
+    if "end" in graphics:
+        end = graphics["end"]
+        inputs += ["-loop", 1, "-framerate", fps, "-t", end["seconds"], "-i", end["path"]]
+        parts.append(f"[{index}:v]scale={width}:{height},setsar=1,format=yuv420p,"
+                     f"fade=t=in:st=0:d={end['fade']}[end]")
+        parts.append(f"[m{step}][end]concat=n=2:v=1:a=0[v]")
+    else:
+        parts.append(f"[m{step}]null[v]")
     ff.ffmpeg([
-        *inputs, "-i", mix, "-filter_complex", ";".join(parts), "-map", "[v]", "-map", f"{n}:a",
+        *inputs, "-filter_complex", ";".join(parts), "-map", "[v]", "-map", f"{n}:a",
         "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
         "-crf", encode["crf"], "-preset", encode["preset"],
         "-g", fps // 2, "-bf", 2, "-flags", "+cgop", "-r", fps, *BT709,

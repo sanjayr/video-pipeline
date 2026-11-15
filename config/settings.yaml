@@ -72,3 +72,26 @@ providers:
         usd_per_second: 0.035
         resolution: 768P
         extra: {prompt_expansion_mode: balanced}
+
+# Captions, logo and end card drawn on the video. Sizes are fractions of the canvas's shorter side.
+graphics:
+  browser: C:/Program Files/Google/Chrome/Application/chrome.exe   # draws the text (shapes Indian scripts)
+  caption:
+    size: 0.046
+    max_width: 0.86         # of the canvas width
+    box_opacity: 0.62
+    bottom:                 # gap below the captions, as a fraction of canvas height
+      16x9: 0.08
+      9x16: 0.22            # clear of the buttons that Reels and Shorts draw over the video
+      4x5: 0.10
+      1x1: 0.10
+  logo:
+    width: 0.16
+    margin: 0.04
+  end_card:
+    seconds: 3
+    fade: 0.4
+  brand:                    # default end card colours; a project can override them
+    background: "#0b0d1a"
+    accent: "#7c5cff"
+    text: "#ffffff"

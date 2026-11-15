@@ -29,3 +29,9 @@ scenes:
   narration: Book a free demo today.
   visual:
     prompt: End card
+burned_captions: [16x9, 9x16]
+logo: assets/logo.jpg
+end_card:
+  headline: Book a free demo
+  subline: The CRM built for Indian sales teams
+  cta: sales@knobly.in

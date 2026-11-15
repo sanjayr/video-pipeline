@@ -1,6 +1,6 @@
 {
   "fps": 30,
-  "duration": 5.4,
+  "duration": 8.4,
   "scenes": [
     {
       "scene": "s01",
@@ -16,5 +16,9 @@
       "narration": "Book a free demo today.",
       "on_screen_text": ""
     }
-  ]
+  ],
+  "end_card": {
+    "start": 5.4,
+    "duration": 3
+  }
 }

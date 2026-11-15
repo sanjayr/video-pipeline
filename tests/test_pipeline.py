@@ -1,3 +1,4 @@
+import json
 import shutil
 from pathlib import Path
 
@@ -173,6 +174,39 @@ def test_backup_copies_verifies_and_detects_corruption(project, tmp_path):
 
 def test_unconnected_backup_drive_is_reported(project):
     assert backup.backup(["Q:/nowhere"], say=quiet) is False
+
+
+def test_logo_captions_and_end_card(project):
+    from PIL import Image
+    (project / "assets").mkdir()
+    Image.new("RGBA", (300, 100), (255, 120, 0, 255)).save(project / "assets" / "logo.png")
+    edit(project, lambda d: d.update(
+        formats=["9x16"], whatsapp_formats=[], burned_captions=["9x16"], logo="assets/logo.png",
+        end_card={"headline": "Book a free demo", "cta": "sales@knobly.in", "seconds": 2}))
+    manifest = run(project, say=quiet)
+    video = manifest["deliverables"][0]
+    assert video["qc"]["passed"]
+    assert json.loads((project / "build" / "timeline.json").read_text())["duration"] == 7.0   # 5 s + 2 s end card
+    overlays = list((project.parent / "cache" / "overlay").rglob("*.png"))
+    assert len(overlays) == 4                                    # logo, two captions, end card
+
+    frame = project / "frame.png"
+    from pipeline import ff
+    ff.ffmpeg(["-ss", 6, "-i", project / video["file"], "-frames:v", 1, frame])
+    with Image.open(frame) as image:
+        assert image.getpixel((20, 20))[:3] < (40, 40, 60)       # end card background, not a clip
+    ff.ffmpeg(["-ss", 1, "-i", project / video["file"], "-frames:v", 1, frame])
+    with Image.open(frame) as image:
+        r, g, b = image.getpixel((1080 - 60, 60))[:3]            # the orange logo, top right
+        assert r > 200 and 80 < g < 170 and b < 60
+
+    assert run(project, say=quiet)["run"]["cache_misses"] == 0
+
+
+def test_logo_file_must_exist(project):
+    edit(project, lambda d: d.update(logo="assets/missing.png"))
+    with pytest.raises(ProjectError, match="logo: file not found"):
+        load(project)
 
 
 def test_checksums_and_catalogue():

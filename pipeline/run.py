@@ -8,8 +8,8 @@ import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, captions, media, providers, qc
-from .cache import Cache, file_sha256
+from . import __version__, captions, graphics, media, providers, qc
+from .cache import Cache, file_sha256, request_key
 from .project import caption_name, deliverable_name, load, spoken_text
 from .settings import ROOT, cache_dir, load_settings
 
@@ -18,6 +18,7 @@ STAGES = ["validate", "voice", "timing", "captions", "mix", "estimate", "picture
 # Bump a recipe when its ffmpeg command changes, so old cached results are not reused.
 MIX_RECIPE = 1
 ASSEMBLE_RECIPE = 2
+GRAPHICS_RECIPE = 1
 WHATSAPP_RECIPE = 1
 
 
@@ -143,11 +144,16 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
         timeline.append({"scene": scene["id"], "start": round(start, 4), "duration": round(duration, 4),
                          "narration": scene["narration"], "on_screen_text": scene.get("on_screen_text", "")})
         start += duration
-    total = round(start, 4)
+    card = project.get("end_card")
+    end_seconds = card.get("seconds", settings["graphics"]["end_card"]["seconds"]) if card else 0
+    scenes_end = round(start, 4)
+    total = round(start + end_seconds, 4)
     build = pdir / "build"
     build.mkdir(exist_ok=True)
     (build / "timeline.json").write_text(
-        json.dumps({"fps": fps, "duration": total, "scenes": timeline}, indent=2, ensure_ascii=False),
+        json.dumps({"fps": fps, "duration": total, "scenes": timeline,
+                    **({"end_card": {"start": scenes_end, "duration": end_seconds}} if card else {})},
+                   indent=2, ensure_ascii=False),
         encoding="utf-8")
     say(f"timing    ok   {total:.2f}s total")
     if done("timing"):
@@ -175,8 +181,10 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     mix_request = {"recipe": MIX_RECIPE, "loudness": {k: loudness[k] for k in ("target_lufs", "true_peak_db", "range_lu")},
                    "scenes": [{"duration": slot["duration"], "voice": v["key"]}
                               for slot, v in zip(timeline, manifest["voice"])]}
+    if end_seconds:
+        mix_request["tail"] = end_seconds
     mix_path, mix_sidecar, cached = fetch("mix", mix_request, "wav",
-                                          lambda tmp: media.build_mix(tmp, mix_scenes, loudness))
+                                          lambda tmp: media.build_mix(tmp, mix_scenes, loudness, end_seconds))
     manifest["mix"] = {"key": mix_sidecar["key"], "sha256": mix_sidecar["sha256"], "cached": cached,
                        "target_lufs": loudness["target_lufs"]}
     say(f"mix       {'HIT ' if cached else 'MISS'} normalised to {loudness['target_lufs']} LUFS")
@@ -251,6 +259,48 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
         manifest["deliverables"].append(entry)
 
     scenes = [{"duration": slot["duration"], "clip": clips[slot["scene"]]} for slot in timeline]
+    gfx = settings["graphics"]
+    brand = {**gfx["brand"], **project.get("brand", {})}
+    logo_source = pdir / project["logo"] if project.get("logo") else None
+    logo_sha = file_sha256(logo_source) if logo_source else None
+
+    def graphics_for(aspect: str, width: int, height: int) -> tuple:
+        """Logo, burned-in captions and end card for one format: (ffmpeg inputs, cache-key part)."""
+        unit, made, keys = min(width, height), {}, {}
+        if logo_source:
+            size = round(unit * gfx["logo"]["width"])
+            request = {"recipe": GRAPHICS_RECIPE, "logo": logo_sha, "width": size}
+            path, sidecar, _ = fetch("overlay", request, "png",
+                                     lambda tmp: graphics.render_logo(logo_source, tmp, size))
+            made["logo"] = {"path": path, "margin": round(unit * gfx["logo"]["margin"])}
+            keys["logo"] = sidecar["key"]
+        if aspect in project.get("burned_captions", []):
+            texts = list(dict.fromkeys(" ".join(cue["lines"]) for cue in cues))
+            requests = {t: {"recipe": GRAPHICS_RECIPE, "caption": t, "canvas": [width, height],
+                            "style": gfx["caption"]} for t in texts}
+            missing = [t for t in texts
+                       if not cache.path("overlay", request_key("overlay", requests[t]), "png").is_file()]
+            work = cache_dir() / f"captions-{aspect}.tmp"
+            try:
+                drawn = graphics.render_captions(missing, width, height, settings, work) if missing else {}
+                paths = {t: fetch("overlay", requests[t], "png",
+                                  lambda tmp, t=t: shutil.copyfile(drawn[t], tmp)) for t in texts}
+            finally:
+                shutil.rmtree(work, ignore_errors=True)
+            made["captions"] = [{"path": paths[" ".join(cue["lines"])][0], "start": cue["start"], "end": cue["end"]}
+                                for cue in cues]
+            made["caption_bottom"] = round(height * (1 - gfx["caption"]["bottom"][aspect]))
+            keys["captions"] = [[paths[" ".join(cue["lines"])][1]["key"], cue["start"], cue["end"]] for cue in cues]
+            keys["caption_bottom"] = made["caption_bottom"]
+        if card:
+            request = {"recipe": GRAPHICS_RECIPE, "end_card": card, "brand": brand, "logo": logo_sha,
+                       "canvas": [width, height]}
+            path, sidecar, _ = fetch("overlay", request, "png", lambda tmp: graphics.render_end_card(
+                tmp, width, height, card, brand, logo_source, settings))
+            made["end"] = {"path": path, "seconds": end_seconds, "fade": gfx["end_card"]["fade"]}
+            keys["end"] = [sidecar["key"], end_seconds, gfx["end_card"]["fade"]]
+        return made, keys
+
     renders = {}
     for aspect in project["formats"]:
         width, height = settings["aspects"][aspect]
@@ -258,9 +308,13 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                    "encode": settings["encode"], "mix": mix_sidecar["key"],
                    "scenes": [{"duration": slot["duration"], "clip": c["key"]}
                               for slot, c in zip(timeline, manifest["clips"])]}
+        made, graphics_keys = graphics_for(aspect, width, height)
+        if graphics_keys:
+            request["graphics"] = graphics_keys
         path, sidecar, cached = fetch(
             "render", request, "mp4",
-            lambda tmp, w=width, h=height: media.assemble(tmp, scenes, mix_path, w, h, fps, settings["encode"]))
+            lambda tmp, w=width, h=height, g=made: media.assemble(tmp, scenes, mix_path, w, h, fps,
+                                                                   settings["encode"], g))
         renders[aspect] = (path, sidecar["key"])
         name = deliverable_name(project, aspect, min(width, height))
         deliver(name, path,

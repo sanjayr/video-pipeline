@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 8px;
 <main id="main">Loading…</main>
 </div>
 <script>
-let S = null, view = 'dashboard', P = null, D = null, pname = null, poll = null, saveMsg = '';
+let S = null, view = 'dashboard', P = null, D = null, pname = null, poll = null, saveMsg = '', logoData = null;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mb = (b) => b > 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : (b / 1048576).toFixed(b < 10485760 ? 2 : 0) + ' MB';
@@ -158,29 +158,35 @@ function settings() {
 }
 function blank() {
   return {schema_version: 1, product: '', cut: 'promo', version: 1, title: '', language: 'en-IN', formats: ['16x9', '9x16'], whatsapp_formats: [],
+    burned_captions: ['9x16'], end_card: {headline: ''}, brand: {},
     budget: {usd: 0, inr: 0}, voice: {provider: 'dryrun', model: 'tone'}, picture: {provider: 'dryrun', model: 'card'}, pronunciation: {},
     scenes: [{id: 's01', narration: '', visual: {prompt: ''}}]};
 }
-function newVideo() { pname = null; P = blank(); D = null; saveMsg = ''; view = 'project'; refresh(); }
-async function openProject(name) { pname = name; D = await api('/api/projects/' + name); P = D.project; P.pronunciation ||= {}; P.whatsapp_formats ||= []; saveMsg = ''; view = 'project'; location.hash = 'p/' + name; refresh(); }
+function newVideo() { pname = null; P = blank(); D = null; saveMsg = ''; logoData = null; view = 'project'; refresh(); }
+async function openProject(name) { pname = name; D = await api('/api/projects/' + name); P = D.project; P.pronunciation ||= {}; P.whatsapp_formats ||= []; P.burned_captions ||= []; P.end_card ||= {headline: ''}; P.brand ||= {}; logoData = null; saveMsg = ''; view = 'project'; location.hash = 'p/' + name; refresh(); }
 function set(path, value) { const keys = path.split('.'); let o = P; while (keys.length > 1) o = o[keys.shift()]; o[keys[0]] = value; }
 function provider(kind, value) { P[kind] = {provider: value, model: S.options[kind][value].models[0]}; render(); }
-function toggle(list, value, on) { P[list] = S.options.formats.filter(f => f === value ? on : P[list].includes(f)); if (list === 'formats') P.whatsapp_formats = P.whatsapp_formats.filter(f => P.formats.includes(f)); render(); }
+function toggle(list, value, on) { P[list] = S.options.formats.filter(f => f === value ? on : P[list].includes(f)); if (list === 'formats') { P.whatsapp_formats = P.whatsapp_formats.filter(f => P.formats.includes(f)); P.burned_captions = P.burned_captions.filter(f => P.formats.includes(f)); } render(); }
 function addScene() { P.scenes.push({id: '', narration: '', visual: {prompt: ''}}); renumber(); render(); }
 function dropScene(i) { P.scenes.splice(i, 1); renumber(); render(); }
 function renumber() { P.scenes.forEach((s, i) => s.id = 's' + String(i + 1).padStart(2, '0')); }
+function pickLogo(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { logoData = reader.result; render(); }; reader.readAsDataURL(file); }
+function colour(key, fallback) { return `<input type="color" style="height:40px;padding:3px" value="${P.brand[key] || fallback}" oninput="P.brand.${key}=this.value">`; }
 function pronText() { return Object.entries(P.pronunciation).map(([k, v]) => k + ' = ' + v).join('\n'); }
 function setPron(text) { P.pronunciation = Object.fromEntries(text.split('\n').map(l => l.split('=').map(x => x.trim())).filter(p => p.length === 2 && p[0] && p[1])); }
 function clean() {
   const p = JSON.parse(JSON.stringify(P));
   if (!p.whatsapp_formats.length) delete p.whatsapp_formats;
+  if (!p.burned_captions.length) delete p.burned_captions;
+  if (!p.end_card.headline) delete p.end_card; else { for (const k of ['subline', 'cta']) if (!p.end_card[k]) delete p.end_card[k]; }
+  if (!Object.keys(p.brand).length) delete p.brand;
   if (!Object.keys(p.pronunciation).length) delete p.pronunciation;
   if (p.voice.params && !Object.values(p.voice.params).some(Boolean)) delete p.voice.params;
   p.scenes.forEach(s => { if (!s.min_duration) delete s.min_duration; });
   return p;
 }
 async function save() {
-  const r = await api('/api/projects', {name: pname, project: clean()});
+  const r = await api('/api/projects', {name: pname, project: clean(), logo_data: logoData});
   if (!r.ok) { saveMsg = `<div class="note bad"><b>Please fix:</b><br>${r.problems.map(esc).join('<br>')}</div>`; render(); return false; }
   saveMsg = ''; await openProject(r.name); return true;
 }
@@ -242,6 +248,16 @@ function projectView() {
     <div><label>Spending limit — rupees (voice)</label><input type="number" min="0" step="1" value="${P.budget.inr}" oninput="set('budget.inr',+this.value)"></div></div>
     <label>Pronunciation — one per line, written = spoken (captions keep the written form)</label><textarea oninput="setPron(this.value)" placeholder="GST = gee ess tee">${esc(pronText())}</textarea></div>
   <div class="card"><h2>3 · Scenes</h2>${scenes}<button class="btn" onclick="addScene()">＋ Add scene</button></div>
+  <div class="card"><h2>4 · Captions, logo and end card</h2>
+    <label>Draw captions on the video for</label><div class="checks">${P.formats.map(f => `<label><input type="checkbox" ${P.burned_captions.includes(f) ? 'checked' : ''} onchange="toggle('burned_captions','${f}',this.checked)">${f.replace('x', ':')}</label>`).join('')}</div>
+    <p style="color:var(--muted);margin:6px 0 14px">Caption files (.srt and .vtt) are always made as well.</p>
+    <div class="fields"><div><label>Logo (PNG with a transparent background works best)</label><input type="file" accept="image/png,image/jpeg,image/webp" onchange="pickLogo(this)">
+      ${logoData || P.logo ? `<img alt="Logo" src="${logoData || `/asset/${pname}/${esc(P.logo.split('/').pop())}?${Date.now()}`}" style="max-height:48px;max-width:180px;margin-top:8px;background:#fff2;border-radius:6px;padding:4px">` : '<small style="color:var(--muted)">No logo yet. It appears top-right and on the end card.</small>'}</div>
+    <div><label>End card headline (leave empty for no end card)</label><input value="${esc(P.end_card.headline)}" oninput="P.end_card.headline=this.value" placeholder="Book a free demo"></div>
+    <div><label>End card second line</label><input value="${esc(P.end_card.subline || '')}" oninput="P.end_card.subline=this.value"></div>
+    <div><label>End card button text</label><input value="${esc(P.end_card.cta || '')}" oninput="P.end_card.cta=this.value" placeholder="sales@knobly.in"></div>
+    <div><label>End card length (seconds)</label><input type="number" min="1" max="10" step="0.5" value="${P.end_card.seconds || 3}" oninput="P.end_card.seconds=+this.value"></div>
+    <div><label>End card background</label>${colour('background', '#0b0d1a')}</div><div><label>Button colour</label>${colour('accent', '#7c5cff')}</div></div></div>
   <div class="card"><div class="actions"><button class="btn" ${busy ? 'disabled' : ''} onclick="save()">Save</button>
     <button class="btn primary" ${busy ? 'disabled' : ''} onclick="act('build')">Save and build video</button>
     <small style="color:var(--muted)">Unchanged scenes are reused, so a rebuild only redoes what you edited.</small></div><div id="jobbox">${jobHtml()}</div></div>${files}`;

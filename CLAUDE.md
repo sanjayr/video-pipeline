@@ -39,3 +39,9 @@ reviews output - it does not call paid APIs itself.
 - `projects/<name>/renders/` - final videos and caption files (git-ignored; they go to GitHub Releases later)
 - `cache/` - every generated voice line, clip and render, stored by a hash of its inputs (git-ignored)
 - `schemas/project.schema.json` - what a valid project file looks like
+
+## On-video graphics
+
+- Optional per project: `burned_captions` (formats), `logo` (image in the project's `assets/`), `end_card` (headline, subline, cta, seconds) and `brand` colours. A project without them builds exactly as before.
+- Text is drawn by headless Chrome (`pipeline/graphics.py`), not Pillow or FFmpeg, because this machine's Pillow cannot shape Indian scripts. Sizes and positions are in `config/settings.yaml` under `graphics`.
+- If a graphics drawing function changes, bump `GRAPHICS_RECIPE` in `pipeline/run.py`.
