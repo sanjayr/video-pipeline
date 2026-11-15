@@ -13,25 +13,28 @@ class ProjectError(Exception):
     pass
 
 
+def problems_in(data) -> list:
+    """Everything wrong with a project file's contents, as readable messages."""
+    schema = json.loads((ROOT / "schemas" / "project.schema.json").read_text(encoding="utf-8"))
+    errors = sorted(Draft202012Validator(schema).iter_errors(data), key=lambda e: list(e.absolute_path))
+    problems = ["/".join(str(p) for p in e.absolute_path) + ": " + e.message for e in errors]
+    if not problems:
+        ids = [s["id"] for s in data["scenes"]]
+        problems += [f"scenes: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+        problems += [f"whatsapp_formats: {f} is not listed in formats"
+                     for f in data.get("whatsapp_formats", []) if f not in data["formats"]]
+    return problems
+
+
 def load(project_dir: Path) -> dict:
     project_dir = Path(project_dir).resolve()
     path = project_dir / "project.yaml"
     if not path.is_file():
         raise ProjectError(f"No project.yaml in {project_dir}")
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
-
-    schema = json.loads((ROOT / "schemas" / "project.schema.json").read_text(encoding="utf-8"))
-    errors = sorted(Draft202012Validator(schema).iter_errors(data), key=lambda e: list(e.absolute_path))
-    problems = ["/".join(str(p) for p in e.absolute_path) + ": " + e.message for e in errors]
-
-    if not problems:
-        ids = [s["id"] for s in data["scenes"]]
-        problems += [f"scenes: duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
-        problems += [f"whatsapp_formats: {f} is not listed in formats"
-                     for f in data.get("whatsapp_formats", []) if f not in data["formats"]]
+    problems = problems_in(data)
     if problems:
         raise ProjectError("project.yaml is not valid:\n  " + "\n  ".join(problems))
-
     data["_dir"] = project_dir
     return data
 

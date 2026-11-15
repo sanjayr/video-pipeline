@@ -1,0 +1,154 @@
+{
+  "project": "demo-hello-en-in",
+  "title": "Hello demo",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "ca24b54621c481544daf7b8a3d39f67e6dc51f2281c3fd91feefb7bb715cb74c",
+      "sha256": "893fac062721240cd565cefb1becdbdf5f364b83540c6d77180500fc5b2c2495",
+      "seconds": 3.267,
+      "cached": false,
+      "text": "Meet the see are em built for Indian sales teams."
+    },
+    {
+      "scene": "s02",
+      "key": "2afd76afd5b7cf04719cbd20918fac8d2ce84bf9834fb4f88915f458807103c8",
+      "sha256": "27a691af788aa1c72cc92cbbe8c5b5d43365ee8111de8eedf4f1f134707f9929",
+      "seconds": 1.533,
+      "cached": true,
+      "text": "Book a free demo today."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "key": "d9926023bdfa66e0188bca58eaa20deebd78ef96146d4ebe79c88e2367a6316d",
+      "sha256": "f63e8921f2ea0e28d0477400cdbb072935cbb6de99daf93490f2738e5215d03c",
+      "seconds": 3.5667,
+      "cached": false,
+      "failures": []
+    },
+    {
+      "scene": "s02",
+      "key": "1a130783902565874d9fc9f6519750c9b44941249d78f34530b5ce155fd82acf",
+      "sha256": "bdbbbd90ada702784592c3aba4083ef2337aae0518a3d7bd18e0eeae9b24a4d1",
+      "seconds": 1.8333,
+      "cached": false,
+      "failures": []
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/demo_hello_v001_16x9_en-IN_1080p.mp4",
+      "key": "12d50bd2aa569925a26b7790e776e818d7cf07f9e666329d0c300296ef842c91",
+      "sha256": "3a8f878884b5a4092de5ae10c97e6be50020345fba5dd6e8f2aba2bfa9702d80",
+      "bytes": 260429,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    },
+    {
+      "format": "9x16",
+      "variant": "",
+      "file": "renders/demo_hello_v001_9x16_en-IN_1080p.mp4",
+      "key": "fe9565de223a86036b1d8752b22152427b63062e26b3fb4a0f20e5cf04c60e76",
+      "sha256": "87f1d68d277eba402ca20a68e9c2142d02428f9f39570a7e351157a98632e9be",
+      "bytes": 392136,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    },
+    {
+      "format": "9x16",
+      "variant": "whatsapp",
+      "file": "renders/demo_hello_v001_9x16_en-IN_720p_whatsapp.mp4",
+      "key": "3e7370fc727e9fbfcae5538ed078f696c6a52984fb681ecf2849551ab25a6042",
+      "sha256": "64ba553ff85f02daf5117ab2792d453add3a0556c5a9a2cdc6516f8ae30950c5",
+      "bytes": 311066,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok",
+          "no_b_frames": "ok",
+          "size": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/demo_hello_v001_en-IN.srt",
+      "renders/demo_hello_v001_en-IN.vtt"
+    ]
+  },
+  "mix": {
+    "key": "40dc6a2415272f98fddb1b367334fc5dbb6432b99da6fc7cc9e6db92515e203a",
+    "sha256": "761dc40b5ad798016fd3d72a46e2b80105ed42a1529d59a5377786ccbd3c2c37",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0.0
+    },
+    "picture": {
+      "usd": 0.0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0.0,
+      "inr": 0.0
+    }
+  },
+  "run": {
+    "started": "2026-11-15T06:16:16+00:00",
+    "pipeline": "0.1.0",
+    "commit": "aac8563",
+    "stopped_after": "qc",
+    "cache_hits": 1,
+    "cache_misses": 7,
+    "spent": {
+      "usd": 0.0,
+      "inr": 0.0
+    }
+  }
+}

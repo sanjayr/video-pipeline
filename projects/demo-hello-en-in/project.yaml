@@ -1,0 +1,31 @@
+schema_version: 1
+product: demo
+cut: hello
+version: 1
+title: Hello demo
+language: en-IN
+formats:
+- 16x9
+- 9x16
+whatsapp_formats:
+- 9x16
+budget:
+  usd: 0
+  inr: 0
+voice:
+  provider: dryrun
+  model: tone
+picture:
+  provider: dryrun
+  model: card
+pronunciation:
+  CRM: see are em
+scenes:
+- id: s01
+  narration: Meet the CRM built for Indian sales teams.
+  visual:
+    prompt: Sales team around a laptop
+- id: s02
+  narration: Book a free demo today.
+  visual:
+    prompt: End card

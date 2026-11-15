@@ -51,3 +51,24 @@ qc:
 # for now, e.g. an external disk: ["E:/VideoPipelineBackup"]. Unplug the disk afterwards.
 backup:
   destinations: []
+
+# Paid providers. Prices are what the budget gate uses, so keep them current.
+providers:
+  sarvam:
+    max_chars: 2500                 # per request (one scene)
+    inr_per_10k_chars:              # pay-as-you-go, excluding GST (Nov 2026)
+      "bulbul:v4-flash": 10
+      "bulbul:v3": 30
+  fal:
+    falkit_dir: C:/Users/sanja/.claude/skills/ai-video-gen/scripts
+    min_seconds: 3
+    max_seconds: 15
+    models:                         # fal list price per second (15 Nov 2026); may vary with resolution
+      minimax/h3-max-turbo/text-to-video:
+        usd_per_second: 0.0175
+        resolution: 768P
+        extra: {prompt_expansion_mode: balanced}
+      minimax/h3-max/text-to-video:
+        usd_per_second: 0.035
+        resolution: 768P
+        extra: {prompt_expansion_mode: balanced}

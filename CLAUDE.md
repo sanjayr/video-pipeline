@@ -6,6 +6,7 @@ reviews output - it does not call paid APIs itself.
 
 ## Commands
 
+- `vp ui` (or double-click `Start AI Video Studio.cmd`) - the website at http://127.0.0.1:8765; it calls the same pipeline
 - `vp validate projects\<name>` - check a project file, generate nothing
 - `vp run projects\<name>` - run all stages; unchanged work comes from the cache
 - `vp run projects\<name> --until timing` - stop early (stages: validate, voice, timing, captions, mix, estimate, picture, assemble, qc)
@@ -25,6 +26,8 @@ reviews output - it does not call paid APIs itself.
 - A released version is final. To change a released video, raise `version` in `project.yaml`; never delete or replace a release.
 - Never hand-edit `build/timeline.json`, `manifest.json`, `CATALOGUE.md`, release records or file names in `renders/`; they are generated.
 - Volatile numbers (canvas sizes, encode settings, tolerances) belong in `config/settings.yaml`, not in code.
+- Providers: `dryrun` (free test tone and cards), `sarvam` (voice, needs SARVAM_API_KEY; not yet tested against the live API), `fal` (video, needs FAL_KEY and credit; arguments validated, no paid clip generated yet). Their prices are in `config/settings.yaml`.
+- The website is `pipeline/web.py` plus one page, `pipeline/static/index.html` (no build step). Restart `vp ui` after changing `web.py`.
 - A new provider is one class in `pipeline/providers/` plus a registry line; model IDs stay in `project.yaml`.
 - If an ffmpeg job in `pipeline/media.py` changes, bump its `*_RECIPE` number in `pipeline/run.py` so old cached results are not reused.
 - This machine has 8 GB RAM: run one heavy job (ffmpeg, Remotion) at a time.

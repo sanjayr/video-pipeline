@@ -4,10 +4,10 @@ Voice provider:   cost(request) -> {"usd","inr"};  synthesize(request, out_wav)
 Picture provider: cost(request) -> {"usd","inr"};  clip_seconds(wanted) -> seconds the
                   provider will actually deliver;  generate(request, out_mp4)
 """
-from . import dryrun
+from . import dryrun, fal, sarvam
 
-VOICE = {"dryrun": dryrun.DryRunVoice}
-PICTURE = {"dryrun": dryrun.DryRunPicture}
+VOICE = {"dryrun": dryrun.DryRunVoice, "sarvam": sarvam.SarvamVoice}
+PICTURE = {"dryrun": dryrun.DryRunPicture, "fal": fal.FalPicture}
 
 
 def voice(name: str, settings: dict):

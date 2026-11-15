@@ -76,7 +76,13 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     spent = {"usd": 0, "inr": 0}
 
     def fetch(kind, request, ext, produce, cost=None):
-        path, sidecar, cached = cache.fetch(kind, request, ext, produce, cost)
+        try:
+            path, sidecar, cached = cache.fetch(kind, request, ext, produce, cost)
+        except Stop:
+            raise
+        except Exception as error:  # a provider or ffmpeg failure: report it, keep what is cached
+            finish()
+            raise Stop(f"{kind} step failed: {error}", 4) from error
         counts["hits" if cached else "misses"] += 1
         if not cached and cost:
             _add(spent, cost)
@@ -179,11 +185,16 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
 
     # estimate and gate ---------------------------------------------------------------
     spec = project["picture"]
+    try:
+        clip_seconds = [picture_provider.clip_seconds(slot["duration"]) for slot in timeline]
+    except ValueError as error:
+        finish()
+        raise Stop(str(error), 4) from error
     clip_requests = [{
         "provider": spec["provider"], "model": spec["model"], "params": spec.get("params", {}),
         "scene": scene["id"], "prompt": scene["visual"]["prompt"],
-        "seconds": picture_provider.clip_seconds(slot["duration"]), "take": scene.get("picture_take", 1),
-    } for scene, slot in zip(project["scenes"], timeline)]
+        "seconds": seconds, "take": scene.get("picture_take", 1),
+    } for scene, seconds in zip(project["scenes"], clip_seconds)]
     picture_cost = {"usd": 0, "inr": 0}
     for request in clip_requests:
         _add(picture_cost, picture_provider.cost(request))
