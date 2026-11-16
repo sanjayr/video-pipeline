@@ -1,0 +1,359 @@
+import { useEffect, useRef, useState } from "react"
+import { Check, ChevronLeft, ChevronRight, Clapperboard, LoaderCircle, Lock, PencilLine, Sparkles } from "lucide-react"
+
+import { Field, Pick } from "@/components/fields"
+import { tone } from "@/components/shared"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import type { Job, Project, Scene } from "@/lib/api"
+import { spokenSeconds } from "@/lib/project"
+import { cn } from "@/lib/utils"
+
+type Maker = "claude" | "flow" | "veo"
+const MAKERS: [Maker, string][] = [
+  ["claude", "Animation, written by Claude"],
+  ["flow", "Footage from Google Flow"],
+  ["veo", "Footage from Google Veo"],
+]
+const NAMES = { claude: "Claude Code", flow: "Google Flow", veo: "Google Veo" }
+
+/** The colours of the film itself; the same in the light and the dark theme, as a strip of film would be. */
+const FILM = { base: "#17120d", edge: "#0e0b08", mark: "#d9a441", hole: "#b9ad9c" }
+
+/** The row of sprocket holes along one edge of a frame: one fixed colour, so they show in the dark theme too. */
+function Holes() {
+  return (
+    <div className="flex h-[18px] items-center justify-around px-1.5" aria-hidden="true">
+      {Array.from({ length: 7 }, (_, at) => (
+        <span key={at} className="h-[9px] w-[13px] rounded-[2.5px]" style={{ background: FILM.hole }} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * The Scenes step, laid out as a roll of film: every scene is a frame on the strip, side by side in order, and
+ * the frame that is picked opens below to be made, watched, corrected and approved. Each scene's picture is
+ * made by the one maker chosen for the video: Claude Code writes an animation; Google Flow and Google Veo make
+ * footage in the owner's own signed-in Chrome. Only a video whose every scene is final is published.
+ */
+export function SceneAnimation({
+  name,
+  project,
+  job,
+  busy,
+  stamp,
+  onAnimate,
+  onFootage,
+  onMaker,
+  onFinal,
+}: {
+  name: string
+  project: Project
+  job: Job
+  busy: boolean
+  /** Changes whenever a job ends, so a redrawn preview is fetched afresh. */
+  stamp: number
+  onAnimate: (scene: string, note: string) => void
+  onFootage: (scene: string, maker: "flow" | "veo", prompt: string) => void
+  /** The one choice for the whole video: what makes every scene's picture. */
+  onMaker: (maker: Maker) => void
+  onFinal: (id: string, final: boolean) => void
+}) {
+  const scenes = project.scenes.filter((scene) => scene.visual.design)
+  const [tall, setTall] = useState(false)
+  /** The frame that is open below the strip. */
+  const [picked, setPicked] = useState<string | null>(() => (scenes.find((scene) => !scene.final) ?? scenes[0])?.id ?? null)
+  /** Whether the "ask for a change" box is open, and what has been typed in it. */
+  const [changing, setChanging] = useState(false)
+  const [note, setNote] = useState("")
+  /** The scene the running job is working on (or "all"). */
+  const [working, setWorking] = useState<string | null>(null)
+  /** What each footage scene should show, as typed here and not yet sent. */
+  const [prompts, setPrompts] = useState<Record<string, string>>({})
+  const strip = useRef<HTMLDivElement>(null)
+
+  const makerOf = (scene: Scene): Maker => (scene.made_with === "flow" || scene.made_with === "veo" ? scene.made_with : "claude")
+  const clipOf = (scene: Scene) => (makerOf(scene) === "claude" ? scene.visual.design?.code : scene.visual.file)
+  const videoMaker: Maker = scenes.length ? makerOf(scenes[0]) : "claude"
+  const waiting = scenes.filter((scene) => makerOf(scene) === "claude" && !scene.visual.design?.code)
+  const animating = job.running && job.project === name && (job.action === "animate" || job.action === "footage")
+  const logged = /^(?:animate|footage)\s+(s\d+)/.exec([...job.log].reverse().find((line) => /^(animate|footage)\s+s\d+/.test(line)) ?? "")?.[1]
+  const current = animating ? (logged ?? working) : null
+  const liveOf = (scene: Scene) => animating && (current === scene.id || (current === "all" && makerOf(scene) === "claude" && !clipOf(scene)))
+  const hasTall = project.formats.some((format) => format !== "16x9" && format !== "1x1")
+  /** A still picture of a scene's clip: shown in the film strip and before the player starts. */
+  const posterOf = (scene: Scene, shape: "wide" | "tall") => `/poster/${name}/${scene.id}-${makerOf(scene) === "claude" ? shape : "footage"}.jpg?v=${stamp}`
+  const sourceOf = (scene: Scene, shape: "wide" | "tall") =>
+    makerOf(scene) === "claude"
+      ? `/film/${name}/${scene.id}-${shape}.mp4?v=${stamp}`
+      : `/asset/${name}/${(scene.visual.file ?? "").replace(/^assets\//, "")}?v=${stamp}`
+
+  const scene = scenes.find((item) => item.id === picked) ?? scenes[0]
+  const at = scene ? scenes.indexOf(scene) : -1
+
+  // The frame that is open is always in view on the strip.
+  useEffect(() => {
+    strip.current?.querySelector<HTMLElement>(`[data-frame="${scene?.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" })
+  }, [scene?.id])
+
+  const open = (id: string) => {
+    setPicked(id)
+    setChanging(false)
+    setNote("")
+  }
+  const start = (id: string, words: string) => {
+    setWorking(id)
+    setChanging(false)
+    setNote("")
+    onAnimate(id, words)
+  }
+  if (!scene) return null
+
+  const maker = makerOf(scene)
+  const footage = maker !== "claude"
+  const clip = clipOf(scene)
+  const live = liveOf(scene)
+  const number = project.scenes.indexOf(scene) + 1
+  const words = prompts[scene.id] ?? scene.plan?.prompt ?? scene.visual.prompt ?? ""
+  const finals = scenes.filter((item) => item.final).length
+
+  return (
+    <>
+      <div className="mb-5 flex flex-wrap items-end gap-4 rounded-xl border bg-card p-4">
+        <div className="w-72 max-w-full">
+          <Field label="Make this video's scenes with" htmlFor="scene-maker">
+            <Pick id="scene-maker" value={videoMaker} disabled={busy} onChange={(value) => onMaker(value as Maker)} options={MAKERS} />
+          </Field>
+        </div>
+        <p className="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
+          {videoMaker === "claude"
+            ? "Claude Code writes an animation for each scene, about three minutes each."
+            : `${NAMES[videoMaker]} makes footage for each scene in your own Chrome. Keep the Flow tab visible while a scene is being made.`}
+        </p>
+        {waiting.length > 1 && (
+          <Button variant="outline" disabled={busy} onClick={() => start("all", "")}>
+            <Sparkles /> Animate all {waiting.length} remaining
+          </Button>
+        )}
+      </div>
+
+      {/* The roll: every scene a frame, side by side, with the film's edge markings above and sprocket holes along both edges. */}
+      <div className="rounded-xl p-0 shadow-sm" style={{ background: FILM.edge }}>
+        <div className="flex items-center justify-between px-4 pt-2 font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: FILM.mark }} aria-hidden="true">
+          <span>Scenes</span>
+          <span>
+            {finals} of {scenes.length} final
+          </span>
+        </div>
+        <div ref={strip} role="listbox" aria-label="Scenes, in order" aria-orientation="horizontal" className="flex overflow-x-auto pb-2 [scrollbar-color:#6b5a3e_transparent]">
+          {scenes.map((item, index) => {
+            const made = Boolean(clipOf(item))
+            const chosen = item.id === scene.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="option"
+                aria-selected={chosen}
+                data-frame={item.id}
+                onClick={() => open(item.id)}
+                className="group w-60 shrink-0 text-left outline-none first:pl-1.5 last:pr-1.5 sm:w-64"
+                style={{ background: FILM.base }}
+              >
+                <Holes />
+                <div className="px-1.5">
+                  <div
+                    className={cn(
+                      "relative grid aspect-video place-items-center overflow-hidden rounded-[3px] bg-black ring-2 ring-transparent transition group-focus-visible:ring-ring",
+                      chosen && "ring-primary",
+                    )}
+                  >
+                    {made ? (
+                      <img key={`${item.id}-${makerOf(item)}-${stamp}`} alt="" loading="lazy" src={posterOf(item, "wide")} className="size-full object-cover" />
+                    ) : (
+                      <span className="flex flex-col items-center gap-1.5 text-xs text-white/55">
+                        {liveOf(item) ? <LoaderCircle className="size-5 animate-spin" /> : <Clapperboard className="size-5" />}
+                        {liveOf(item) ? "Being made…" : "Not made yet"}
+                      </span>
+                    )}
+                    {made && liveOf(item) && (
+                      <span className="absolute inset-0 grid place-items-center bg-black/55 text-xs text-white">
+                        <LoaderCircle className="size-5 animate-spin" />
+                      </span>
+                    )}
+                    {item.final && (
+                      <span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-success text-white" title="Final">
+                        <Lock className="size-3.5" />
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-baseline gap-2 px-2.5 pt-1 font-mono text-[11px]" style={{ color: FILM.mark }}>
+                  <span className="font-semibold">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="min-w-0 flex-1 truncate font-sans text-xs text-white/80">{item.plan?.title || item.narration}</span>
+                  <span className="opacity-80">{Math.round(spokenSeconds(item.narration))}s</span>
+                </div>
+                <Holes />
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* The frame that is open. */}
+      <section aria-label={`Scene ${number}`} className={cn("mt-5 overflow-hidden rounded-xl border bg-card lg:grid lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]", scene.final && "border-success/50")}>
+        <div className={cn("grid place-items-center bg-media", tall && !footage ? "h-[30rem]" : "aspect-video")}>
+          {clip ? (
+            <video
+              key={`${scene.id}-${maker}-${tall}-${stamp}`}
+              controls
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              poster={posterOf(scene, tall ? "tall" : "wide")}
+              src={sourceOf(scene, tall ? "tall" : "wide")}
+              className={tall && !footage ? "h-[30rem]" : "size-full object-contain"}
+            />
+          ) : (
+            <span className="flex flex-col items-center gap-2 px-6 py-16 text-center text-sm text-media-foreground">
+              {live ? <LoaderCircle className="size-8 animate-spin opacity-80" /> : <Clapperboard className="size-8 opacity-60" />}
+              {live ? `${NAMES[maker]} is making this scene…` : "Nothing made yet. Until then this scene shows its plain text layout."}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4 p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted-foreground">
+                Scene {number} of {project.scenes.length}
+              </p>
+              <h2 className="mt-0.5 font-heading text-lg font-semibold">{scene.plan?.title || `Scene ${number}`}</h2>
+            </div>
+            {scene.final && (
+              <Badge className={tone.success}>
+                <Lock /> Final
+              </Badge>
+            )}
+            {hasTall && !footage && clip && (
+              <div className="flex rounded-lg border p-0.5 text-sm" role="group" aria-label="Which shape to watch">
+                {(
+                  [
+                    [false, "Wide"],
+                    [true, "Tall"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={tall === value}
+                    onClick={() => setTall(value)}
+                    className={cn("rounded-md px-2.5 py-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50", tall === value && "bg-primary/15 font-medium")}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">{scene.narration}</p>
+
+          {live && clip && (
+            <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+              <LoaderCircle className="size-4 animate-spin" /> {NAMES[maker]} is making this scene again…
+            </p>
+          )}
+
+          {footage && !scene.final && (
+            <Field
+              label="What the footage shows"
+              htmlFor={`footage-${scene.id}`}
+              hint={maker === "veo" ? "Veo makes clips of 8 seconds; a longer scene holds its last moment." : "Flow makes the clip as long as the scene, up to 15 seconds."}
+            >
+              <Textarea id={`footage-${scene.id}`} className="min-h-28 text-sm" value={words} onChange={(event) => setPrompts((old) => ({ ...old, [scene.id]: event.target.value }))} />
+            </Field>
+          )}
+
+          {changing ? (
+            <div className="space-y-2">
+              <Textarea
+                autoFocus
+                aria-label={`What to change in scene ${number}`}
+                className="min-h-24"
+                value={note}
+                placeholder="Make the phone bigger and show the alert sooner. Use the word 'salary' instead of 'savings'."
+                onChange={(event) => setNote(event.target.value)}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button disabled={busy || !note.trim()} onClick={() => start(scene.id, note)}>
+                  <Sparkles /> Change the scene
+                </Button>
+                <Button variant="ghost" onClick={() => setChanging(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {scene.final ? (
+                <Button variant="outline" disabled={busy} onClick={() => onFinal(scene.id, false)}>
+                  Reopen to change it
+                </Button>
+              ) : footage ? (
+                <>
+                  <Button
+                    variant={clip ? "outline" : "default"}
+                    disabled={busy || !words.trim()}
+                    onClick={() => {
+                      setWorking(scene.id)
+                      onFootage(scene.id, maker, words)
+                    }}
+                  >
+                    <Sparkles /> {clip ? "Make it again" : `Make with ${NAMES[maker]}`}
+                  </Button>
+                  {clip && (
+                    <Button disabled={busy} onClick={() => onFinal(scene.id, true)}>
+                      <Check /> Approve as final
+                    </Button>
+                  )}
+                </>
+              ) : !clip ? (
+                <Button disabled={busy} onClick={() => start(scene.id, "")}>
+                  <Sparkles /> Animate this scene
+                </Button>
+              ) : (
+                <>
+                  <Button disabled={busy} onClick={() => onFinal(scene.id, true)}>
+                    <Check /> Approve as final
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => {
+                      setNote("")
+                      setChanging(true)
+                    }}
+                  >
+                    <PencilLine /> Ask for a change
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
+          <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">
+            <Button variant="ghost" size="sm" disabled={at <= 0} onClick={() => open(scenes[at - 1].id)}>
+              <ChevronLeft /> Previous scene
+            </Button>
+            <Button variant="ghost" size="sm" disabled={at >= scenes.length - 1} onClick={() => open(scenes[at + 1].id)}>
+              Next scene <ChevronRight />
+            </Button>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}

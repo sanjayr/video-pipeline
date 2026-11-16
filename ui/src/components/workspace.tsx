@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { ArrowLeft, Clapperboard, FileQuestion, Lock, LayoutTemplate, LoaderCircle, Save, type LucideIcon } from "lucide-react"
+import { ArrowLeft, Clapperboard, FileQuestion, Lock, LayoutTemplate, LoaderCircle, Redo2, Save, Undo2, type LucideIcon } from "lucide-react"
 
 import { Pick } from "@/components/fields"
 import { EmptyState, PageHeader, ProjectRow } from "@/components/shared"
@@ -47,9 +47,12 @@ export function WorkspaceHeader({
   saving,
   busy,
   onSave,
+  problem,
+  undo,
+  redo,
   children,
 }: {
-  page: Workspace | "exports"
+  page: Workspace | "exports" | "make"
   title: string
   name: string
   projectTitle: string
@@ -57,21 +60,40 @@ export function WorkspaceHeader({
   saving: boolean
   busy: boolean
   onSave: () => void
+  /** Why the latest change could not be saved by itself, if it could not. */
+  problem?: string | null
+  /** Step back and forward through changes; null when there is nothing to undo or redo, undefined to hide the buttons. */
+  undo?: (() => void) | null
+  redo?: (() => void) | null
   children?: ReactNode
 }) {
   const projects = useStudio().state!.projects
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="font-heading text-2xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-1 text-muted-foreground">
-          <a href={"#p/" + name + "/scenes"} className="font-medium text-foreground underline-offset-4 hover:underline">
-            {projectTitle}
-          </a>{" "}
-          · {unsaved ? <span className="text-warning">changes not saved</span> : "saved"}
+        <p className="text-sm font-medium text-primary-soft">{title}</p>
+        <h1 className="mt-0.5 line-clamp-2 font-heading text-2xl font-bold tracking-tight">{projectTitle}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {problem ? (
+            <span className="text-warning">not saved yet: {problem}</span>
+          ) : unsaved ? (
+            <span className="text-muted-foreground">saving…</span>
+          ) : (
+            "all changes saved"
+          )}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
+        {undo !== undefined && (
+          <>
+            <Button variant="outline" size="icon-lg" aria-label="Undo" title="Undo the last change" disabled={!undo} onClick={() => undo?.()}>
+              <Undo2 />
+            </Button>
+            <Button variant="outline" size="icon-lg" aria-label="Redo" title="Redo" disabled={!redo} onClick={() => redo?.()}>
+              <Redo2 />
+            </Button>
+          </>
+        )}
         {children}
         {projects.length > 1 && (
           <div className="w-52">
@@ -86,9 +108,12 @@ export function WorkspaceHeader({
             />
           </div>
         )}
-        <Button disabled={busy || !unsaved} onClick={onSave}>
-          {saving ? <LoaderCircle className="animate-spin" /> : <Save />} Save
-        </Button>
+        {/* Changes save themselves; this is for the moment a change could not be saved and has now been put right. */}
+        {(problem || saving) && (
+          <Button disabled={busy} onClick={onSave}>
+            {saving ? <LoaderCircle className="animate-spin" /> : <Save />} Save now
+          </Button>
+        )}
       </div>
     </div>
   )
@@ -144,7 +169,20 @@ export function ScenePicture({
 }) {
   const box = cn("grid aspect-video place-items-center overflow-hidden bg-media text-media-foreground", className)
   const design = scene.visual.design
-  if (design)
+  const footage = (scene.made_with === "flow" || scene.made_with === "veo") && Boolean(scene.visual.file)
+  if (design?.code && !footage) {
+    const poster = `/poster/${encodeURIComponent(project)}/${scene.id}-wide.jpg`
+    return (
+      <div className={box}>
+        {controls ? (
+          <video src={`/film/${encodeURIComponent(project)}/${scene.id}-wide.mp4`} poster={poster} preload="metadata" muted playsInline controls className="size-full object-contain" />
+        ) : (
+          <img src={poster} alt="" loading="lazy" className="size-full object-cover" />
+        )}
+      </div>
+    )
+  }
+  if (design && !footage)
     return (
       <div className={box}>
         <span className="flex max-w-full flex-col items-center gap-1 px-2 text-center">

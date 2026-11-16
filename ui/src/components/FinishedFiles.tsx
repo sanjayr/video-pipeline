@@ -1,4 +1,7 @@
-import { CircleAlert, CircleCheck, CloudUpload, Download, ExternalLink, FileText, Film, ShieldCheck } from "lucide-react"
+import { useState } from "react"
+import { CircleAlert, CircleCheck, CloudUpload, Download, Ellipsis, ExternalLink, FileText, Film, Pencil, Scissors, ShieldCheck, Trash2 } from "lucide-react"
+import { DropdownMenu } from "radix-ui"
+import { toast } from "sonner"
 
 import { Panel, tone } from "@/components/shared"
 import {
@@ -14,8 +17,12 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import type { BuiltFile, ProjectDetails } from "@/lib/api"
+import { api, type BuiltFile, type ProjectDetails } from "@/lib/api"
 import { fileSize, FORMAT_INFO, shape } from "@/lib/format"
+import { go } from "@/lib/studio"
+
+const item =
+  "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-sm outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
 
 function label(file: BuiltFile) {
   return shape(file.format) + (file.variant ? " · " + (file.variant === "whatsapp" ? "WhatsApp" : file.variant) : "")
@@ -58,17 +65,28 @@ export function FinishedFiles({
   onVerify: () => void
 }) {
   const { name, files, captions } = details
+  /** The finished file the owner has asked to delete, until they confirm or cancel. */
+  const [deleting, setDeleting] = useState<BuiltFile | null>(null)
   if (!files.length) return null
+  const published = Boolean(details.release)
+  const onlyFormat = new Set(files.map((file) => file.format)).size === 1
+
+  async function remove(file: BuiltFile) {
+    setDeleting(null)
+    const result = await api.removeFile(name, file.name)
+    if (!result.ok) toast.error(result.problems.join(" "))
+    else window.location.reload() // the video itself changed (one format fewer): show it afresh
+  }
 
   return (
     <Panel id="files" icon={Film} title="Finished files" hint="Play a video here, or download it to share.">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-4">
         {files.map((file) => {
           if (!file.exists) return <Failure key={file.name} file={file} />
           const url = `/media/${name}/${encodeURIComponent(file.name)}`
           return (
             <div key={file.name} className="overflow-hidden rounded-xl border bg-panel">
-              <div className="grid h-64 place-items-center bg-media">
+              <div className="grid h-80 place-items-center bg-media">
                 {/* #t=0.5 makes the browser show a frame from the video instead of a black box. */}
                 <video
                   key={file.bytes}
@@ -76,7 +94,7 @@ export function FinishedFiles({
                   preload="metadata"
                   playsInline
                   src={`${url}?b=${file.bytes}#t=0.5`}
-                  className={(FORMAT_INFO[file.format]?.ratio ?? 1) >= 1 ? "max-h-64 w-full" : "h-64"}
+                  className={(FORMAT_INFO[file.format]?.ratio ?? 1) >= 1 ? "max-h-80 w-full" : "h-80"}
                   style={{ aspectRatio: FORMAT_INFO[file.format]?.ratio }}
                 />
               </div>
@@ -92,11 +110,43 @@ export function FinishedFiles({
                     </p>
                   )}
                 </div>
-                <Button asChild variant="outline" size="sm">
-                  <a href={url} download>
-                    <Download /> Download
-                  </a>
-                </Button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <Button asChild variant="outline" size="sm">
+                    <a href={url} download>
+                      <Download /> Download
+                    </a>
+                  </Button>
+                  <DropdownMenu.Root>
+                    <DropdownMenu.Trigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={`Options for the ${label(file)} file`} className="size-8 text-muted-foreground">
+                        <Ellipsis />
+                      </Button>
+                    </DropdownMenu.Trigger>
+                    <DropdownMenu.Portal>
+                      <DropdownMenu.Content align="end" sideOffset={4} className="z-50 min-w-52 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md">
+                        <DropdownMenu.Item className={item} onSelect={() => go(`make/${name}/script`)}>
+                          <Pencil /> Edit the script
+                        </DropdownMenu.Item>
+                        <DropdownMenu.Item className={item} onSelect={() => go(`video-editor/${name}`)}>
+                          <Scissors /> Edit order and timing
+                        </DropdownMenu.Item>
+                        <DropdownMenu.Separator className="my-1 h-px bg-border" />
+                        <DropdownMenu.Item
+                          className={item + " text-destructive [&_svg]:text-destructive"}
+                          disabled={busy || published || (onlyFormat && file.variant !== "whatsapp")}
+                          onSelect={() => setDeleting(file)}
+                        >
+                          <Trash2 /> Delete this file
+                        </DropdownMenu.Item>
+                        {(published || (onlyFormat && file.variant !== "whatsapp")) && (
+                          <p className="max-w-52 px-2.5 pb-1.5 text-xs text-muted-foreground">
+                            {published ? "A published version is kept exactly as it is." : "The only format. Delete the whole video from the Videos page."}
+                          </p>
+                        )}
+                      </DropdownMenu.Content>
+                    </DropdownMenu.Portal>
+                  </DropdownMenu.Root>
+                </div>
               </div>
             </div>
           )
@@ -109,7 +159,7 @@ export function FinishedFiles({
           {captions.map((caption) => (
             <Button key={caption} asChild variant="outline" size="sm" className="max-w-full">
               <a href={`/media/${name}/${encodeURIComponent(caption)}`} download title={caption}>
-                <FileText /> <span className="truncate">{caption}</span>
+                <FileText /> {caption.split(".").pop()!.toUpperCase()}
               </a>
             </Button>
           ))}
@@ -119,6 +169,24 @@ export function FinishedFiles({
       <div className="mt-6 border-t pt-5">
         <PublishBar details={details} busy={busy} unsaved={unsaved} onPublish={onPublish} onVerify={onVerify} />
       </div>
+
+      <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete the {deleting ? label(deleting) : ""} file?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The video will no longer be made in this {deleting?.variant === "whatsapp" ? "WhatsApp version" : "format"}, and the file leaves this page. It is
+              moved to the studio's trash folder on this computer, not destroyed. You can switch the format on again under Build and rebuild.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => deleting && void remove(deleting)}>
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Panel>
   )
 }

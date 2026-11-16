@@ -22,6 +22,7 @@ import { toast } from "sonner"
 import { Colour, DEFAULT_ACCENT, DEFAULT_BACKGROUND, EndCardPreview, kitLogo, LogoPicker } from "@/components/brand"
 import { Field, FormatChecks, NumberInput, Pick } from "@/components/fields"
 import { FinishedFiles } from "@/components/FinishedFiles"
+import { shape } from "@/lib/format"
 import { ImportScenes } from "@/components/ImportScenes"
 import { JobPanel } from "@/components/JobPanel"
 import { LanguageVersion } from "@/components/LanguageVersion"
@@ -54,7 +55,7 @@ const TABS = [
   { id: "voice", label: "Voiceover", saved: false },
   { id: "finish", label: "Captions & branding", saved: false },
   { id: "thumbnails", label: "Thumbnails", saved: false },
-  { id: "deliverables", label: "Deliverables", saved: true },
+  { id: "deliverables", label: "Finished files", saved: true },
   { id: "history", label: "History", saved: true },
 ] as const
 type Tab = (typeof TABS)[number]["id"]
@@ -132,6 +133,29 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
   const otherJob = job.running && job.project !== name
   const mine = !!name && job.project === name && job.status !== "idle"
 
+  // A saved video saves itself a moment after the last change. A newly chosen logo waits for the Save button,
+  // because it is sent as part of that save.
+  const [autoProblem, setAutoProblem] = useState<string | null>(null)
+  const loaded = details !== null
+  useEffect(() => {
+    if (!name || !loaded || !unsaved || saving || job.running || logoData !== null) return
+    const timer = window.setTimeout(async () => {
+      if (designProblems(current).length) return
+      const body = clean(current, kit)
+      const result = await api.save(name, body, null)
+      if (!result.ok) {
+        setAutoProblem(result.problems[0] ?? null)
+        return
+      }
+      setBaseline(JSON.stringify(body))
+      setAutoProblem(null)
+      setProblems([])
+      void load(false)
+    }, 2000)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, unsaved, saving, job.running, logoData, name, loaded])
+
   const set = (patch: Partial<Project>) => setDraft((old) => ({ ...old, ...patch }))
 
   function toggle(list: "formats" | "whatsapp_formats" | "burned_captions", format: string, on: boolean) {
@@ -143,6 +167,13 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
       }
       return next
     })
+  }
+
+  /** Changes save themselves, so a removed scene gets a way back straight away. */
+  function removeScene(index: number) {
+    const before = draft.scenes
+    set({ scenes: before.filter((_, i) => i !== index) })
+    toast(`Scene ${index + 1} removed`, { duration: 12000, action: { label: "Put it back", onClick: () => set({ scenes: before }) } })
   }
 
   function provider(kind: "voice" | "picture", value: string) {
@@ -272,7 +303,8 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
   const kitCard = kit?.end_card ?? {}
   const card = endCardWith(draft.end_card, kit)
   const ownColours = Boolean(draft.brand.background || draft.brand.accent)
-  const paid = draft.voice.provider !== "dryrun" || draft.picture.provider !== "dryrun"
+  // Only Sarvam (voice) and fal (clips) cost money; the test options, the built-in voice and Google Flow are free.
+  const paid = draft.voice.provider === "sarvam" || (draft.picture.provider === "fal" && draft.scenes.some((scene) => !scene.visual.design && !scene.visual.file))
   const locked = (
     <span className="inline-flex items-center gap-1">
       <Lock className="size-3" /> Fixed after the first save
@@ -296,6 +328,13 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               }`
         }
       >
+        {name && (
+          <Button variant="outline" asChild>
+            <a href={`#make/${name}`}>
+              <ListVideo /> Back to the simple steps
+            </a>
+          </Button>
+        )}
         {details && details.files.length > 0 && (
           <Button variant="outline" onClick={() => setTab("deliverables")}>
             <Clapperboard /> Finished files
@@ -379,7 +418,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               <Input id="product" value={draft.product} disabled={!isNew} placeholder="FinShield" onChange={(e) => set({ product: e.target.value })} />
             </Field>
             <Field
-              label="Cut"
+              label="Edit name"
               htmlFor="cut"
               className="lg:col-span-2"
               hint={
@@ -408,17 +447,26 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
           </div>
 
           <div className="mt-6 space-y-5">
-            <Field label="Formats to make">
-              <FormatChecks rich formats={options.formats} chosen={draft.formats} onToggle={(f, on) => toggle("formats", f, on)} />
-            </Field>
-            <Field label="Also make a WhatsApp version (under 16 MB) of">
-              <FormatChecks
-                formats={draft.formats}
-                chosen={draft.whatsapp_formats}
-                onToggle={(f, on) => toggle("whatsapp_formats", f, on)}
-                empty="Choose at least one format above first."
-              />
-            </Field>
+            {name ? (
+              <Field label="Formats">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span>
+                    {draft.formats.map(shape).join(", ") || "None chosen"}
+                    {draft.whatsapp_formats.length > 0 && ` · WhatsApp version of ${draft.whatsapp_formats.map(shape).join(", ")}`}
+                  </span>
+                  <a href={`#make/${name}/build`} className="text-primary-soft underline underline-offset-2">
+                    Change formats on the Build step
+                  </a>
+                  <a href={`#exports/${name}`} className="text-primary-soft underline underline-offset-2">
+                    WhatsApp versions in Export Studio
+                  </a>
+                </p>
+              </Field>
+            ) : (
+              <Field label="Formats to make">
+                <FormatChecks rich formats={options.formats} chosen={draft.formats} onToggle={(f, on) => toggle("formats", f, on)} />
+              </Field>
+            )}
           </div>
 
           <LanguageVersion
@@ -631,14 +679,14 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                       variant="ghost"
                       size="sm"
                       className="text-muted-foreground hover:text-destructive"
-                      onClick={() => set({ scenes: draft.scenes.filter((_, i) => i !== index) })}
+                      onClick={() => removeScene(index)}
                     >
                       <Trash2 /> Remove
                     </Button>
                   )}
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Field label="Narration" htmlFor={`narration-${index}`} hint="What is said, and shown in captions.">
+                  <Field label="What is said" htmlFor={`narration-${index}`}>
                     <Textarea
                       id={`narration-${index}`}
                       className="min-h-24"
@@ -672,7 +720,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               <a href={`#storyboard/${name}`} className="text-primary-soft underline underline-offset-2">
                 Storyboard
               </a>
-              ; to make and compare takes of an AI clip use{" "}
+              ; to make and compare attempts at an AI clip use{" "}
               <a href={`#scene-studio/${name}`} className="text-primary-soft underline underline-offset-2">
                 Scene Studio
               </a>
@@ -743,15 +791,29 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               </p>
             )}
 
-            <Field label="Logo" hint="Shown top-right on the video and on the end card. A PNG with a transparent background works best.">
-              <LogoPicker shown={logoShown} pending={logoData !== null} onPick={setLogoData} onUndo={() => setLogoData(null)}>
-                {!ownLogo && kit?.logo && <span className="text-sm text-muted-foreground">From the {kit.name} brand kit</span>}
-                {!logoData && draft.logo && kit?.logo && (
-                  <Button variant="ghost" onClick={() => set({ logo: undefined })}>
-                    Use the brand kit's logo
-                  </Button>
-                )}
-              </LogoPicker>
+            <Field label="Logo" hint="Shown top-right on the video and on the end card.">
+              {name ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-panel/60 p-3">
+                  {logoShown ? (
+                    <img src={logoShown} alt="" className="h-12 max-w-40 rounded bg-media object-contain" />
+                  ) : (
+                    <span className="text-sm text-muted-foreground">No logo</span>
+                  )}
+                  {!ownLogo && kit?.logo && <span className="text-sm text-muted-foreground">From the {kit.name} brand kit</span>}
+                  <a href={`#make/${name}/build`} className="text-sm text-primary-soft underline underline-offset-2">
+                    {logoShown ? "Change on the Build step" : "Add one on the Build step"}
+                  </a>
+                  {draft.logo && kit?.logo && (
+                    <Button variant="ghost" onClick={() => set({ logo: undefined })}>
+                      Use the brand kit's logo
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <LogoPicker shown={logoShown} pending={logoData !== null} onPick={setLogoData} onUndo={() => setLogoData(null)}>
+                  {!ownLogo && kit?.logo && <span className="text-sm text-muted-foreground">From the {kit.name} brand kit</span>}
+                </LogoPicker>
+              )}
             </Field>
 
             <Field
@@ -864,11 +926,19 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
             ) : job.running ? (
               "Working… the buttons come back when it finishes."
             ) : unsaved ? (
-              <span className="text-warning">You have changes that are not saved yet.</span>
+              name && logoData === null ? (
+                autoProblem ? (
+                  <span className="text-warning">Not saved yet: {autoProblem}</span>
+                ) : (
+                  "Saving your changes…"
+                )
+              ) : (
+                <span className="text-warning">You have changes that are not saved yet. Press Save.</span>
+              )
             ) : paid ? (
               "Paid options are selected. You are shown the cost and asked to approve before anything is spent."
             ) : (
-              "Unchanged scenes are reused, so a rebuild only redoes what you edited."
+              "Changes save themselves. Unchanged scenes are reused, so a rebuild only redoes what you edited."
             )}
           </p>
           <div className="flex flex-wrap gap-2.5">

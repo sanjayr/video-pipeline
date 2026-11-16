@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { FileVideo, ImagePlus, LayoutTemplate, PenLine, Trash2, Upload } from "lucide-react"
+import { FileVideo, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 
 import { DesignedScene } from "@/components/DesignedScene"
@@ -104,32 +104,20 @@ export function SceneVisual({
     toast.success("File added. Press Save to keep it in this scene.")
   }
 
-  const choice = (on: boolean, label: string, Icon: typeof PenLine, select: () => void) => (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={on}
-      disabled={uploading}
-      onClick={select}
-      className={cn(
-        "flex items-center justify-center gap-2 rounded-lg border bg-panel/60 px-3 py-2 text-sm font-medium text-muted-foreground transition outline-none hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-ring/50",
-        on && "border-primary bg-primary/10 text-foreground",
-      )}
-    >
-      <Icon className="size-4 shrink-0" />
-      {label}
-    </button>
-  )
+  // A plain text link: the two other kinds of picture are the exception, so they do not get a button each.
+  const link = "rounded text-primary-soft underline underline-offset-2 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <Label htmlFor={own || designed ? undefined : `visual-${index}`} className="leading-snug text-foreground/85">
-        Visual
-      </Label>
-      <div role="radiogroup" aria-label={`Scene ${index + 1} picture`} className="grid gap-2 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3">
-        {choice(!own && !designed, "Describe it", PenLine, describe)}
-        {choice(own, "Use my own image or video", ImagePlus, useOwn)}
-        {choice(designed, "Designed scene", LayoutTemplate, useDesign)}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <Label htmlFor={own || designed ? undefined : `visual-${index}`} className="leading-snug text-foreground/85">
+          What is seen{own ? ": your own image or video" : designed ? ": a designed scene" : ""}
+        </Label>
+        {(own || designed) && (
+          <button type="button" disabled={uploading} onClick={describe} className={cn(link, "text-sm")}>
+            Describe it in words instead
+          </button>
+        )}
       </div>
 
       {designed ? (
@@ -149,7 +137,17 @@ export function SceneVisual({
             value={visual.prompt ?? ""}
             onChange={(e) => onChange({ ...visual, prompt: e.target.value })}
           />
-          <p className="text-[0.82rem] leading-snug text-muted-foreground">Describe what the viewer sees.</p>
+          <p className="text-[0.82rem] leading-snug text-muted-foreground">
+            A sentence about the picture. Or{" "}
+            <button type="button" onClick={useOwn} className={link}>
+              use your own image or video
+            </button>
+            , or{" "}
+            <button type="button" onClick={useDesign} className={link}>
+              an animated title, list or number
+            </button>
+            .
+          </p>
         </>
       ) : (
         <>

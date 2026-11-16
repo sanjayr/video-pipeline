@@ -39,7 +39,20 @@ function Preview({ asset, controls = false, className }: { asset: Asset; control
   if (asset.kind === "video")
     return (
       <div className={box}>
-        <video key={asset.url} src={asset.url + "#t=0.5"} preload="metadata" muted={!controls} playsInline controls={controls} className="size-full object-contain" />
+        {asset.url.startsWith("/media/") && !controls ? (
+          <img src={asset.url.replace("/media/", "/media-still/") + ".jpg"} alt="" loading="lazy" className="size-full object-contain" />
+        ) : (
+          <video
+            key={asset.url}
+            src={asset.url + "#t=0.5"}
+            poster={asset.url.startsWith("/media/") ? asset.url.replace("/media/", "/media-still/") + ".jpg" : undefined}
+            preload="metadata"
+            muted={!controls}
+            playsInline
+            controls={controls}
+            className="size-full object-contain"
+          />
+        )}
       </div>
     )
   if (asset.kind === "audio")
@@ -256,7 +269,7 @@ export function MediaLibrary() {
                     ["Video", open.title],
                     ["Version", `v${open.version} · ${languages[open.language] || open.language}`],
                     ["Model", [open.provider, open.model].filter(Boolean).join(" · ")],
-                    ["Take", open.take != null ? String(open.take) : ""],
+                    ["Attempt", open.take != null ? String(open.take) : ""],
                     ["Length", open.seconds != null ? duration(open.seconds) : ""],
                     ["Made", day(open.created)],
                     ["Size", fileSize(open.bytes)],

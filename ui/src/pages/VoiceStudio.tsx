@@ -33,6 +33,13 @@ function speakerLabel(id: string) {
   return style.length ? `${person} · ${style.join(" ")}` : person
 }
 
+/** "af_heart" reads better as "Heart · woman, American". */
+function builtinLabel(id: string) {
+  const [kind, name = id] = id.split("_")
+  const accent = { a: "American", b: "British", h: "Hindi" }[kind[0]] ?? ""
+  return `${name.charAt(0).toUpperCase() + name.slice(1)} · ${kind[1] === "m" ? "man" : "woman"}${accent ? ", " + accent : ""}`
+}
+
 /** The speakers of a model that can speak a language. Names with a language part (name_kn_style) are filtered by it. */
 function speakersFor(all: string[], language: string) {
   const code = language.slice(0, 2)
@@ -98,7 +105,7 @@ function Slider({ id, label, hint, range, value, onChange }: { id: string; label
 
 function Studio({ name, wanted }: { name: string; wanted?: string }) {
   const { state, job, watch, refresh } = useStudio()
-  const { details, draft, voices, unsaved, saving, missing, setScene, setProject, save, reload } = useProjectDraft(name)
+  const { details, draft, voices, unsaved, saving, problem, undo, redo, missing, setScene, setProject, save, reload } = useProjectDraft(name)
   const [previewKey, setPreviewKey] = useState<string | null>(null)
   const [ownRows, setOwnRows] = useState<PronunciationRow[] | null>(null)
   const [sharedRows, setSharedRows] = useState<PronunciationRow[] | null>(null)
@@ -124,6 +131,9 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
 
   const provider = draft.voice.provider
   const sarvam = provider === "sarvam"
+  // The built-in voice runs on this computer: free, English and Hindi.
+  const builtin = provider === "kokoro"
+  const builtinVoices = options.builtin_voices[draft.language] ?? []
   const params = draft.voice.params ?? {}
   const speakers = sarvam ? speakersFor(options.speakers[draft.voice.model] ?? [], draft.language) : []
   const speaker = typeof params.speaker === "string" && params.speaker ? params.speaker : DEFAULT_SPEAKER
@@ -168,7 +178,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
   }
 
   async function useTake(take: VoiceTake) {
-    if (await save(withScene({ voice_take: take.take }))) toast.success(`Take ${take.take} will be used in the next build`)
+    if (await save(withScene({ voice_take: take.take }))) toast.success(`Attempt ${take.take} will be used in the next build`)
   }
 
   async function saveShared() {
@@ -188,7 +198,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
 
   return (
     <>
-      <WorkspaceHeader page="voice-studio" title="Voice Studio" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} busy={busy} onSave={() => void save()}>
+      <WorkspaceHeader page="voice-studio" title="Voice Studio" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} problem={problem} undo={undo} redo={redo} busy={busy} onSave={() => void save()}>
         <Button variant="outline" asChild>
           <a href={`#storyboard/${name}/${scene.id}`}>
             <LayoutPanelLeft /> Storyboard
@@ -285,7 +295,33 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                   options={(options.voice[provider]?.models ?? []).map((model) => [model, model])}
                 />
               </Field>
-              {sarvam ? (
+              {builtin ? (
+                builtinVoices.length ? (
+                  <>
+                    <Field label="Speaker" htmlFor="vs-builtin-speaker" hint={`${builtinVoices.length} voices for ${languageName}. Free, and made on this computer.`}>
+                      <Pick
+                        id="vs-builtin-speaker"
+                        value={typeof params.speaker === "string" && params.speaker ? params.speaker : builtinVoices[0]}
+                        onChange={(value) => setParam("speaker", value === builtinVoices[0] ? undefined : value)}
+                        options={builtinVoices.map((id) => [id, builtinLabel(id)] as [string, string])}
+                      />
+                    </Field>
+                    <Slider
+                      id="vs-builtin-pace"
+                      label="Speed"
+                      hint="1 is normal; lower is slower."
+                      range={options.controls.pace}
+                      value={typeof params.pace === "number" ? params.pace : 1}
+                      onChange={(value) => setParam("pace", value === 1 ? undefined : value)}
+                    />
+                  </>
+                ) : (
+                  <p className="flex items-start gap-2 text-sm text-warning">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" /> The built-in voice speaks English and Hindi only, so it cannot say {languageName}. Choose Sarvam AI, or the
+                    test tone to check timing.
+                  </p>
+                )
+              ) : sarvam ? (
                 <>
                   <Field
                     label="Speaker"
@@ -315,7 +351,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                   <Slider
                     id="vs-temperature"
                     label="Expressiveness"
-                    hint="Higher is livelier and varies more between takes; lower is steadier."
+                    hint="Higher is livelier and varies more between attempts; lower is steadier."
                     range={options.controls.temperature}
                     value={typeof params.temperature === "number" ? params.temperature : options.controls.temperature[2]}
                     onChange={(value) => setParam("temperature", value === options.controls.temperature[2] ? undefined : value)}
@@ -334,7 +370,8 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                 </>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  The free test voice is a plain tone as long as each line would take to say. Use it to check timing; choose Sarvam AI for a real voice.
+                  The free test voice is a plain tone as long as each line would take to say. Use it to check timing; choose the built-in voice or Sarvam AI for a
+                  real voice.
                 </p>
               )}
               <p className="text-[0.82rem] text-muted-foreground">Changing the voice, speaker, speed or expressiveness means every line is recorded again at the next build.</p>
@@ -362,7 +399,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <Column icon={Volume2} title={`Line ${index + 1}${preview ? ` · Take ${preview.take}` : ""}`}>
+          <Column icon={Volume2} title={`Line ${index + 1}${preview ? ` · Attempt ${preview.take}` : ""}`}>
             {locked && (
               <p className="mb-3 flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
                 <Lock className="size-4 shrink-0" /> Approved and locked. Unlock it in the Storyboard to change it.
@@ -370,7 +407,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
             )}
             {preview ? (
               <>
-                <Waveform source={`/voice/${preview.key}.wav`} label={`line ${index + 1}, take ${preview.take}`} />
+                <Waveform source={`/voice/${preview.key}.wav`} label={`line ${index + 1}, attempt ${preview.take}`} />
                 <p className="mt-2 font-mono text-xs text-muted-foreground">
                   {[preview.model, typeof preview.params.speaker === "string" ? speakerLabel(preview.params.speaker) : null, duration(preview.seconds), day(preview.created), preview.cost.inr ? `₹${preview.cost.inr}` : "free"]
                     .filter(Boolean)
@@ -383,7 +420,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                     </Badge>
                   ) : preview.same && !unsaved ? (
                     <Button size="sm" disabled={busy || locked} onClick={() => void useTake(preview)}>
-                      <Check /> Use this take
+                      <Check /> Use this attempt
                     </Button>
                   ) : (
                     <Badge className={tone.muted}>{preview.same ? "Save first to choose it" : "Earlier words or voice"}</Badge>
@@ -412,16 +449,16 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
 
             <Button size="lg" className="mt-4 w-full" disabled={busy || locked || !scene.narration.trim()} onClick={() => void record()}>
               {job.running && mine ? <LoaderCircle className="animate-spin" /> : <Mic />}
-              {inUse && !unsaved ? "Record another take" : "Record this line"}
+              {inUse && !unsaved ? "Record it again" : "Record this line"}
             </Button>
             <p className="mt-2 text-[0.82rem] text-muted-foreground">
-              About {lineCost(scene.tts_text?.trim() || scene.narration)} for this line. Lines that are already recorded are not recorded again, and earlier takes are kept.
+              About {lineCost(scene.tts_text?.trim() || scene.narration)} for this line. Lines that are already recorded are not recorded again, and earlier attempts are kept.
               {sarvam ? " Recording stops rather than go over the spending limit." : ""}
             </p>
           </Column>
 
           {said.takes.length > 1 && (
-            <Column icon={Mic} title="Takes" action={<span className="font-mono text-xs text-muted-foreground">{said.takes.length}</span>}>
+            <Column icon={Mic} title="Attempts" action={<span className="font-mono text-xs text-muted-foreground">{said.takes.length}</span>}>
               <ul className="space-y-1">
                 {said.takes.map((take) => (
                   <li key={take.key}>
@@ -435,7 +472,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                         preview?.key === take.key && "border-primary/60 bg-primary/10",
                       )}
                     >
-                      <span className="font-medium">Take {take.take}</span>
+                      <span className="font-medium">Attempt {take.take}</span>
                       <span className="font-mono text-xs text-muted-foreground">
                         {duration(take.seconds)} · {day(take.created)}
                       </span>

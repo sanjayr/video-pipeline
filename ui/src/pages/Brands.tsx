@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowLeft, CircleAlert, FileQuestion, LoaderCircle, Palette, Plus, RectangleHorizontal, Save, X } from "lucide-react"
+import { ArrowLeft, BookOpenText, CircleAlert, FileQuestion, Globe, LoaderCircle, Palette, Plus, RectangleHorizontal, Save, Sparkles, Upload, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Colour, DEFAULT_ACCENT, DEFAULT_BACKGROUND, EndCardPreview, kitLogo, LogoPicker } from "@/components/brand"
@@ -7,6 +7,7 @@ import { Field, NumberInput } from "@/components/fields"
 import { EmptyState, PageHeader, Panel } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { api, type Brand, type BrandKit, type EndCard } from "@/lib/api"
 import { go, useStudio } from "@/lib/studio"
 
@@ -115,13 +116,37 @@ function BrandForm({ kit }: { kit: BrandKit | null }) {
   const [stamp] = useState(() => Date.now())
   const [problems, setProblems] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
+  const [guidelines, setGuidelines] = useState<Record<string, string>>(kit?.guidelines ?? {})
+  const [link, setLink] = useState("")
+  /** Reading a website or a screenshot: what is being read, and how it went. */
+  const [reading, setReading] = useState<string | null>(null)
+  const [read, setRead] = useState<{ ok: boolean; text: string } | null>(null)
+
+  /** Fills the form from a website address or a screenshot of the site. Nothing is saved until Save is pressed. */
+  async function fill(from: File | string) {
+    setRead(null)
+    setReading(typeof from === "string" ? from : from.name)
+    const result = await api.suggestBrand(from)
+    setReading(null)
+    if (!result.ok) {
+      setRead({ ok: false, text: result.problems.join(" ") })
+      return
+    }
+    const found = result.kit
+    if (found.name) setName((old) => old.trim() || found.name)
+    if (found.colours.background) setColours(found.colours)
+    if (Object.keys(found.end_card).length) setCard((old) => ({ ...old, ...found.end_card }))
+    if (found.guidelines) setGuidelines(found.guidelines)
+    if (result.logo) setLogoData(result.logo)
+    setRead({ ok: true, text: `Filled in from ${typeof from === "string" ? "the website" : "your screenshot"}${result.logo ? ", logo included" : "; no logo was found, so add one below"}. Check it, change what you like, then save.` })
+  }
 
   const logoShown = logoData || kitLogo(kit, stamp)
   const setLine = (patch: Partial<EndCard>) => setCard((old) => ({ ...old, ...patch }))
 
   async function save() {
     setSaving(true)
-    const result = await api.saveBrand(kit?.id ?? null, { name, colours, end_card: card }, logoData)
+    const result = await api.saveBrand(kit?.id ?? null, { name, colours, end_card: card, guidelines }, logoData)
     setSaving(false)
     if (!result.ok) {
       setProblems(result.problems)
@@ -167,6 +192,49 @@ function BrandForm({ kit }: { kit: BrandKit | null }) {
       )}
 
       <div className="space-y-5">
+        <Panel icon={Sparkles} title="Fill it in from the website" hint="Give the website's address, or a screenshot of it. The name, logo, colours, end card and brand guidelines below are worked out for you.">
+          <div className="flex flex-wrap gap-2">
+            <Input
+              aria-label="Website address"
+              className="min-w-0 flex-1 basis-64"
+              value={link}
+              placeholder="finshield.matsyaai.com"
+              onChange={(event) => setLink(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && link.trim() && !reading) void fill(link.trim())
+              }}
+            />
+            <Button disabled={!link.trim() || reading !== null} onClick={() => void fill(link.trim())}>
+              <Globe /> Read the website
+            </Button>
+            <Button variant="outline" disabled={reading !== null} asChild>
+              <label className="cursor-pointer">
+                <Upload /> Use a screenshot
+                <input
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const chosen = event.target.files?.[0]
+                    event.target.value = ""
+                    if (chosen) void fill(chosen)
+                  }}
+                />
+              </label>
+            </Button>
+          </div>
+          {reading && (
+            <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+              <LoaderCircle className="size-4 animate-spin" /> Claude is looking at {reading}… about half a minute.
+            </p>
+          )}
+          {read && (
+            <p role={read.ok ? "status" : "alert"} className={read.ok ? "mt-3 text-sm text-success" : "mt-3 text-sm text-destructive"}>
+              {read.text}
+            </p>
+          )}
+        </Panel>
+
         <Panel icon={Palette} title="Name and logo">
           <div className="space-y-5">
             <Field label="Name" htmlFor="brand-name" className="max-w-md" hint="Usually the product's name, for example FinShield.">
@@ -221,6 +289,31 @@ function BrandForm({ kit }: { kit: BrandKit | null }) {
               <EndCardPreview card={card} colours={colours} logo={logoShown} />
               <p className="mt-2 text-[0.82rem] text-muted-foreground">A rough guide only. The real end card is drawn when you build.</p>
             </div>
+          </div>
+        </Panel>
+
+        <Panel icon={BookOpenText} title="Brand guidelines" hint="The brand in words. Claude follows these when it writes a script for a video that uses this kit.">
+          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+            {(
+              [
+                ["tagline", "Tagline", "See, control and protect your business cash."],
+                ["about", "What it does", "One sentence on the product or company."],
+                ["audience", "Who it talks to", "Owners of small businesses in India"],
+                ["tone", "Tone of voice", "Calm, expert, plain-spoken"],
+                ["fonts", "Typeface", "Geometric sans-serif, bold headlines"],
+                ["palette", "Brand colours", "#0D9488, #F59E0B, #0F172A"],
+              ] as const
+            ).map(([key, label, example]) => (
+              <Field key={key} label={label} htmlFor={`brand-${key}`}>
+                <Textarea
+                  id={`brand-${key}`}
+                  className="min-h-16"
+                  value={guidelines[key] ?? ""}
+                  placeholder={example}
+                  onChange={(event) => setGuidelines((old) => ({ ...old, [key]: event.target.value }))}
+                />
+              </Field>
+            ))}
           </div>
         </Panel>
       </div>

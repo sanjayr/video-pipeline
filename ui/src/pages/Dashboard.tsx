@@ -6,29 +6,23 @@ import {
   ExternalLink,
   FolderOpen,
   HardDrive,
-  Link2,
-  ListChecks,
   LoaderCircle,
   Palette,
-  PenLine,
   Plus,
   Send,
   type LucideIcon,
 } from "lucide-react"
 
-import { EmptyState, Integrations, Panel, ProjectRow, tone } from "@/components/shared"
-import { Badge } from "@/components/ui/badge"
+import { EmptyState, ProjectRow } from "@/components/shared"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { STUDIO } from "@/lib/api"
 import { day, fileSize } from "@/lib/format"
 import { go, useStudio } from "@/lib/studio"
 
-const JOB_WORDS = { build: "Building", clips: "Making clips", images: "Making images", characters: "Making characters", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking the backup", sync: "Saving to GitHub", publish: "Publishing", verify: "Checking the published copy of" }
+const JOB_WORDS = { build: "Building", animate: "Animating a scene", footage: "Making footage", clips: "Making clips", images: "Making images", characters: "Making characters", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking the backup", sync: "Saving to GitHub", publish: "Publishing", verify: "Checking the published copy of" }
 
 const ACTIONS: { icon: LucideIcon; title: string; about: string; hash: string }[] = [
-  { icon: PenLine, title: "Create video from a topic", about: "Describe it; the studio drafts the script", hash: "new" },
-  { icon: FolderOpen, title: "Open a project", about: "Edit, rebuild or publish", hash: "projects" },
+  { icon: FolderOpen, title: "Open a video", about: "Edit, rebuild or publish", hash: "projects" },
   { icon: Palette, title: "Set up a brand kit", about: "Logo, colours and end card", hash: "brands" },
   { icon: Send, title: "Published versions", about: "Download every format", hash: "exports" },
 ]
@@ -57,13 +51,12 @@ function Section({ title, count, action, children }: { title: string; count?: nu
 export function Dashboard() {
   const { state: loaded, job } = useStudio()
   const state = loaded!
-  const { storage, integrations, releases, repo, projects } = state
+  const { storage, releases, projects } = state
   const languages = state.options.languages
-  const used = storage.total - storage.free
-  const connected = [integrations.sarvam, integrations.fal, integrations.github].filter(Boolean).length
+  // Worth a warning: under 10 GB, or under a twentieth of the drive, left for new videos.
+  const lowSpace = storage.free < 10 * 1073741824 || storage.free < storage.total / 20
   const inProgress = projects.filter((project) => project.status !== "Released")
   const published = projects.filter((project) => project.status === "Released")
-  const awaiting = projects.filter((project) => project.status === "Built")
   const jobProject = job.project ? (job.project === STUDIO ? "The whole studio" : (projects.find((project) => project.name === job.project)?.title ?? job.project)) : null
 
   return (
@@ -78,11 +71,38 @@ export function Dashboard() {
           </p>
         </div>
         <Button size="lg" onClick={() => go("new")}>
-          <Plus /> New project
+          <Plus /> New video
         </Button>
       </div>
 
-      <ul className="mb-8 grid gap-3 sm:grid-cols-2 wide:grid-cols-4" aria-label="Quick actions">
+      {job.running && job.action && (
+        <a
+          href={job.project === STUDIO ? "#backups" : "#make/" + job.project}
+          className="mb-5 flex max-w-4xl items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-4 py-3 outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <LoaderCircle className="size-5 shrink-0 animate-spin text-primary-soft" />
+          <span className="min-w-0 flex-1 truncate">
+            <span className="font-medium">{JOB_WORDS[job.action]}</span> <span className="text-muted-foreground">· {jobProject}</span>
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+      )}
+      {(lowSpace || !state.backup.length) && (
+        <a
+          href="#backups"
+          className="mb-5 flex max-w-4xl items-center gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm outline-none hover:border-warning/70 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <HardDrive className="size-4 shrink-0 text-warning" />
+          <span className="min-w-0 flex-1">
+            {lowSpace
+              ? `Only ${fileSize(storage.free)} free: the drive is nearly full.`
+              : "Your videos are not backed up yet. Choose a backup folder so a broken disk does not lose them."}
+          </span>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+        </a>
+      )}
+
+      <ul className="mb-8 grid max-w-4xl gap-3 sm:grid-cols-3" aria-label="Quick actions">
         {ACTIONS.map((action) => (
           <li key={action.title}>
             <button
@@ -100,8 +120,7 @@ export function Dashboard() {
         ))}
       </ul>
 
-      <div className="grid gap-8 wide:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-8">
+      <div className="max-w-4xl space-y-8">
           {projects.length === 0 && (
             <EmptyState
               icon={Clapperboard}
@@ -118,17 +137,17 @@ export function Dashboard() {
 
           {inProgress.length > 0 && (
             <Section
-              title="In progress"
+              title="Carry on with"
               count={inProgress.length}
               action={
                 <Button variant="link" className="h-auto p-0 text-primary-soft" onClick={() => go("projects")}>
-                  All projects <ArrowRight />
+                  All videos <ArrowRight />
                 </Button>
               }
             >
               <ul>
                 {inProgress.slice(0, 6).map((project) => (
-                  <ProjectRow key={project.name} project={project} languages={languages} />
+                  <ProjectRow key={project.name} project={project} languages={languages} hash={`make/${project.name}/${project.next.step}`} note={"Next: " + project.next.text} />
                 ))}
               </ul>
             </Section>
@@ -178,65 +197,6 @@ export function Dashboard() {
               </ul>
             </Section>
           )}
-        </div>
-
-        <div className="grid content-start gap-5 md:grid-cols-2 wide:grid-cols-1">
-          <Panel icon={ListChecks} title="Queue">
-            {job.running && job.action ? (
-              <a href={job.project === STUDIO ? "#backups" : "#p/" + job.project} className="flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/10 p-3 hover:bg-primary/15">
-                <LoaderCircle className="size-5 shrink-0 animate-spin text-primary-soft" />
-                <span className="min-w-0">
-                  <span className="block font-medium">{JOB_WORDS[job.action]}</span>
-                  <span className="block truncate text-sm text-muted-foreground">{jobProject}</span>
-                </span>
-              </a>
-            ) : (
-              <p className="text-sm text-muted-foreground">Nothing is being built. The studio works on one video at a time.</p>
-            )}
-            {awaiting.length > 0 && (
-              <div className="mt-4 border-t pt-4">
-                <p className="mb-2 text-sm font-medium">Built, waiting for you to publish</p>
-                <ul className="space-y-1">
-                  {awaiting.slice(0, 4).map((project) => (
-                    <li key={project.name}>
-                      <a href={"#p/" + project.name} className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
-                        <span className="truncate">{project.title}</span>
-                        <span className="shrink-0 font-mono text-xs text-muted-foreground">v{project.version}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </Panel>
-
-          <Panel
-            icon={Link2}
-            title="Services"
-            action={
-              <Badge className={connected === 3 ? tone.success : tone.warning}>{connected === 3 ? "All connected" : `${connected} of 3 connected`}</Badge>
-            }
-          >
-            <Integrations state={state} />
-          </Panel>
-
-          <Panel icon={HardDrive} title="Storage" className="md:col-span-2 wide:col-span-1">
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <span className="text-sm text-muted-foreground">Generated media</span>
-              <span className="font-mono text-sm tabular-nums">{fileSize(storage.cache)}</span>
-            </div>
-            <Progress value={Math.round((used / storage.total) * 100)} className="h-1.5" aria-label="Disk space used" />
-            <p className="mt-3 text-sm text-muted-foreground">
-              {fileSize(storage.free)} free of {fileSize(storage.total)} on this drive
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">{state.backup.length ? "Backup: " + state.backup.join(", ") : "No backup disk chosen yet"}</p>
-            {repo && (
-              <a href={repo} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary-soft hover:underline">
-                {repo.replace("https://", "")} <ExternalLink className="size-3.5" />
-              </a>
-            )}
-          </Panel>
-        </div>
       </div>
     </>
   )

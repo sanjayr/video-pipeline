@@ -8,7 +8,7 @@ import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, captions, designed, ff, graphics, media, providers, qc
+from . import __version__, captions, designed, ff, film, graphics, media, providers, qc
 from .cache import Cache, file_sha256, request_key
 from .project import (caption_name, character_request, deliverable_name, load, picture_aspect, picture_prompt,
                       spoken_text, still_request, thumbnail_name, thumbnail_texts)
@@ -124,10 +124,11 @@ def make_characters(project_dir: Path, names: list | None = None, say=print) -> 
     cache = Cache(cache_dir())
     done = {(e["name"], e["prompt"]) for e in character_history(project_dir)}
     made = []
-    for character in project.get("characters", []):
+    wanted = [c for c in project.get("characters", [])
+              if (names is None and (c["name"], character_request(c)["prompt"]) not in done) or (names is not None and c["name"] in names)]
+    say(f"plan      {len(wanted)} to make")
+    for character in wanted:
         request = character_request(character)
-        if names is None and (request["name"], request["prompt"]) in done or names is not None and character["name"] not in names:
-            continue
         try:
             path, sidecar, cached = cache.fetch("character", request, "jpg", lambda tmp, r=request: provider.character(r, tmp))
         except Exception as error:
@@ -156,7 +157,7 @@ def make_images(project_dir: Path, scenes: list | None = None, again: bool = Fal
                    "Choose Google Flow on its Scenes tab to make and approve an image first.", 2)
     cache = Cache(cache_dir())
     history = image_history(project_dir)
-    made = []
+    made, todo = [], []
     for scene in project["scenes"]:
         visual = scene["visual"]
         if "file" in visual or "design" in visual or "prompt" not in visual:
@@ -169,7 +170,9 @@ def make_images(project_dir: Path, scenes: list | None = None, again: bool = Fal
         if same and not again and scenes is None:
             say(f"image     HIT  {scene['id']}  already has an image waiting for approval")
             continue
-        request = {**wanted, "take": max(same) + 1 if same else 1}
+        todo.append((scene, {**wanted, "take": max(same) + 1 if same else 1}))
+    say(f"plan      {len(todo)} to make")
+    for scene, request in todo:
         try:
             path, sidecar, cached = cache.fetch(
                 "image", request, "jpg",
@@ -335,7 +338,8 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     spec = project["picture"]
     clip_requests, own_files, stills = [], {}, {}
     for scene, slot in zip(project["scenes"], timeline):
-        if "design" in scene["visual"]:  # drawn in code, once per format, during assembly
+        footage = scene.get("made_with") in ("flow", "veo") and "file" in scene["visual"]
+        if "design" in scene["visual"] and not footage:  # drawn in code, once per format, during assembly
             clip_requests.append({"provider": "designed", "scene": scene["id"], "seconds": slot["duration"],
                                   "design": scene["visual"]["design"]})
             continue
@@ -447,6 +451,7 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     clip_keys = {c["scene"]: c.get("key") for c in manifest["clips"]}
 
     scene_sets = {}
+    film_sha = film.fingerprint(pdir)
 
     def scenes_for(width: int, height: int) -> tuple:
         """Each scene's clip for one format: (list for ffmpeg, list of cache keys). Worked out once per canvas."""
@@ -461,12 +466,23 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
             if scene_id in designs:
                 design = designs[scene_id]
                 image = design.get("image")
-                request = {"provider": "designed", "recipe": DESIGNED_RECIPE, "design": design,
+                plain = {k: v for k, v in design.items() if k != "code"}
+                request = {"provider": "designed", "recipe": DESIGNED_RECIPE, "design": plain,
                            "image": file_sha256(pdir / image) if image else None, "canvas": [width, height],
                            "fps": fps, "seconds": slot["duration"], "brand": brand, "logo": logo_sha,
                            "language": project["language"]}
-                path, sidecar, cached = fetch("clip", request, "mp4", lambda tmp, d=design, s=slot: designed.render(
-                    tmp, d, width, height, fps, s["duration"], brand, logo_source, project["language"], pdir))
+                draw = lambda tmp, d, s=slot: designed.render(
+                    tmp, d, width, height, fps, s["duration"], brand, logo_source, project["language"], pdir)
+                path = None
+                if designed.coded(design, pdir):  # the scene's own animation, written by Claude Code
+                    try:  # straight from the cache, so a scene that cannot be drawn does not end the run
+                        path, sidecar, cached = cache.fetch("clip", {**request, "film": film_sha, "scene": scene_id}, "mp4",
+                                                            lambda tmp, d=design: draw(tmp, d), None)
+                        counts["hits" if cached else "misses"] += 1
+                    except RuntimeError as error:  # never lose the video over one scene: draw its plain layout
+                        say(f"design    WARN {scene_id}  its animation could not be drawn ({str(error)[-120:]}); using the plain layout")
+                if path is None:
+                    path, sidecar, cached = fetch("clip", request, "mp4", lambda tmp, d=plain: draw(tmp, d))
                 problems = qc.check_clip(path, slot["duration"], tolerance)
                 if problems:
                     finish()
@@ -532,11 +548,38 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                                        "size": list(sample_size), **texts[number - 1]})
         say(f"thumbnail {'HIT ' if cached else 'MISS'} {name}")
 
+    own_thumb = pdir / thumb["file"] if thumb.get("file") else None
+    if own_thumb and not own_thumb.is_file():
+        raise Stop(f"The video's own thumbnail image is missing: {thumb['file']}. Add it again, or remove it.", 2)
+
+    def own_thumbnail(width: int, height: int, ext: str) -> tuple:
+        """The owner's own thumbnail image, filling one canvas (cropped at the edges, never stretched)."""
+        request = {"recipe": THUMBNAIL_RECIPE, "own": file_sha256(own_thumb), "canvas": [width, height], "format": ext}
+        return fetch("thumb", request, ext, lambda tmp: ff.ffmpeg([
+            "-i", own_thumb, "-vf", f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}",
+            "-frames:v", 1, *(["-q:v", 2] if ext == "jpg" else []), tmp]))
+
+    if own_thumb:
+        path, sidecar, cached = own_thumbnail(*sample_size, "jpg")
+        number = graphics.THUMBNAIL_STYLES + 1
+        name = thumbnail_name(project, number)
+        if with_qc:
+            _link(path, renders_dir / name)
+        manifest["thumbnails"].append({"number": number, "file": f"renders/{name}", "key": sidecar["key"], "own": True,
+                                       "sha256": sidecar["sha256"], "bytes": sidecar["bytes"], "cached": cached,
+                                       "size": list(sample_size), "headline": "Your own image", "cta": ""})
+        say(f"thumbnail {'HIT ' if cached else 'MISS'} {name}  (your own image)")
+
     def graphics_for(aspect: str, width: int, height: int) -> tuple:
         """Logo, burned-in captions, opening thumbnail and end card for one format: (ffmpeg inputs, cache-key part)."""
         unit, made, keys = min(width, height), {}, {}
+        if project.get("transition") == "dip":
+            made["dip"] = keys["dip"] = gfx["transition_seconds"]
         if head:
-            path, sidecar, _ = thumbnails_for([thumb.get("choice", 1)], width, height, "png")[thumb.get("choice", 1)]
+            if own_thumb:  # the owner's own image opens the video instead of a sample
+                path, sidecar, _ = own_thumbnail(width, height, "png")
+            else:
+                path, sidecar, _ = thumbnails_for([thumb.get("choice", 1)], width, height, "png")[thumb.get("choice", 1)]
             made["opening"] = {"path": path, "seconds": head}
             keys["opening"] = [sidecar["key"], head]
         if logo_source:

@@ -1,0 +1,247 @@
+{
+  "project": "indiaopenssemicon20appli-main-en-in",
+  "title": "India Opens Semicon 2.0 Applications To Chip Materials, Fabs And Packaging Firms",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "a71608771755331b72124678772a7e2b5c68615b0aefc58dfff7a78172414565",
+      "sha256": "9cf09e18ca0d0b57cd4c4fcf591198395242a88afe62665ba2ee9e06fbb14b37",
+      "seconds": 9.301,
+      "cached": true,
+      "text": "India's chip push just opened its doors to chemical suppliers. Under Semi con 2.0, the firms that feed chip factories can now apply."
+    },
+    {
+      "scene": "s02",
+      "key": "71c79295e6aad69eadfa335782396ae6b65f72721f093058befaba091551a873",
+      "sha256": "71841079c8f7fbb3c2bda40a71e60422c9556d39b45ec37185483fb4f214f549",
+      "seconds": 8.427,
+      "cached": true,
+      "text": "A chip factory is only as strong as its suppliers. Machines and materials must arrive on time, every time, or production stalls."
+    },
+    {
+      "scene": "s03",
+      "key": "df00fdb0f08afc29eb962ced480be6e91c8dec7b8ab8b8f350e9d34d31f366aa",
+      "sha256": "14eaf284932706725a8842db20647d41134e183570ae6616c740110d4bec4b45",
+      "seconds": 9.813,
+      "cached": true,
+      "text": "Here is the change. Semi con 2.0 now accepts chemical supply companies. They join fabs and packaging and assembly firms in one programme."
+    },
+    {
+      "scene": "s04",
+      "key": "23a45d564736a4dcecbc89fe4d3b826f181e3271fe90a244488c74c3d983ddad",
+      "sha256": "cd2a4481efa91f2bfdd43526685c7e8d9910fce4c20c85c69ec61405d15f986a",
+      "seconds": 6.976,
+      "cached": true,
+      "text": "The response has already begun. Twelve new approvals are secured, and the programme is moving from announcement to action."
+    },
+    {
+      "scene": "s05",
+      "key": "0e7ecf1ea3c1c2f54a64c8416e8471a7d736dd0bebaa7dad89f76b81aa117a28",
+      "sha256": "cab87260d6eee750577429b5247e4efd35f0e366abfb31034bc74c36e4d6c944",
+      "seconds": 12.181,
+      "cached": true,
+      "text": "The projected investment is 7,503 crore rupees, with over 7,000 direct jobs expected. That is a stronger local ecosystem for chip makers."
+    },
+    {
+      "scene": "s06",
+      "key": "5bcab8a6899222744ca5ff32f793373a440d75cec6202b7020d21e700ed7301b",
+      "sha256": "aed1ebc5804111d30b8e564b623655921000c61a9024432153ff18a80da357bd",
+      "seconds": 7.253,
+      "cached": true,
+      "text": "This brings India closer to self-reliance in tech hardware. Comment which component you would most like to source in India."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 9.6333
+    },
+    {
+      "scene": "s02",
+      "designed": "bullets",
+      "seconds": 8.7333
+    },
+    {
+      "scene": "s03",
+      "designed": "title",
+      "seconds": 10.1333
+    },
+    {
+      "scene": "s04",
+      "designed": "stat",
+      "seconds": 7.3
+    },
+    {
+      "scene": "s05",
+      "designed": "stat",
+      "seconds": 12.5
+    },
+    {
+      "scene": "s06",
+      "designed": "title",
+      "seconds": 7.5667
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/indiaopenssemicon20appli_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "bb4e5753d794285dff552fd0d73e97c3b4a49986340d8b13cbc65ce83f3328fa",
+      "sha256": "7c4036f751d498e9af189d02aff79019625fdfd4ca72979b090b3db8b305b277",
+      "bytes": 57516081,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    },
+    {
+      "format": "9x16",
+      "variant": "",
+      "file": "renders/indiaopenssemicon20appli_main_v001_9x16_en-IN_1080p.mp4",
+      "key": "caa11f02db70926deef121b398a849b74dea1b50834848c5ea07ff5fa3e91874",
+      "sha256": "e214433c49cc293cb49a617e20ef8fe9e05a24bbe066c768b1cb381db0566756",
+      "bytes": 58940291,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 12,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/indiaopenssemicon20appli_main_v001_en-IN.srt",
+      "renders/indiaopenssemicon20appli_main_v001_en-IN.vtt"
+    ]
+  },
+  "mix": {
+    "key": "6750438a6c808ba2ef2cf5c33ccfe3faf5a02e59af1b24d76d42dca6835eed81",
+    "sha256": "80b7445b052ce579f01361d762a4a1c1556ab31f78c68c5d4f751a53858c294a",
+    "cached": true,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/indiaopenssemicon20appli_main_v001_en-IN_thumb1.jpg",
+      "key": "265eff5800aea4c6a0c33d833d9ed3220077b9d5d10514bf455af18f30fdc117",
+      "sha256": "43949c0e204755fa9132958fe5b29b4c522b595841e255a5d6b3a7e9f2441629",
+      "bytes": 117408,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "India Opens Semicon 2.0 Applications To Chip Materials, Fabs And Packaging Firms",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/indiaopenssemicon20appli_main_v001_en-IN_thumb2.jpg",
+      "key": "8e145b14068ccaf8323f3fd4b081f486aeb585320eb3251c3a12e68f976a9734",
+      "sha256": "d437146a490115cd96782b2fa54ab624eb960471935354be49ddded09e84db01",
+      "bytes": 106473,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "India's chip push just opened its doors to chemical…",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/indiaopenssemicon20appli_main_v001_en-IN_thumb3.jpg",
+      "key": "ee39bb8f6fa646220616122878de7480f462f2f87253fde86eb9350b32579cb0",
+      "sha256": "6c8df9f8c8280f9dfd9ced3f400a25d66c7b0735a0c516757302c67d211c9367",
+      "bytes": 97928,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "The response has already begun",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/indiaopenssemicon20appli_main_v001_en-IN_thumb4.jpg",
+      "key": "ee93fbb4486053ff046a680dd48f952c81fd3fbd1be42592e62760fbba176c85",
+      "sha256": "640a7084d4e5b31cd2865bcb43b44a4b4d006676dba04757436a0308a3d00f03",
+      "bytes": 45429,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "This brings India closer to self-reliance in tech hardware",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/indiaopenssemicon20appli_main_v001_en-IN_thumb5.jpg",
+      "key": "79ffd09c7e6520ec69d663fe7a4a8bd82260b1dd3490bdf439e838775647150f",
+      "sha256": "c594058d068b48dce59df4a83347da08ec8b90ad5e84d28915b0dc39076676e6",
+      "bytes": 126263,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "India Opens Semicon 2.0 Applications To Chip Materials, Fabs And Packaging Firms",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-15T16:55:00+00:00",
+    "pipeline": "0.1.0",
+    "commit": "bbf1efa",
+    "stopped_after": "qc",
+    "cache_hits": 136,
+    "cache_misses": 24,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

@@ -17,11 +17,17 @@ projects/*/renders/
 *.mp3
 *.flac
 
+# DaVinci Resolve hand-off folders are rewritten from the cache; edited videos go to GitHub Releases like other finals
+projects/*/resolve/
+projects/*/edited/
+
 # per-run log (manifest.json and build/timeline.json ARE tracked)
 projects/*/runs.jsonl
 # choices made on the website for this computer only (backup folders)
 config/studio.json
 restore-*/
+# videos deleted on the website are moved here, whole, so they can be put back
+trash/
 
 # website source (ui/): npm leftovers only; the built site in pipeline/static IS tracked
 ui/node_modules/
@@ -30,6 +36,13 @@ ui/.vite/
 ui/*.tsbuildinfo
 npm-debug.log*
 
+# coded scenes: the working copy and the small preview clips are rebuilt from projects/*/film/*.tsx
+designed/films/
+projects/*/film/preview/
+
 # designed scenes (designed/): the Remotion packages, its browser and the reusable bundle are fetched or rebuilt
 designed/node_modules/
 designed/.bundle/
+
+# still pictures of finished videos, redrawn when needed
+projects/*/renders/.stills/

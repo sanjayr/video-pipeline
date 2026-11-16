@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url"
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const START = process.cwd()
 const BUNDLES = path.join(HERE, ".bundle")
-const TEMPLATES = ["title", "bullets", "stat", "screenshot"]
+const TEMPLATES = ["title", "bullets", "stat", "screenshot", "coded"]
+const FILMS = path.join(HERE, "films")
 const PICTURES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" }
 const DEFAULT_BRAND = { background: "#0b0d1a", accent: "#7c5cff", text: "#ffffff" }
 /** Browser tabs drawing frames at once. Two keeps a 1920x1080 render under about 1.5 GB on an 8 GB machine. */
@@ -32,7 +33,7 @@ function words(value) {
 }
 
 /** Checks the job and returns it tidied; throws a Problem that says what is wrong in one line. */
-function checked(job) {
+export function checked(job) {
   if (!job || typeof job !== "object" || Array.isArray(job)) throw new Problem("the job file must hold one JSON object")
   if (!TEMPLATES.includes(job.template))
     throw new Problem(`unknown template ${JSON.stringify(job.template)}; use one of ${TEMPLATES.join(", ")}`)
@@ -56,6 +57,12 @@ function checked(job) {
     need("value")
     need("label")
     optional("note")
+  } else if (job.template === "coded") {
+    // A scene written for one video: the job names the film's folder (inside films/) and the scene.
+    if (!/^s\d{2,3}$/.test(words(props.scene))) throw new Problem('template "coded" needs "scene", such as "s01"')
+    const film = typeof job.film === "string" ? path.resolve(job.film) : ""
+    if (!film || path.dirname(film) !== FILMS || !fs.existsSync(path.join(film, "index.tsx")))
+      throw new Problem(`"film" must be a folder in designed/films that holds index.tsx, not ${JSON.stringify(job.film)}`)
   } else {
     need("image")
     optional("caption")
@@ -97,11 +104,12 @@ function checked(job) {
     frames,
     brand,
     language: words(job.language) || "en-IN",
+    ...(job.template === "coded" ? { film: path.resolve(job.film) } : {}),
   }
 }
 
-/** Every file that decides what the bundle contains. */
-function sourceHash() {
+/** Every file that decides what the bundle contains: the shared sources and, for a film, its own scenes. */
+function sourceHash(film) {
   const hash = createHash("sha256")
   const add = (file) => {
     hash.update(path.relative(HERE, file).replaceAll("\\", "/"))
@@ -117,13 +125,21 @@ function sourceHash() {
     }
   }
   walk(path.join(HERE, "src"))
+  if (film) {
+    hash.update("film\0")
+    for (const entry of fs.readdirSync(film, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      const full = path.join(film, entry.name)
+      if (entry.isFile() && /\.(tsx?|json)$/.test(entry.name)) add(full)
+      else if (entry.isDirectory() && entry.name === "public") walk(full)
+    }
+  }
   for (const name of ["package.json", "package-lock.json"]) if (fs.existsSync(path.join(HERE, name))) add(path.join(HERE, name))
   return hash.digest("hex").slice(0, 16)
 }
 
 /** The built page for these sources: made once, then reused until a source file changes. */
-async function bundleFolder() {
-  const wanted = path.join(BUNDLES, sourceHash())
+export async function bundleFolder(film) {
+  const wanted = path.join(BUNDLES, (film ? path.basename(film) + "-" : "") + sourceHash(film))
   const done = path.join(wanted, ".complete")
   if (fs.existsSync(done)) return { folder: wanted, fresh: false }
 
@@ -132,7 +148,8 @@ async function bundleFolder() {
   const building = `${wanted}.building-${process.pid}`
   fs.rmSync(building, { recursive: true, force: true })
   try {
-    await bundle({ entryPoint: path.join(HERE, "src", "index.ts"), outDir: building, rootDir: HERE })
+    const publicDir = film && fs.existsSync(path.join(film, "public")) ? path.join(film, "public") : undefined
+    await bundle({ entryPoint: film ? path.join(film, "index.tsx") : path.join(HERE, "src", "index.ts"), outDir: building, rootDir: HERE, publicDir })
     fs.writeFileSync(path.join(building, ".complete"), new Date().toISOString())
     try {
       fs.rmSync(wanted, { recursive: true, force: true })
@@ -149,7 +166,7 @@ async function bundleFolder() {
     const other = path.join(BUNDLES, name)
     if (other === wanted) continue
     try {
-      if (Date.now() - fs.statSync(other).mtimeMs > 15 * 60 * 1000) fs.rmSync(other, { recursive: true, force: true })
+      if (Date.now() - fs.statSync(other).mtimeMs > 6 * 60 * 60 * 1000) fs.rmSync(other, { recursive: true, force: true })
     } catch {
       /* in use: it goes next time */
     }
@@ -179,7 +196,7 @@ function servePicture(file) {
   })
 }
 
-function oneLine(error) {
+export function oneLine(error) {
   const message = String(error?.message ?? error)
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -219,7 +236,7 @@ async function main() {
   let picture = null
   let browser = null
   try {
-    const { folder, fresh } = await bundleFolder()
+    const { folder, fresh } = await bundleFolder(job.film)
     const bundled = Date.now()
     const { ensureBrowser, openBrowser, renderMedia, selectComposition } = await import("@remotion/renderer")
 
@@ -301,7 +318,7 @@ async function main() {
   }
 }
 
-main().then(
+if (path.resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) main().then(
   () => process.exit(0),
   (error) => {
     const outFile = process.argv.length === 4 ? path.resolve(START, process.argv[3]) : null

@@ -57,7 +57,7 @@ export function ProjectOverview({
 
   return (
     <div className="grid gap-5 wide:grid-cols-[minmax(0,1fr)_340px]">
-      <Panel icon={ListChecks} title="Production progress" hint={next ? `Next: ${next.title.toLowerCase()}.` : "Everything is done for this version."}>
+      <Panel icon={ListChecks} title="Production progress" hint={details.summary?.next?.text && status !== "Released" ? `Next: ${details.summary.next.text}.` : next ? `Next: ${next.title.toLowerCase()}.` : "Everything is done for this version."}>
         <ol className="space-y-1">
           {steps.map((step, index) => (
             <li key={step.title}>
@@ -134,7 +134,7 @@ export function ProjectHistory({ draft, releases, languages }: { draft: Project;
         </ul>
       ) : (
         <EmptyState icon={CloudUpload} title="Nothing published yet">
-          Build the video, then press Publish to GitHub on the Deliverables tab.
+          Build the video, then press Publish to GitHub on the Finished files tab.
         </EmptyState>
       )}
     </Panel>

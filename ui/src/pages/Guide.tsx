@@ -41,30 +41,100 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     id: "first",
     title: "Making your first video",
     body: (
-      <ol>
-        <li>
-          Press <To hash="new">Create Project</To>. On the <b>Brief</b> tab give the video a title, the product it is for and a short name for this cut (such as
-          Promo 30), choose the language and tick the formats you want. The studio turns the product and cut into the words used in file names.
-        </li>
-        <li>
-          On the <b>Scenes</b> tab press <b>Write my script</b>, describe the video in a few lines and choose a length. The studio drafts the scenes; read them and
-          edit any line. You can also type the scenes yourself.
-        </li>
-        <li>
-          For each scene choose its picture: describe it for an AI clip, use your own image or video, or pick a designed scene (animated title, bullet points, a big
-          number, or a screenshot).
-        </li>
-        <li>
-          On the <b>Voiceover</b> tab choose the voice. On <b>Captions &amp; branding</b> choose captions, logo, music and the end card; those four are optional.
-        </li>
-        <li>
-          Press <b>Save and build video</b>. The studio records the voice, makes the pictures, puts every format together and checks each file. Progress is on the{" "}
-          <b>Deliverables</b> tab, and that is where you play and download the finished files.
-        </li>
-        <li>
-          When you are happy, press <b>Publish to GitHub</b> on the Deliverables tab.
-        </li>
-      </ol>
+      <>
+        <ol>
+          <li>
+            Press <To hash="new">New video</To>. Say what the video is about, choose its length, language and shapes, and press <b>Write the script</b>.
+            Claude Code, on this computer, writes it in a minute or two. It is free. That is all that is needed. To steer it further, open{" "}
+            <b>More choices</b>: title and brand kit, who it is for, what it should achieve, the visual style, how the story is told, captions, the key
+            points, the voice and the music. When you open it, Claude fills in suggested answers in about 10 seconds; change any you disagree with, and your
+            own answers are never replaced. <b>Suggest again</b> asks afresh. Anything left on "Let Claude decide" is decided when the script is written.
+          </li>
+          <li>
+            <b>Brand kit:</b> open <To hash="brands/new">New brand kit</To>, type the website's address and press <b>Read the website</b>, or press{" "}
+            <b>Use a screenshot</b> and choose a picture of the site. In about half a minute the name, logo, colours, end card and brand guidelines are
+            filled in. Check them, change what you like, and save. On New video, open <b>More choices</b> and choose the kit under <b>Brand kit</b>: the video then uses its logo and
+            colours, and Claude follows its guidelines when writing the script.
+          </li>
+          <li>
+            <b>Scene length:</b> the video is divided into scenes of the length you choose under More choices, 10 seconds unless you change it. A one-minute video has six
+            scenes of about 10 seconds each.
+          </li>
+          <li>
+            When the script is right, press <b>Approve the script</b> at the bottom of the Script step. That locks every scene so nothing changes by
+            accident; <b>Unlock the script</b> lets you edit again.
+          </li>
+          <li>
+            <b>Source material (optional):</b> on the same page, add what the script should be based on. Press <b>Add files</b> for PDF, Word, PowerPoint, Excel
+            or text files, or paste a link and press <b>Add link</b>: a YouTube video (its captions are read), a Google Docs, Slides, Sheets or Drive file, or
+            any web page. Add as many as you like. A Google file must be shared as "Anyone with the link"; otherwise download it and add the file. With sources
+            added, you can leave the description empty.
+          </li>
+          <li>
+            You land on <To hash="make">Make a video</To>, a short row of steps: <b>Script</b>, <b>Voice</b>, <b>Build</b>, <b>Publish</b>. A tick shows what is
+            done; the orange number is where you are. Work left to right with <b>Next</b>.
+          </li>
+          <li>
+            <b>Script:</b> every scene shows its name, about how many seconds it lasts, what is said, and what appears on screen (a headline, a list of
+            points, or a big number). Edit the words in the box; press <b>Change</b> to alter what is on screen, or to have Claude design it again. Press{" "}
+            <b>Details</b> for the rest of a scene's script: the scene instructions the animation follows, its purpose, dialogue, camera angle, shot type,
+            composition, camera movement, the prompt for AI footage, the lower third, the sound design and the transition.
+          </li>
+          <li>
+            Above the scenes, <b>The plan for the whole video</b> opens the rest of the script: project overview, creative direction, audience and messaging,
+            story, visual style, audio, voiceover, characters and assets, editing instructions and the final quality checklist. Click a row to read or edit it.{" "}
+            <b>Download the full script</b> gives the whole script as one document. The studio follows the script's words, on-screen text, colours and scene
+            changes; the music, sound and camera directions are the plan for when music and footage are added.
+          </li>
+          <li>
+            <b>Scenes:</b> this is where the video gets its pictures. Press <b>Animate this scene</b> and Claude Code writes that scene's animation: the
+            real thing the narration talks about, moving on screen (an app in a phone, a chart drawing itself, a total counting up). It takes about three
+            minutes a scene. Watch the clip; use <b>Wide</b> and <b>Tall</b> to see both shapes. To correct it, press <b>Ask for a change</b>, say what to
+            change in your own words, and only that scene is redone. When it is right, press <b>Approve as final</b>. Working one scene at a time keeps
+            corrections quick and uses less of your Claude allowance; <b>Animate all remaining</b> does the rest in one go if you prefer.
+          </li>
+          <li>
+            <b>Claude Code, Google Flow or Google Veo:</b> at the top of the Scenes step, <b>Make this video's scenes with</b> is one choice for the
+            whole video. Claude Code draws animation (app screens, charts, numbers). Google Flow and Google Veo make footage (people, places,
+            real-world shots) through Google Flow in your own Chrome, where you are signed in to Google, and use your Flow credits. For those, each
+            scene shows <b>What the footage shows</b>; change the words and press <b>Make it again</b> to correct a clip. Keep the Flow tab visible
+            and the Flow Connector side panel open while a clip is being made. Veo clips are always 8 seconds; a longer scene holds its last moment.
+          </li>
+          <li>
+            A video is <b>published only when every scene is final</b>. You can build it at any time to see the whole thing; a scene that is not animated
+            shows its plain text layout.
+          </li>
+          <li>
+            <b>Voice:</b> press the button to record the lines, then <b>Play them all</b> to hear the narration through. English and Hindi videos use the studio's
+            built-in voice, which is free.
+          </li>
+          <li>
+            <b>Logo and thumbnail:</b> on the Build step, upload your <b>brand logo</b> (shown in the corner of every scene and on the end card) and your
+            own <b>thumbnail image</b>. Without your own thumbnail the studio draws five samples to choose from. Tick the box to show the thumbnail for a
+            moment at the start of the video.
+          </li>
+          <li>
+            <b>Build:</b> press play on the <b>quick preview</b> to judge the pacing straight away, then <b>Build the video</b>.
+          </li>
+          <li>
+            <b>Publish:</b> watch the finished files, download them, and press <b>Publish to GitHub</b> when you are happy.
+          </li>
+        </ol>
+        <p>
+          You never have to press Save: changes save themselves a moment after you make them, and the line under the page title says so. <b>Undo</b> and{" "}
+          <b>Redo</b> at the top right step back and forward. Home lists each video with the next thing it is waiting for; click it to go straight there.
+        </p>
+        <p>
+          Videos made this way are built from designed, animated scenes that the studio draws itself, in your brand colours. Filmed footage, your own images and
+          video, AI-generated pictures (Google Flow) and scenes written in NotebookLM can all be added later from a video's <b>All settings</b>; the sections
+          below describe them.
+        </p>
+        <p>
+          The pages under <b>Fine-tune</b> in the menu (Storyboard, Scene Studio, Voice Studio, Video Editor) and the video's own page, opened from{" "}
+          <To hash="projects">Videos</To>, hold every other setting: formats, captions, logo, music, end card, thumbnails. To fill in a video entirely by hand,
+          choose <b>Start with an empty form</b> at the bottom of the New video page.
+        </p>
+      </>
     ),
   },
   {
@@ -93,7 +163,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <li>Before any paid AI video is made, the studio shows the estimated cost and waits for you to press Approve.</li>
         <li>
           Everything made is kept. A rebuild reuses every voice line and clip whose text has not changed, so you pay for a scene again only when you change it or ask
-          for another take.
+          for another attempt.
         </li>
         <li>Moving, adding or removing scenes never makes the other scenes' clips again.</li>
       </ul>
@@ -139,12 +209,12 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             Edit the description on the right and press <b>Generate clip</b>. With a paid model you approve the cost first.
           </li>
           <li>
-            Not happy with it? <b>Generate another take</b> makes a new clip from the same description. Every take is kept under Takes.
+            Not happy with it? <b>Generate another attempt</b> makes a new clip from the same description. Every attempt is kept under Attempts.
           </li>
           <li>
-            Click a take to play it. <b>Compare with the one in use</b> shows the two side by side. <b>Use this take</b> switches the video to it at no cost.
+            Click an attempt to play it. <b>Compare with the one in use</b> shows the two side by side. <b>Use this attempt</b> switches the video to it at no cost.
           </li>
-          <li>Takes marked Earlier were made from a previous description. They can be played, and their description is shown so you can reuse the words.</li>
+          <li>Attempts marked Earlier were made from a previous description. They can be played, and their description is shown so you can reuse the words.</li>
           <li>An amber dot in the scene list means that scene still needs a clip.</li>
         </ul>
         <p>
@@ -285,8 +355,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             pronunciation dictionary: words for this video, and words for every video (brand names and the like).
           </li>
           <li>
-            <b>Right:</b> the selected line. Press play to hear it and see its waveform, download it as a WAV, or press <b>Record another take</b> to try again.
-            Only that line is recorded; every take is kept and you can switch back with <b>Use this take</b>.
+            <b>Right:</b> the selected line. Press play to hear it and see its waveform, download it as a WAV, or press <b>Record it again</b> to try again.
+            Only that line is recorded; every attempt is kept and you can switch back with <b>Use this attempt</b>.
           </li>
           <li>
             <b>Record what is missing</b> at the top records every line that has no recording for its current words and voice.
@@ -377,8 +447,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>
-          <To hash="exports">Export Studio</To> is where a video's files are collected. Choose a video there to tick the formats you want, build them, and download
-          each video with its resolution, length, size and check result. It also gives you the caption files, the chosen thumbnail, the soundtrack as a WAV, and
+          <To hash="exports">Export Studio</To> is where a video's files are collected. Formats are chosen in one place, the Build step; Export Studio shows them, lets you add a WhatsApp
+          version, build, and download each video with its resolution, length, size and check result. It also gives you the caption files, the chosen thumbnail, the soundtrack as a WAV, and
           the project's settings and build record.
         </p>
         <p>
@@ -389,6 +459,39 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           A published version is final and cannot be changed or removed. To change a published video, raise the <b>Version</b> number on its Brief tab, build, and publish
           again. <b>Check published copy</b> downloads the published files and confirms they match the ones on this computer.
         </p>
+      </>
+    ),
+  },
+  {
+    id: "resolve",
+    title: "Editing in DaVinci Resolve",
+    body: (
+      <>
+        <p>
+          DaVinci Resolve is a video editor you can use to finish a video by hand: recut it, colour it, add your own titles or effects. It is optional; the studio
+          makes a complete video without it. The free edition of Resolve is enough.
+        </p>
+        <ol>
+          <li>Build the video, then open it in <To hash="exports">Export Studio</To> and press <b>Make the Resolve timeline</b>. It takes a few seconds.</li>
+          <li>
+            Press <b>Open folder</b> (or <b>Zip</b> to carry it to another computer). In Resolve choose <b>File › Import › Timeline</b> and pick the{" "}
+            <Code>.fcpxml</Code> file. If Resolve asks where the clips are, point it at the <Code>media</Code> folder beside that file.
+          </li>
+          <li>
+            Every scene arrives as its own clip in order, with its voice line underneath and the music on a second sound track. The scene clips are clean: the
+            logo, captions and fades are not burned in, so you can add your own. The caption file, the logo and the soundtrack as the studio mixed it are in the
+            folder too.
+          </li>
+          <li>
+            When you have finished, export from Resolve's Deliver page as MP4 and press <b>Add the edited video</b> in Export Studio. It is kept with the video
+            and published with its other files, with <Code>edited</Code> at the end of its name.
+          </li>
+        </ol>
+        <ul>
+          <li>There is one timeline for each format you built. After building again, press <b>Make the timeline again</b> so it matches.</li>
+          <li>Adding a second edited video of the same shape replaces the first; the first is moved to the trash folder, not destroyed.</li>
+          <li>The studio does not check an edited video's loudness or length, as it does its own files. What you export is what is published.</li>
+        </ul>
       </>
     ),
   },
@@ -407,7 +510,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             Click a file to see it larger, play it, and read where it came from: the description or words it was made from, the model, the take, when it was made,
             its size and its checksum.
           </li>
-          <li>Earlier takes that a video no longer uses stay in the library; the studio never deletes them.</li>
+          <li>Earlier attempts that a video no longer uses stay in the library; the studio never deletes them.</li>
         </ul>
       </>
     ),
@@ -473,7 +576,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <b>"Cannot reach the studio"</b>: the black window was closed. Start the studio again and reload the page.
         </li>
         <li>
-          <b>The build stopped</b>: the reason is shown in red on the Deliverables tab, with the activity log under it. Fix what it says and build again; finished steps
+          <b>The build stopped</b>: the reason is shown in red on the Finished files tab, with the activity log under it. Fix what it says and build again; finished steps
           are not repeated.
         </li>
         <li>

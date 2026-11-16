@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   BookOpen,
+  ChevronDown,
   Clapperboard,
   DatabaseBackup,
   ExternalLink,
@@ -23,6 +24,7 @@ import {
   Settings as SettingsIcon,
   Sun,
   TriangleAlert,
+  Wand2,
   Workflow,
   type LucideIcon,
 } from "lucide-react"
@@ -44,7 +46,9 @@ import { VideoEditor } from "@/pages/VideoEditor"
 import { VoiceStudio } from "@/pages/VoiceStudio"
 import { Automations } from "@/pages/Automations"
 import { Backups } from "@/pages/Backups"
+import { Make } from "@/pages/Make"
 import { MediaLibrary } from "@/pages/MediaLibrary"
+import { Start } from "@/pages/Start"
 import { Projects } from "@/pages/Projects"
 import { Settings } from "@/pages/Settings"
 
@@ -54,10 +58,12 @@ interface NavItem {
   icon: LucideIcon
 }
 
+/** The everyday path. The studios below it are for fine-tuning one part of a video. */
 const WORK: NavItem[] = [
   { hash: "home", label: "Home", icon: HomeIcon },
-  { hash: "projects", label: "Projects", icon: FolderOpen },
-  { hash: "new", label: "Create Project", icon: Plus },
+  { hash: "make", label: "Make a video", icon: Wand2 },
+  { hash: "projects", label: "Videos", icon: FolderOpen },
+  { hash: "new", label: "New video", icon: Plus },
 ]
 const STUDIOS: NavItem[] = [
   { hash: "storyboard", label: "Storyboard", icon: LayoutPanelLeft },
@@ -78,11 +84,12 @@ const SETTINGS: NavItem = { hash: "settings", label: "Settings", icon: SettingsI
 const GUIDE: NavItem = { hash: "guide", label: "User Guide", icon: BookOpen }
 const ALL = [...WORK, ...STUDIOS, ...LIBRARY, ...MANAGE, GUIDE, SETTINGS]
 
-const JOB_WORDS = { build: "Building", clips: "Making clips for", images: "Making images for", characters: "Making characters for", voice: "Recording voice for", backup: "Backing up", "backup-check": "Checking the backup of", sync: "Saving to GitHub:", publish: "Publishing", verify: "Checking" }
+const JOB_WORDS = { build: "Building", animate: "Animating a scene of", footage: "Making footage for", clips: "Making clips for", images: "Making images for", characters: "Making characters for", voice: "Recording voice for", backup: "Backing up", "backup-check": "Checking the backup of", sync: "Saving to GitHub:", publish: "Publishing", verify: "Checking" }
 
 /** Which menu line is lit for a page. */
 function activeHash(route: Route): string {
   if (route.page === "editor") return route.name ? "projects" : "new"
+  if (route.page === "start") return "new"
   if (route.page === "dashboard") return "home"
   return route.page
 }
@@ -95,13 +102,13 @@ function Mark() {
   )
 }
 
-function NavLink({ item, on, collapsed, soon }: { item: NavItem; on: boolean; collapsed: boolean; soon?: boolean }) {
+function NavLink({ item, on, collapsed }: { item: NavItem; on: boolean; collapsed: boolean }) {
   return (
     <a
       href={"#" + item.hash}
       aria-current={on ? "page" : undefined}
-      aria-label={collapsed ? item.label + (soon ? " (planned)" : "") : undefined}
-      title={collapsed ? item.label + (soon ? " (planned)" : "") : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      title={collapsed ? item.label : undefined}
       onClick={(event) => {
         event.preventDefault()
         go(item.hash)
@@ -115,22 +122,34 @@ function NavLink({ item, on, collapsed, soon }: { item: NavItem; on: boolean; co
       {on && <span className="absolute top-2 bottom-2 -left-3 w-[3px] rounded-r bg-primary" aria-hidden="true" />}
       <item.icon className={cn("size-[18px] shrink-0", on && "text-primary-soft")} />
       {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
-      {!collapsed && soon && <span className="rounded border px-1.5 py-px text-[0.68rem] font-normal text-muted-foreground">Planned</span>}
     </a>
   )
 }
 
-function Group({ label, items, active, collapsed, soon }: { label: string; items: NavItem[]; active: string; collapsed: boolean; soon?: boolean }) {
+/**
+ * A named part of the menu that folds away. It starts folded, so the menu shows the everyday path first,
+ * and opens by itself when one of its pages is the one on screen. The choice is remembered.
+ */
+function Group({ label, items, active, collapsed }: { label: string; items: NavItem[]; active: string; collapsed: boolean }) {
+  const [unfolded, setUnfolded] = useRemembered("studio-menu-" + label.toLowerCase(), false)
+  const here = items.some((item) => item.hash === active)
+  const open = unfolded || here || collapsed
   return (
     <div className="space-y-0.5">
       {collapsed ? (
         <div className="mx-auto my-2 h-px w-6 bg-border" aria-hidden="true" />
       ) : (
-        <p className="px-2.5 pt-4 pb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setUnfolded(!unfolded)}
+          className="mt-3 flex h-8 w-full items-center justify-between rounded-lg px-2.5 text-xs font-medium tracking-wide text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {label}
+          <ChevronDown className={cn("size-3.5 transition-transform", !open && "-rotate-90")} />
+        </button>
       )}
-      {items.map((item) => (
-        <NavLink key={item.hash} item={item} on={active === item.hash} collapsed={collapsed} soon={soon} />
-      ))}
+      {open && items.map((item) => <NavLink key={item.hash} item={item} on={active === item.hash} collapsed={collapsed} />)}
     </div>
   )
 }
@@ -159,7 +178,7 @@ function SearchBox() {
     if (!words) return []
     const projects = (state?.projects ?? [])
       .filter((project) => (project.title + " " + project.name).toLowerCase().includes(words))
-      .map((project) => ({ hash: "p/" + project.name, label: project.title, kind: "Video", icon: Film }))
+      .map((project) => ({ hash: "make/" + project.name, label: project.title, kind: "Video", icon: Film }))
     const pages = ALL.filter((item) => item.label.toLowerCase().includes(words)).map((item) => ({ ...item, kind: "Page" }))
     return [...projects, ...pages].slice(0, 8)
   }, [text, state])
@@ -272,12 +291,11 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
   const studioJob = job.project === STUDIO
   const jobTitle = job.running && job.project ? (studioJob ? "" : state?.projects.find((p) => p.name === job.project)?.title || job.project) : null
   const pageName = ALL.find((item) => item.hash === active)?.label ?? "Home"
-  const videoTitle = "name" in route && route.name ? state?.projects.find((p) => p.name === route.name)?.title || "Project" : null
-  const here = route.page === "editor" ? (videoTitle ?? pageName) : videoTitle ? `${pageName} · ${videoTitle}` : pageName
+  const here = pageName
 
   const running = job.running && job.project && job.action && (
     <a
-      href={studioJob ? "#backups" : "#p/" + job.project}
+      href={studioJob ? "#backups" : "#make/" + job.project}
       title={`${JOB_WORDS[job.action]} ${jobTitle}`}
       className="flex h-9 min-w-0 shrink-0 items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 text-sm font-medium outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50"
     >
@@ -306,7 +324,7 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
               <NavLink key={item.hash} item={item} on={active === item.hash} collapsed={collapsed} />
             ))}
           </div>
-          <Group label="Studios" items={STUDIOS} active={active} collapsed={collapsed} />
+          <Group label="Fine-tune" items={STUDIOS} active={active} collapsed={collapsed} />
           <Group label="Deliver" items={LIBRARY} active={active} collapsed={collapsed} />
           <Group label="Manage" items={MANAGE} active={active} collapsed={collapsed} />
         </nav>
@@ -409,6 +427,8 @@ function Page({ route }: { route: Route }) {
   if (route.page === "scene-studio") return <SceneStudio name={route.name} scene={route.scene} />
   if (route.page === "voice-studio") return <VoiceStudio name={route.name} scene={route.scene} />
   if (route.page === "guide") return <Guide />
+  if (route.page === "start") return <Start />
+  if (route.page === "make") return <Make name={route.name} step={route.scene} />
   return <Dashboard />
 }
 

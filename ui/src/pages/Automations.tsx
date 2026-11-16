@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils"
 
 const ACTION: Record<JobAction, string> = {
   build: "Build",
+  animate: "Animate a scene",
+  footage: "Make footage",
   clips: "Make clips",
   images: "Make images",
   characters: "Make characters",

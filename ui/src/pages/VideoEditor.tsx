@@ -124,7 +124,7 @@ function Block({
 
 function EditorView({ name }: { name: string }) {
   const { state, job, watch } = useStudio()
-  const { details, draft, clips, voices, built, kit, replace, unsaved, saving, missing, save } = useProjectDraft(name)
+  const { details, draft, clips, voices, built, kit, replace, unsaved, saving, problem, missing, save } = useProjectDraft(name)
   const [selected, setSelected] = useState<Selected | null>(null)
   const [pps, setPps] = useState(90)
   const [shown, setShown] = useState<string | null>(null)
@@ -292,7 +292,7 @@ function EditorView({ name }: { name: string }) {
             </a>
             {kind === "ai" && (
               <>
-                , or try another take in{" "}
+                , or try another attempt in{" "}
                 <a href={`#scene-studio/${name}/${scene.id}`} className="text-primary-soft underline underline-offset-2">
                   Scene Studio
                 </a>
@@ -390,7 +390,7 @@ function EditorView({ name }: { name: string }) {
 
   return (
     <>
-      <WorkspaceHeader page="video-editor" title="Video Editor" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} busy={busy} onSave={() => void save()}>
+      <WorkspaceHeader page="video-editor" title="Video Editor" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} problem={problem} busy={busy} onSave={() => void save()}>
         <Button variant="outline" size="icon-lg" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!undo.current.length} onClick={() => step(undo.current, redo.current)}>
           <Undo2 />
         </Button>

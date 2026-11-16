@@ -69,12 +69,18 @@ def assemble(out: Path, scenes: list, mix: Path, width: int, height: int, fps: i
     "opening": {"path", "seconds"}: a still shown before the first scene; captions are already timed after it}"""
     graphics = graphics or {}
     inputs, parts = [], []
+    dip = graphics.get("dip", 0)  # seconds of fade at each scene boundary; lengths stay exactly as they are
     for i, scene in enumerate(scenes):
         inputs += ["-i", scene["clip"]]
+        fades = ""
+        if dip and i > 0:
+            fades += f",fade=t=in:st=0:d={dip}"
+        if dip and i < len(scenes) - 1:
+            fades += f",fade=t=out:st={max(scene['duration'] - dip, 0):.4f}:d={dip}"
         parts.append(
             f"[{i}:v]trim=duration={scene['duration']},setpts=PTS-STARTPTS,"
             f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
-            f"fps={fps},setsar=1,format=yuv420p[v{i}]")
+            f"fps={fps},setsar=1,format=yuv420p{fades}[v{i}]")
     n = len(scenes)
     inputs += ["-i", mix]
     index, step = n + 1, 0

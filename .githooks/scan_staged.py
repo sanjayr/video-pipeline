@@ -7,7 +7,7 @@ MAX_BYTES = 5 * 1024 * 1024
 BLOCKED_NAMES = re.compile(r"(^|/)(\.env(\..*)?|.*\.env|.*\.pem|.*\.key)$", re.I)
 SECRETS = [
     ("Google API key", re.compile(r"AIza[0-9A-Za-z_\-]{35}")),
-    ("OpenAI/Anthropic-style key", re.compile(r"sk-[A-Za-z0-9_\-]{20,}")),
+    ("OpenAI/Anthropic-style key", re.compile(r"(?<![A-Za-z0-9_\-])sk-[A-Za-z0-9_\-]{20,}")),
     ("GitHub token", re.compile(r"gh[pousr]_[A-Za-z0-9]{36,}")),
     ("fal key", re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{32}")),
     ("assigned secret", re.compile(

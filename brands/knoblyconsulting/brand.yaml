@@ -1,0 +1,19 @@
+name: KnoblyConsulting
+colours:
+  accent: '#DB5919'
+  background: '#FFFAF1'
+  text: '#17211B'
+end_card:
+  headline: Start Creating
+  subline: Create. Reach. Measure.
+  cta: knoblycream.com
+guidelines:
+  tagline: Turn ideas into content that travels.
+  about: Knobly Cream brings social messaging, long-form writing, newsletters, email
+    campaigns, landing pages and analytics into one content workspace.
+  audience: Creators, publishers and marketing teams in India who want to post, write,
+    send newsletters, run campaigns and measure results from one place.
+  tone: confident, practical, plain-spoken, warm
+  fonts: clean humanist sans-serif, bold headlines, uppercase labels
+  palette: '#DB5919, #17211B, #FFFAF1, #1F6B4D, #E89070, #FDE2CF'
+logo: logo.png

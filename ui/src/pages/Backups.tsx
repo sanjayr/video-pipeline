@@ -8,10 +8,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, STUDIO, type Backups as BackupState } from "@/lib/api"
 import { day, fileSize } from "@/lib/format"
 import { useStudio } from "@/lib/studio"
+import { cn } from "@/lib/utils"
 
 export function Backups() {
   const { state, job, finished, watch, refresh } = useStudio()
@@ -48,6 +50,11 @@ export function Backups() {
   const busy = saving || job.running
   const mine = job.project === STUDIO && job.status !== "idle"
   const ready = backups.destinations.length > 0
+  const { storage } = state!
+  const driveFull = Math.round(((storage.total - storage.free) / storage.total) * 100)
+  const studioShare = (storage.cache / storage.total) * 100
+  // The same warning as the line on Home: under 10 GB, or under a twentieth of the drive, left.
+  const lowSpace = storage.free < 10 * 1073741824 || storage.free < storage.total / 20
 
   async function save() {
     setSaving(true)
@@ -132,6 +139,32 @@ export function Backups() {
           ) : (
             <p className="text-muted-foreground">No repository is connected, so nothing can be saved to GitHub or published.</p>
           )}
+        </Panel>
+
+        <Panel icon={HardDrive} title="Space on this computer" hint="The studio keeps everything it makes, so that nothing has to be made, or paid for, twice.">
+          <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-3">
+            <div>
+              <dt className="text-sm text-muted-foreground">Made by the studio</dt>
+              <dd className="mt-0.5 font-medium">{fileSize(state!.storage.cache)}</dd>
+              <dd className="text-sm text-muted-foreground">Voice lines, images, clips and every build</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted-foreground">Free on the studio's drive</dt>
+              <dd className={cn("mt-0.5 font-medium", lowSpace && "text-warning")}>{fileSize(state!.storage.free)}</dd>
+              <dd className="text-sm text-muted-foreground">{lowSpace ? "Nearly full: free some space before the next build" : "Plenty of room for new videos"}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted-foreground">Size of the drive</dt>
+              <dd className="mt-0.5 font-medium">{fileSize(state!.storage.total)}</dd>
+              <dd className="text-sm text-muted-foreground">Shared with everything else on it</dd>
+            </div>
+          </dl>
+          <div className="mt-4">
+            <Progress value={driveFull} className="h-1.5" aria-label={`The drive is ${driveFull}% full`} />
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              The whole drive is {driveFull}% full. The studio's own files are {studioShare < 0.1 ? "less than 0.1" : studioShare.toFixed(1)}% of it.
+            </p>
+          </div>
         </Panel>
 
         <Panel icon={HardDrive} title="Backup folders" hint="A folder on another drive, ideally an external disk you unplug afterwards. A backup only ever adds files; nothing is deleted there.">

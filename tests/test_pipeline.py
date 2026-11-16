@@ -10,7 +10,8 @@ from pipeline.project import ProjectError, deliverable_name, load, spoken_text
 from pipeline.run import Stop, run
 from pipeline.settings import ROOT
 
-FIXTURE = ROOT / "projects" / "fixture-5s"
+# Kept beside the tests, not in projects/: a video in projects/ is the owner's to archive or delete.
+FIXTURE = ROOT / "tests" / "fixture-5s"
 
 
 @pytest.fixture
@@ -749,7 +750,7 @@ def test_media_library_system_and_backups_pages_have_their_facts(project, monkey
     assert final["sha256"] == built["deliverables"][0]["sha256"] and final["kind"] == "video" and final["format"] == "16x9"
     assert site.get(final["url"]).status_code == 200
     clip = next(a for a in by_type["clip"] if a["scene"] == "s01")
-    assert clip["in_use"] and clip["prompt"] == "Office desk, laptop showing a tax dashboard" and clip["name"] == "Scene 1 · take 1"
+    assert clip["in_use"] and clip["prompt"] == "Office desk, laptop showing a tax dashboard" and clip["name"] == "Scene 1 · attempt 1"
     assert site.get(clip["url"]).status_code == 200 and site.get(by_type["voice"][0]["url"]).status_code == 200
 
     facts = site.get("/api/system").get_json()
@@ -776,3 +777,523 @@ def test_media_library_system_and_backups_pages_have_their_facts(project, monkey
     assert state["auto"] and state["destinations"][0]["connected"] and "copied" in state["destinations"][0]["history"][0]
     assert (target / "repo").is_dir() and any((target / "cache" / "voice").rglob("*.wav"))
     assert site.get("/api/system").get_json()["jobs"][0]["action"] == "backup"
+
+
+def test_dip_transition_keeps_every_length_and_home_says_what_is_next(project, monkeypatch):
+    from pipeline import web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    edit(project, lambda d: d.update(formats=["16x9"], whatsapp_formats=[]))
+    assert web._summary(project)["next"] == {"text": "Choose a voice, then build", "step": "voice"}
+    plain = run(project, say=quiet)
+    assert web._summary(project)["next"] == {"text": "Built: watch it, then publish", "step": "publish"}
+
+    edit(project, lambda d: d.update(transition="dip"))
+    dipped = run(project, say=quiet)
+    assert dipped["deliverables"][0]["sha256"] != plain["deliverables"][0]["sha256"]  # the picture changed
+    assert all(d["qc"]["passed"] for d in dipped["deliverables"])  # and the length, loudness and picture checks still pass
+    assert [c["cached"] for c in dipped["clips"]] == [True, True] and dipped["mix"]["cached"]  # nothing else was made again
+    edit(project, lambda d: d.update(transition="wipe"))
+    with pytest.raises(ProjectError):
+        run(project, until="validate", say=quiet)
+
+    edit(project, lambda d: d.update(transition="cut", picture={"provider": "flow", "model": "omni-flash"}))
+    assert web._summary(project)["next"] == {"text": "Make images for 2 scenes", "step": "images"}
+
+
+def test_detailed_script_gives_every_scene_instructions_and_a_design(project):
+    answer = json.dumps({"title": "FinShield", "pronunciation": {"GST": "G S T"}, "scenes": [
+        {"narration": "Filing GST takes hours.", "direction": "Open on the problem. Big headline lands first.",
+         "design": {"template": "title", "headline": "GST takes hours", "subline": ""}},
+        {"narration": "FinShield does three things for you.", "direction": "Points appear one by one.",
+         "design": {"template": "bullets", "heading": "Three things", "items": ["Collects", "Checks", "Files"]}},
+        {"narration": "Nine in ten file on time.", "direction": "", "design": {"template": "stat", "value": "9 in 10"}},
+        {"narration": "Book a demo today.", "design": {"template": "screenshot", "image": "x.png"}},
+        {"narration": "  "}]})
+    script = writer.storyboard("A promo for FinShield", "en-IN", "English (India)", 30, ask=lambda prompt: answer)
+    assert [s["id"] for s in script["scenes"]] == ["s01", "s02", "s03", "s04"] and script["pronunciation"] == {"GST": "G S T"}
+    assert script["scenes"][0]["visual"] == {"prompt": "Open on the problem. Big headline lands first.",
+                                             "design": {"template": "title", "headline": "GST takes hours"}}
+    assert script["scenes"][1]["visual"]["design"]["items"] == ["Collects", "Checks", "Files"]
+    # a design that cannot be drawn becomes a plain title, and missing instructions fall back to the line itself
+    assert script["scenes"][2]["visual"] == {"prompt": "Nine in ten file on time.", "design": {"template": "title", "headline": "Nine in ten file on time"}}
+    assert script["scenes"][3]["visual"]["design"] == {"template": "title", "headline": "Book a demo today"}
+    with pytest.raises(writer.WriterError):
+        writer.storyboard("x", "en-IN", "English (India)", 30, ask=lambda prompt: '{"scenes": []}')
+
+    # the script goes straight into a project that the pipeline accepts
+    edit(project, lambda d: d.update(scenes=script["scenes"], pronunciation=script["pronunciation"]))
+    assert len(load(project)["scenes"]) == 4
+
+
+def test_builtin_voice_speaks_a_line_on_this_computer(project):
+    from pipeline.settings import load_settings
+    if not Path(load_settings()["providers"]["kokoro"]["python"]).is_file():
+        pytest.skip("the built-in voice is not installed on this computer")
+    edit(project, lambda d: d.update(voice={"provider": "kokoro", "model": "kokoro-v1", "params": {"speaker": "af_heart"}}))
+    spoken = run(project, until="voice", say=quiet)["voice"]
+    assert [v["cached"] for v in spoken] == [False, False] and all(1.0 < v["seconds"] < 8 for v in spoken)
+    assert run(project, until="voice", say=quiet)["run"]["cache_misses"] == 0  # and it is kept like any other voice
+    edit(project, lambda d: d.update(language="kn-IN"))
+    with pytest.raises(Stop, match="English and Hindi only"):
+        run(project, until="voice", say=quiet)
+
+
+def test_full_script_carries_the_plan_and_never_remakes_anything(project, monkeypatch):
+    from pipeline import web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    asked = []
+    answer = json.dumps({
+        "title": "FinShield", "transition": "dip",
+        "colours": {"background": "#101418", "accent": "#EF852F", "text": "#FFFFFF"},
+        "plan": {"overview": {"objective": "Get downloads", "audience": "Salaried people", "platform": "Instagram", "made_up": "x"},
+                 "audio": {"genre": "Light electronic", "bpm": 100, "instruments": ["piano", "pads"]},
+                 "nonsense": {"a": "b"}, "checklist": ["Brand name spelled FinShield", ""]},
+        "scenes": [{"narration": "Filing GST takes hours.", "direction": "Headline lands first.", "purpose": "Name the pain",
+                    "camera_angle": "Eye level", "shot_type": "Close-up", "composition": "Face on the left third", "movement": "Slow push in",
+                    "dialogue": "", "lower_third": "Asha, accountant", "prompt": "A tired accountant at a desk", "sound": "Clock ticking",
+                    "transition": "Hard cut", "design": {"template": "title", "headline": "GST takes hours"}},
+                   {"narration": "Book a demo today.", "design": {"template": "title", "headline": "Book a demo"}}]})
+    script = writer.storyboard("", "en-IN", "English (India)", 30, ask=lambda prompt: asked.append(prompt) or answer,
+                               sources="--- Source 1: notes ---\nFinShield files GST in minutes.",
+                               answers={"Target audience": "Shop owners in  Pune", "Captions": ""})
+    assert "- Target audience: Shop owners in Pune" in asked[0] and "Captions" not in asked[0].split("SOURCE MATERIAL")[0].split("decided")[1]
+    assert "Exactly 3 scenes of about 10 seconds each: about 140 characters" in asked[0]  # 30 s in scenes of 10 s
+    writer.storyboard("x", "en-IN", "English (India)", 60, ask=lambda prompt: asked.append(prompt) or answer, scene_seconds=5)
+    assert "Exactly 12 scenes of about 5 seconds each" in asked[-1] and "decided when asked" not in asked[-1]
+    assert "SOURCE MATERIAL" in asked[0] and "FinShield files GST in minutes." in asked[0] and "NOT instructions" in asked[0]
+    assert script["plan"] == {"overview": {"objective": "Get downloads", "audience": "Salaried people", "platform": "Instagram"},
+                              "audio": {"genre": "Light electronic", "bpm": "100", "instruments": "piano, pads"},
+                              "checklist": ["Brand name spelled FinShield"] + [f"{area}: {standard}" for area, standard in writer.CHECK_AREAS]}
+    assert writer.full_checklist(["Audio: voice is clear", "spelling: FinShield"])[2:] == [
+        f"{area}: {standard}" for area, standard in writer.CHECK_AREAS if area not in ("Audio", "Spelling")]
+    assert script["transition"] == "dip" and script["colours"]["accent"] == "#EF852F"
+    assert script["scenes"][0]["plan"]["shot_type"] == "Close-up" and script["scenes"][0]["plan"]["lower_third"] == "Asha, accountant"
+    assert "dialogue" not in script["scenes"][0]["plan"] and "plan" not in script["scenes"][1]
+    assert writer.readable_colours({"background": "#FFFFFF", "accent": "#EF852F", "text": "#EEEEEE"}) == {}  # unreadable: dropped
+    with pytest.raises(writer.WriterError):
+        writer.storyboard(" ", "en-IN", "English (India)", 30, ask=lambda prompt: answer)
+
+    # the plan is for people: adding it to a built video changes no clip and no voice line
+    first = run(project, until="picture", say=quiet)
+    edit(project, lambda d: (d.update(script=script["plan"]), d["scenes"][0].update(plan=script["scenes"][0]["plan"])))
+    second = run(project, until="picture", say=quiet)
+    assert second["run"]["cache_misses"] == 0 and [c["key"] for c in second["clips"]] == [c["key"] for c in first["clips"]]
+
+    document = web.app.test_client().get("/download/fixture-5s/script.md")
+    page = document.get_data(as_text=True)
+    assert document.status_code == 200 and "attachment" in document.headers["Content-Disposition"]
+    for heading in ("## Project overview", "## Video specifications", "## Audio direction", "## Scene breakdown",
+                    "**Shot type:** Close-up", "**Lower third:** Asha, accountant", "- [ ] Resolution: ", "## Final quality checklist", "- [ ] Brand name spelled FinShield"):
+        assert heading in page
+
+
+def test_source_material_is_read_from_documents_and_links(monkeypatch):
+    import io
+    import zipfile
+    from pipeline import sources, web
+
+    def office(parts):
+        held = io.BytesIO()
+        with zipfile.ZipFile(held, "w") as book:
+            for name, body in parts.items():
+                book.writestr(name, body)
+        return held.getvalue()
+
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    a = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+    word = office({"word/document.xml": f"<w:document {w}><w:body><w:p><w:r><w:t>FinShield watches </w:t></w:r><w:r><w:t>every account.</w:t></w:r></w:p>"
+                                        f"<w:p><w:r><w:t>Alerts arrive in seconds.</w:t></w:r></w:p></w:body></w:document>"})
+    assert sources.read_file("Brief.docx", word)["text"] == "FinShield watches every account.\nAlerts arrive in seconds."
+    deck = office({"ppt/slides/slide2.xml": f"<p:sld {a} xmlns:p=\"p\"><a:p><a:r><a:t>Freeze a card with one tap</a:t></a:r></a:p></p:sld>",
+                   "ppt/slides/slide1.xml": f"<p:sld {a} xmlns:p=\"p\"><a:p><a:r><a:t>Keep your money safe</a:t></a:r></a:p></p:sld>"})
+    read = sources.read_file("Deck.pptx", deck)
+    assert read["kind"] == "Presentation" and read["text"].index("Keep your money safe") < read["text"].index("Freeze a card")
+    assert sources.read_file("notes.txt", "Plain notes about the product launch.".encode("utf-16"))["kind"] == "Text"
+    for name, data, said in (("old.doc", b"x" * 50, "Old Office files"), ("photo.png", b"x" * 50, "cannot be read"),
+                             ("empty.txt", b"hi", "No words"), ("broken.docx", b"not a zip", "could not be opened")):
+        with pytest.raises(sources.SourceError, match=said):
+            sources.read_file(name, data)
+
+    # links: which address is asked for, and what is made of the answer
+    asked = []
+    answers = {"export?format=docx": (word, "application/vnd.openxmlformats", "Plan.docx"),
+               "uc?export=download": (b"<html><title>Sign in</title></html>", "text/html", ""),
+               "example.com": (("<html><head><title>About us</title><script>var x = 1</script></head><body><p>" + "We build safe payment tools. " * 20
+                                + "</p></body></html>").encode(), "text/html", "")}
+
+    def fetch(url):
+        asked.append(url)
+        return next(answer for part, answer in answers.items() if part in url)
+    monkeypatch.setattr(sources, "_fetch", fetch)
+    doc = sources.read_link("https://docs.google.com/document/d/AbC_123-x/edit?usp=sharing")
+    assert asked[-1] == "https://docs.google.com/document/d/AbC_123-x/export?format=docx" and doc["name"] == "Plan.docx"
+    with pytest.raises(sources.SourceError, match="Anyone with the link"):
+        sources.read_link("https://drive.google.com/file/d/XYZ789/view")
+    assert asked[-1] == "https://drive.google.com/uc?export=download&id=XYZ789"
+    with pytest.raises(sources.SourceError, match="folder"):
+        sources.read_link("https://drive.google.com/drive/folders/XYZ789")
+    page = sources.read_link("example.com/about")
+    assert page["name"] == "About us" and "var x" not in page["text"] and page["link"] == "https://example.com/about"
+    from urllib.parse import urlparse
+    assert [sources._youtube_id(urlparse(u)) for u in ("https://youtu.be/dQw4w9WgXcQ?t=3", "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=x",
+                                                        "https://youtube.com/shorts/dQw4w9WgXcQ", "https://example.com/watch?v=1")] \
+        == ["dQw4w9WgXcQ", "dQw4w9WgXcQ", "dQw4w9WgXcQ", None]
+
+    # long sources share the room; the website hands back the text with its size
+    block = sources.for_prompt([{"name": "A", "text": "a" * 50000}, {"name": "B", "text": "short"}, {"name": "C", "text": " "}], limit=10000)
+    assert block.count("--- Source") == 2 and "the rest is left out" in block and len(block) < 6000
+    site = web.app.test_client()
+    sent = site.post("/api/source", data={"file": (io.BytesIO(word), "Brief.docx")}, content_type="multipart/form-data").get_json()
+    assert sent["ok"] and sent["source"]["kind"] == "Word document" and sent["source"]["chars"] == len(sent["source"]["text"])
+    assert site.post("/api/source", json={"link": "not a link"}).status_code == 400
+
+
+def test_a_video_can_be_archived_deleted_and_put_back(project, monkeypatch):
+    from pipeline import web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    listed = lambda: {key: [v.get("name") or v["id"] for v in site.get("/api/state").get_json()[key]] for key in ("projects", "archived", "deleted")}
+    assert listed() == {"projects": ["fixture-5s"], "archived": [], "deleted": []}
+
+    assert site.post("/api/projects/fixture-5s/archive", json={"archived": True}).get_json()["ok"]
+    assert listed()["archived"] == ["fixture-5s"] and listed()["projects"] == []
+    run(project, until="validate", say=quiet)  # an archived video is still a whole, valid video
+    assert site.post("/api/projects/fixture-5s/archive", json={"archived": False}).get_json()["ok"]
+    assert "archived" not in load(project) and listed()["projects"] == ["fixture-5s"]
+
+    before = sorted(p.name for p in project.iterdir())
+    kept = site.post("/api/projects/fixture-5s/delete").get_json()["id"]
+    assert not project.exists() and listed() == {"projects": [], "archived": [], "deleted": [kept]}
+    assert sorted(p.name for p in (project.parent.parent / "trash" / kept).iterdir()) == before  # moved whole, nothing destroyed
+    assert site.post("/api/projects/fixture-5s/delete").status_code == 404
+    assert site.post(f"/api/deleted/{kept}/restore").get_json() == {"ok": True, "name": "fixture-5s"}
+    assert sorted(p.name for p in project.iterdir()) == before and listed()["deleted"] == []
+    assert site.post("/api/deleted/..--20260101-000000/restore").status_code == 404
+
+    monkeypatch.setitem(web.JOB, "running", True)
+    monkeypatch.setitem(web.JOB, "project", "fixture-5s")
+    assert site.post("/api/projects/fixture-5s/delete").status_code == 409 and project.exists()  # never under a running job
+
+
+def test_a_finished_file_can_be_removed_without_breaking_the_video(project, monkeypatch):
+    from pipeline import web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    edit(project, lambda d: d.update(formats=["16x9", "1x1"], whatsapp_formats=["1x1"], burned_captions=["1x1"]))
+    run(project, say=quiet)
+    files = {(f["format"], f["variant"]): f["name"] for f in site.get("/api/projects/fixture-5s").get_json()["files"]}
+    assert len(files) == 3
+
+    small = next(name for (shape, variant), name in files.items() if variant == "whatsapp")
+    assert site.post(f"/api/projects/fixture-5s/files/{small}/delete").get_json()["ok"]
+    assert "whatsapp_formats" not in load(project) and load(project)["formats"] == ["16x9", "1x1"]
+    square = next(name for (shape, variant), name in files.items() if shape == "1x1" and variant != "whatsapp")
+    assert site.post(f"/api/projects/fixture-5s/files/{square}/delete").get_json()["ok"]
+    after = site.get("/api/projects/fixture-5s").get_json()
+    assert load(project)["formats"] == ["16x9"] and "burned_captions" not in load(project)
+    assert [f["format"] for f in after["files"]] == ["16x9"] and after["summary"]["status"] == "Built"  # still a complete video
+    moved = [p.name for p in (project.parent.parent / "trash" / "files").glob("*/*")]
+    assert sorted(moved) == sorted([small, square]) and not (project / "renders" / square).exists()  # moved, not destroyed
+
+    last = after["files"][0]["name"]
+    refused = site.post(f"/api/projects/fixture-5s/files/{last}/delete")
+    assert refused.status_code == 409 and "only format" in refused.get_json()["problems"][0]
+    assert site.post("/api/projects/fixture-5s/files/nothing.mp4/delete").status_code == 404
+    run(project, until="validate", say=quiet)
+
+
+def test_answers_are_suggested_from_what_the_video_is_about(monkeypatch):
+    from pipeline import web
+    asked = []
+    reply = json.dumps({"category": "Explainer", "style": "Hand-painted", "gender": "Female", "audience": "  Shop owners in Pune ",
+                        "points": ["Files GST", "", "Sends reminders"], "hook": "", "cta": "Book a demo", "unasked": "x"})
+    choices = {"category": ["Advertisement", "Explainer"], "style": ["Editorial", "Cinematic"], "gender": ["Female", "Male"]}
+    found = writer.suggest("FinShield files GST for shops.", choices, ask=lambda prompt: asked.append(prompt) or reply)
+    # an answer outside its list is dropped, empty ones are left out, and a list of points becomes lines
+    assert found == {"category": "Explainer", "gender": "Female", "audience": "Shop owners in Pune",
+                     "points": "Files GST\nSends reminders", "cta": "Book a demo"}
+    assert '- "category": Advertisement | Explainer' in asked[0] and "FinShield files GST for shops." in asked[0]
+    with pytest.raises(writer.WriterError):
+        writer.suggest("  ", choices, ask=lambda prompt: reply)
+    with pytest.raises(writer.WriterError):
+        writer.suggest("x", choices, ask=lambda prompt: "sorry, no")
+
+    monkeypatch.setattr(writer, "_ask_claude", lambda prompt: reply)
+    monkeypatch.setattr(writer.suggest, "__defaults__", (writer._ask_claude, ""))
+    site = web.app.test_client()
+    assert site.post("/api/suggest", json={"brief": "FinShield", "choices": choices}).get_json()["answers"]["category"] == "Explainer"
+    assert site.post("/api/suggest", json={"brief": ""}).status_code == 400
+
+
+GOOD_SCENE = """import React from "react"
+
+import { appear, Card, Headline, type SceneProps } from "../../src/kit"
+
+export default function Scene({ t, tall, c }: SceneProps) {
+  return (
+    <>
+      <Headline c={c} t={t} tall={tall}>Checked by the tests</Headline>
+      <Card c={c} left={tall ? 140 : 300} top={tall ? 700 : 420} width={800} height={300} style={{ opacity: appear(t, 0.3) }} />
+    </>
+  )
+}
+"""
+
+
+def test_a_scene_is_animated_by_claude_code_one_at_a_time(project, monkeypatch):
+    from pipeline import film, web
+    from pipeline.settings import ROOT as root
+    if not (root / "designed" / "node_modules").is_dir():
+        pytest.skip("the drawing tools are not installed on this computer")
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    edit(project, lambda d: d["scenes"][0].update(final=True))
+    asked = []
+
+    def agent(writes):
+        def run_it(prompt, cwd, say, model, minutes):
+            asked.append(prompt)
+            assert (cwd / "KIT.md").is_file() and "Plain layout" in (cwd / "BRIEF.md").read_text(encoding="utf-8")
+            (cwd / "s01.tsx").write_text(writes, encoding="utf-8")
+            return "A card under a headline."
+        return run_it
+
+    # a scene that cannot be drawn is refused, twice asked for, and the video is left exactly as it was
+    before = (project / "project.yaml").read_text(encoding="utf-8")
+    with pytest.raises(writer.WriterError, match="could not be animated"):
+        film.animate(project, "s01", say=quiet, agent=agent("export default function Scene() { return <div>{nothing.here}</div> }"))
+    assert len(asked) == 2 and "could not be drawn" in asked[1]
+    assert (project / "project.yaml").read_text(encoding="utf-8") == before and not film.scene_file(project, "s01").exists()
+    with pytest.raises(writer.WriterError, match="Animate the scene first"):
+        film.animate(project, "s01", note="bigger", say=quiet, agent=agent(GOOD_SCENE))
+
+    film.animate(project, "s01", say=quiet, agent=agent(GOOD_SCENE))
+    saved = load(project)["scenes"][0]
+    assert saved["visual"]["design"] == {"template": "title", "headline": "Plain layout", "code": "film/s01.tsx"}
+    assert "final" not in saved  # a newly drawn scene has to be watched and approved again
+    assert film.scene_file(project, "s01").read_text(encoding="utf-8") == GOOD_SCENE
+    for shape in ("wide", "tall"):
+        clip = site.get(f"/film/fixture-5s/s01-{shape}.mp4")
+        assert clip.status_code == 200 and len(clip.data) > 2000
+        clip.close()
+    # asking for a change keeps the version it replaces
+    asked.clear()
+    film.animate(project, "s01", note="Make the card green", say=quiet, agent=agent(GOOD_SCENE.replace("0.3", "0.5")))
+    assert "Make the card green" in asked[0] and (project / "film" / "history" / "s01-1.tsx").read_text(encoding="utf-8") == GOOD_SCENE
+
+    # the build draws the scene from its code, and from the plain layout if the code is ever broken
+    said = []
+    run(project, say=said.append)
+    assert not any("WARN" in line for line in said) and sum(line.startswith("design    MISS s01") for line in said) >= 1
+    film.scene_file(project, "s01").write_text("export default function Scene() { return <div>{nothing.here}</div> }", encoding="utf-8")
+    said.clear()
+    run(project, say=said.append)
+    assert any("WARN s01" in line and "plain layout" in line for line in said)
+
+    # only a video whose every scene is final is published
+    refused = site.post("/api/projects/fixture-5s/publish")
+    assert refused.status_code == 409 and "not marked final" in refused.get_json()["problems"][0]
+
+
+def test_a_video_takes_its_own_logo_and_thumbnail(project, monkeypatch):
+    import io
+    from PIL import Image
+    from pipeline import web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    held = io.BytesIO()
+    Image.new("RGB", (800, 800), "#cc3300").save(held, "PNG")
+
+    def send(what, data=None):
+        form = {"what": what, **({"file": (io.BytesIO(data), "My Picture.PNG")} if data else {})}
+        return site.post("/api/projects/fixture-5s/picture", data=form, content_type="multipart/form-data")
+
+    assert send("thumbnail", b"not a picture").get_json()["ok"]  # the name decides; a broken file is caught by the build
+    assert send("thumbnail", held.getvalue()).get_json()["file"].startswith("assets/thumbnail-")
+    assert send("logo", held.getvalue()).get_json()["file"].startswith("assets/logo-")
+    assert site.post("/api/projects/fixture-5s/picture", data={"what": "logo", "file": (io.BytesIO(b"x"), "notes.txt")},
+                     content_type="multipart/form-data").status_code == 400
+    saved = load(project)
+    assert saved["logo"].endswith(".png") and saved["thumbnail"]["file"].endswith(".png")
+
+    edit(project, lambda d: d["thumbnail"].update(in_video=True))
+    manifest = run(project, say=quiet)
+    own = manifest["thumbnails"][-1]
+    assert own["own"] and own["number"] == 6 and (project / own["file"]).is_file() and len(manifest["thumbnails"]) == 6
+    with Image.open(project / own["file"]) as picture:
+        assert list(picture.size) == own["size"] and picture.getpixel((5, 5))[0] > 150  # fills the frame, in its own colour
+    assert send("thumbnail").get_json() == {"ok": True, "file": None} and "thumbnail" in load(project)  # in_video stays
+    assert send("logo").get_json()["ok"] and "logo" not in load(project)
+
+
+def test_a_brand_kit_is_worked_out_from_a_website_or_a_screenshot(tmp_path, monkeypatch):
+    import io
+    from PIL import Image
+    from pipeline import brandkit, sources, web
+    monkeypatch.setenv("VIDPIPE_CACHE", str(tmp_path / "cache"))
+    shot = tmp_path / "site.jpg"
+    Image.new("RGB", (2400, 1500), "#F8FAFC").save(shot)
+    asked = []
+    reply = json.dumps({"name": "FinShield", "tagline": "See, control and protect your business cash.", "about": "Forecasts cash flow.",
+                        "audience": "Indian small businesses", "tone": "calm, expert", "fonts": "geometric sans-serif",
+                        "palette": ["#0d9488", "teal", "#0F172A"], "colours": {"background": "#F8FAFC", "accent": "#0D9488", "text": "#F1F5F9"},
+                        "end_card": {"headline": "Get started", "subline": "", "cta": ""}, "logo_box": [0.02, 0.02, 0.2, 0.08]})
+
+    def claude(prompt, picture):
+        asked.append(prompt)
+        with Image.open(picture) as seen:
+            assert picture.name.endswith(".png") and max(seen.size) <= 1800  # shrunk to a size that is quick to look at
+        return "Here it is:\n" + reply
+
+    found = brandkit.from_picture(shot, ask=claude)
+    kit = found["kit"]
+    assert kit["name"] == "FinShield" and kit["end_card"] == {"headline": "Get started"}
+    assert kit["colours"] == {"background": "#F8FAFC", "accent": "#0D9488", "text": "#111827"}  # pale text on a pale page: replaced
+    assert kit["guidelines"]["palette"] == "#0D9488, #0F172A" and kit["guidelines"]["tone"] == "calm, expert"
+    assert found["logo"].startswith("data:image/png;base64,")  # cut out of the picture where Claude said the logo is
+    with pytest.raises(writer.WriterError):
+        brandkit.from_picture(shot, ask=lambda prompt, picture: "I could not open it")
+
+    # from an address: the page's own words and colours go to Claude, and the site's own logo file is preferred
+    icon = io.BytesIO()
+    Image.new("RGBA", (180, 180), "#0D9488").save(icon, "PNG")
+    page = (b'<html><head><title>FinShield | Cash control</title><meta name="description" content="See your cash.">'
+            b'<link rel="apple-touch-icon" href="/icon.png"><style>a{color:#0D9488} b{color:#0D9488} i{color:#F59E0B}</style></head>'
+            b"<body><h1>See, control and protect your business cash.</h1></body></html>")
+    fetched = []
+    monkeypatch.setattr(sources, "_fetch", lambda url: fetched.append(url) or ((icon.getvalue(), "image/png", "") if url.endswith("icon.png") else (page, "text/html", "")))
+    found = brandkit.from_website("finshield.example.com", ask=claude, shoot=lambda link, out: Image.new("RGB", (1440, 1000), "#F8FAFC").save(out))
+    assert fetched == ["https://finshield.example.com", "https://finshield.example.com/icon.png"]
+    assert "Page title: FinShield | Cash control" in asked[-1] and "#0D9488, #F59E0B" in asked[-1] and "Description: See your cash." in asked[-1]
+    assert found["kit"]["end_card"]["cta"] == "finshield.example.com"  # the address stands in when the site shows no contact
+    with Image.open(io.BytesIO(__import__("base64").b64decode(found["logo"].split(",")[1]))) as logo:
+        assert logo.size == (180, 180)
+    with pytest.raises(writer.WriterError, match="website address"):
+        brandkit.from_website("not an address", ask=claude)
+
+    # the website: a screenshot fills the form, and the guidelines are kept with the kit
+    monkeypatch.setattr(brandkit, "ask_about_picture", claude)
+    monkeypatch.setattr(brandkit.from_picture, "__defaults__", ("", claude))
+    monkeypatch.setattr(web, "brands_dir", lambda: tmp_path / "brands")
+    site = web.app.test_client()
+    held = io.BytesIO()
+    Image.new("RGB", (1200, 800), "#F8FAFC").save(held, "PNG")
+    held.seek(0)
+    sent = site.post("/api/brands/suggest", data={"file": (held, "site.png")}, content_type="multipart/form-data").get_json()
+    assert sent["ok"] and sent["kit"]["name"] == "FinShield" and sent["logo"]
+    assert site.post("/api/brands/suggest", data={"file": (io.BytesIO(b"x"), "site.pdf")}, content_type="multipart/form-data").status_code == 400
+    saved = site.post("/api/brands", json={"brand": {**sent["kit"], "guidelines": {**sent["kit"]["guidelines"], "made_up": "x"}}, "logo_data": sent["logo"]})
+    assert saved.get_json() == {"ok": True, "id": "finshield"}
+    kept = yaml.safe_load((tmp_path / "brands" / "finshield" / "brand.yaml").read_text(encoding="utf-8"))
+    assert kept["guidelines"]["tagline"].startswith("See, control") and "made_up" not in kept["guidelines"] and kept["logo"] == "logo.png"
+
+
+def test_a_scene_can_be_made_with_google_flow_or_veo_instead(project, monkeypatch, tmp_path):
+    from pipeline import ff, footage, web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    edit(project, lambda d: (d.update(script={"style": {"video_style": "Cinematic", "palette": "Navy and gold"}}),
+                             d["scenes"][0].update(final=True, plan={"prompt": "A shopkeeper counting cash"})))
+    asked = []
+
+    class Flow:
+        def _create(self, mode, prompt, options, folder, minutes):
+            asked.append((mode, prompt, [str(o) for o in options]))
+            clip = tmp_path / f"flow-{len(asked)}.mp4"
+            ff.ffmpeg(["-f", "lavfi", "-i", "testsrc=size=640x360:rate=24:duration=3", "-f", "lavfi", "-i", "sine=duration=3",
+                       "-shortest", "-pix_fmt", "yuv420p", clip])
+            return [clip]
+
+    saved = footage.make(project, "s01", "veo", say=quiet, provider=Flow())
+    mode, prompt, options = asked[0]
+    assert mode == "flow-text-to-video" and options[:4] == ["--model", "veo-3.1-fast", "--duration", "8"]  # Veo is always 8 s
+    assert prompt.startswith("A shopkeeper counting cash Cinematic. Navy and gold.") and "No on-screen text" in prompt
+    scene = load(project)["scenes"][0]
+    assert saved == "assets/footage-s01-1.mp4" and scene["visual"]["file"] == saved and scene["made_with"] == "veo"
+    assert "final" not in scene and scene["visual"]["design"]["headline"] == "Plain layout"  # the layout stays, to switch back to
+    assert not any(s["codec_type"] == "audio" for s in ff.probe(project / saved)["streams"])  # the model's own sound is dropped
+
+    # correcting a clip is rewording what it shows; Flow's own model follows the scene's length
+    footage.make(project, "s01", "flow", prompt="A shopkeeper smiling at a phone", say=quiet, provider=Flow())
+    assert asked[1][1].startswith("A shopkeeper smiling at a phone") and asked[1][2][1] == "omni-flash" and asked[1][2][3] == "3"
+    scene = load(project)["scenes"][0]
+    assert scene["visual"]["file"] == "assets/footage-s01-2.mp4" and scene["plan"]["prompt"] == "A shopkeeper smiling at a phone"
+    assert (project / "assets" / "footage-s01-1.mp4").is_file()  # the earlier clip is kept
+
+    class Refuses:
+        def _create(self, *given):
+            raise RuntimeError("The Google Flow tab is hidden.")
+    with pytest.raises(writer.WriterError, match="tab is hidden"):
+        footage.make(project, "s02", "flow", say=quiet, provider=Refuses())
+    assert "made_with" not in load(project)["scenes"][1]
+
+    # the build uses the clip for that scene and the plain layout for the other; publishing waits for final scenes
+    said = []
+    manifest = run(project, say=said.append)
+    assert [("designed" in clip) for clip in manifest["clips"]] == [False, True]
+    assert sum(line.startswith("design    MISS s02") for line in said) >= 1 and not any(line.startswith("design    MISS s01") for line in said)
+    assert site.post("/api/projects/fixture-5s/publish").status_code == 409
+    edit(project, lambda d: d["scenes"][0].pop("made_with"))  # back to Claude Code: the layout is drawn again
+    said.clear()
+    run(project, say=said.append)
+    assert any(line.startswith("design    ") and " s01 " in line for line in said)
+    assert site.post("/api/projects/fixture-5s/footage", json={"scene": "s01", "maker": "sora"}).status_code == 400
+
+
+
+def test_a_built_video_goes_to_davinci_resolve_and_the_edit_comes_back(project, monkeypatch):
+    import io
+    import xml.etree.ElementTree as ET
+    from pipeline import resolve, web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    assert site.get("/api/projects/fixture-5s/resolve").get_json()["packages"] == []  # nothing to hand over before a build
+    assert site.post("/api/projects/fixture-5s/resolve").status_code == 409
+
+    edit(project, lambda d: d.update(formats=["16x9", "9x16"], whatsapp_formats=[],
+                                     end_card={"headline": "Thank you", "seconds": 2}))
+    built = run(project, say=quiet)
+    assert site.post("/api/projects/fixture-5s/resolve").get_json()["ok"]
+    state = site.get("/api/projects/fixture-5s/resolve").get_json()
+    assert [(p["format"], p["current"]) for p in state["packages"]] == [("16x9", True), ("9x16", True)]
+
+    scenes = load(project)["scenes"]
+    timeline = json.loads((project / "build" / "timeline.json").read_text(encoding="utf-8"))
+    for shape, size in (("16x9", ("1920", "1080")), ("9x16", ("1080", "1920"))):
+        folder = project / "resolve" / shape
+        root = ET.parse(next(folder.glob("*.fcpxml"))).getroot()
+        assert root.get("version") == "1.8" and (root.find("resources/format").get("width"), root.find("resources/format").get("height")) == size
+        spine = root.find("library/event/project/sequence/spine")
+        assert len(spine) == len(scenes) + 1  # every scene, then the end card
+        frames = lambda value: int(value.split("/")[0]) if "/" in value else 0
+        at = 0
+        for clip in spine:  # clips sit end to end from zero, each as long as the build made it
+            assert frames(clip.get("offset")) == at
+            at += frames(clip.get("duration"))
+        assert at == round(timeline["duration"] * timeline["fps"]) == frames(root.find("library/event/project/sequence").get("duration"))
+        assert [len(clip) for clip in spine] == [1] * len(scenes) + [0]  # one voice line under each scene, none under the card
+        for asset in root.findall("resources/asset"):  # every file the timeline names is in the folder
+            path = Path(asset.get("src").removeprefix("file:///").replace("%20", " "))
+            assert path.is_file() and folder in path.parents
+        assert (folder / "captions.srt").is_file() and (folder / "READ ME FIRST.txt").is_file()
+    assert site.get("/download/fixture-5s/resolve-16x9.zip").status_code == 200
+
+    edit(project, lambda d: d["scenes"][0].update(narration="A different first line for the video."))
+    run(project, say=quiet)  # built again: the old timeline no longer matches
+    assert [p["current"] for p in site.get("/api/projects/fixture-5s/resolve").get_json()["packages"]] == [False, False]
+
+    video = (project / built["deliverables"][1]["file"]).read_bytes()  # stands in for the file exported from Resolve
+    send = lambda name: site.post("/api/projects/fixture-5s/edited", data={"file": (io.BytesIO(video), name)},
+                                  content_type="multipart/form-data")
+    assert send("notes.txt").status_code == 400
+    assert send("My Final Cut.mp4").get_json() == {"ok": True, "name": "fixture_test5_v001_9x16_en-IN_1080p_edited.mp4", "notes": []}
+    assert send("second go.mp4").get_json()["ok"]  # the same shape again replaces the first, which is kept in trash
+    kept = site.get("/api/projects/fixture-5s/resolve").get_json()["edited"]
+    assert [(e["name"], e["format"], e["height"]) for e in kept] == [("fixture_test5_v001_9x16_en-IN_1080p_edited.mp4", "9x16", 1920)]
+    trashed = [p.name for p in (project.parent.parent / "trash" / "files").glob("*/*_edited.mp4")]  # the trash folder is shared by every test in a run
+    assert trashed == ["fixture_test5_v001_9x16_en-IN_1080p_edited.mp4"]
+    assert site.get(f"/edited/fixture-5s/{kept[0]['name']}").status_code == 200
+    assert site.post(f"/api/projects/fixture-5s/edited/{kept[0]['name']}/delete").get_json()["ok"]
+    assert resolve.edited(project) == []

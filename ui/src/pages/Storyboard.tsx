@@ -21,7 +21,7 @@ export function Storyboard({ name, scene }: { name: string | null; scene?: strin
 
 function Board({ name, wanted }: { name: string; wanted?: string }) {
   const { job } = useStudio()
-  const { details, draft, clips, unsaved, saving, missing, setScene, setScenes, save } = useProjectDraft(name)
+  const { details, draft, clips, unsaved, saving, problem, undo, redo, missing, setScene, setScenes, save } = useProjectDraft(name)
   const [dragged, setDragged] = useState<string | null>(null)
   const [over, setOver] = useState<string | null>(null)
 
@@ -83,7 +83,7 @@ function Board({ name, wanted }: { name: string; wanted?: string }) {
         name={name}
         projectTitle={draft.title}
         unsaved={unsaved}
-        saving={saving}
+        saving={saving} problem={problem} undo={undo} redo={redo}
         busy={saving || job.running}
         onSave={() => void save()}
       >

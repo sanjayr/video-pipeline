@@ -1,4 +1,5 @@
 import type { BrandKit, Design, EndCard, Project, ProjectDetails, Scene } from "./api"
+import { tidyPlan, tidyScenePlan } from "./script"
 
 export type PronunciationRow = { written: string; spoken: string }
 
@@ -112,6 +113,10 @@ export function clean(project: Project, kit?: BrandKit | null): Record<string, u
   // The owner types any name; the file-name form is worked out here. A saved video's words are already in that form.
   p.product = fileWord(p.product, 24) || fileWord(p.title, 24)
   p.cut = fileWord(p.cut, 16) || "main"
+  if (p.transition !== "dip") delete out.transition
+  const plan = tidyPlan(p.script)
+  if (plan) p.script = plan
+  else delete out.script
   if (p.characters) {
     const people = p.characters.map((person) => ({ name: person.name.trim(), description: person.description.trim() })).filter((person) => person.name || person.description)
     if (people.length) p.characters = people
@@ -168,6 +173,11 @@ export function clean(project: Project, kit?: BrandKit | null): Record<string, u
     else scene.tts_text = scene.tts_text.trim()
     if (!scene.picture_take || scene.picture_take <= 1) delete scene.picture_take
     if (!scene.approved) delete scene.approved
+    if (!scene.final) delete scene.final
+    if (scene.made_with !== "flow" && scene.made_with !== "veo") delete scene.made_with
+    const detail = tidyScenePlan(scene.plan)
+    if (detail) scene.plan = detail
+    else delete scene.plan
     if (!scene.notes?.trim()) delete scene.notes
     else scene.notes = scene.notes.trim()
     if (scene.direction) {
@@ -198,15 +208,17 @@ const trimmed = (value: unknown) => (typeof value === "string" ? value.trim() : 
  */
 export function tidyDesign(design: Design): Design {
   const optional = (key: "subline" | "note" | "caption") => (trimmed(design[key]) ? { [key]: trimmed(design[key]) } : {})
+  // The scene's own animation stays with it whatever its plain layout is.
+  const code = design.code ? { code: design.code } : {}
   switch (design.template) {
     case "bullets":
-      return { template: "bullets", heading: trimmed(design.heading), items: (design.items ?? []).map(trimmed).filter(Boolean) }
+      return { template: "bullets", heading: trimmed(design.heading), items: (design.items ?? []).map(trimmed).filter(Boolean), ...code }
     case "stat":
-      return { template: "stat", value: trimmed(design.value), label: trimmed(design.label), ...optional("note") }
+      return { template: "stat", value: trimmed(design.value), label: trimmed(design.label), ...optional("note"), ...code }
     case "screenshot":
       return { template: "screenshot", image: trimmed(design.image), ...optional("caption") }
     default:
-      return { template: "title", headline: trimmed(design.headline), ...optional("subline") }
+      return { template: "title", headline: trimmed(design.headline), ...optional("subline"), ...code }
   }
 }
 

@@ -99,7 +99,7 @@ def assets(projects: Path) -> list:
                 scene = entry.get("scene")
                 label = entry.get("name") or (f"Scene {numbers[scene]}" if scene in numbers else "Removed scene")
                 in_use = entry["key"] in current or (asset_type == "image" and f"assets/still-{entry['key'][:16]}.jpg" in stills)
-                add(asset_type, kind, f"{label} · take {entry['take']}" if "take" in entry else label,
+                add(asset_type, kind, f"{label} · attempt {entry['take']}" if "take" in entry else label,
                     f"/{route}/{entry['key']}.{ext}", key=entry["key"], scene=scene, prompt=entry.get(words),
                     model=entry.get("model"), take=entry.get("take"), seconds=entry.get("seconds"),
                     provider=entry.get("provider"), in_use=in_use, **facts)

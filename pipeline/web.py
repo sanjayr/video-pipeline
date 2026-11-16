@@ -6,7 +6,9 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import threading
+import time
 from pathlib import Path
 
 import yaml
@@ -22,9 +24,14 @@ from .run import (Stop, character_history, clip_history, image_history, make_cha
 from datetime import datetime, timezone
 
 from . import backup as backup_module
+from . import brandkit
+from . import film
+from . import footage
 from . import library
 from . import media as media_module
 from . import providers as providers_module
+from . import resolve as resolve_module
+from . import sources as sources_module
 from . import writer
 from .settings import ROOT, brands_dir, cache_dir, load_keys, load_local, load_settings, save_local
 
@@ -38,7 +45,8 @@ LANGUAGES = {"en-IN": "English (India)", "hi-IN": "Hindi", "kn-IN": "Kannada", "
 
 NEEDS_STILL = sorted(name for name, provider in providers_module.PICTURE.items() if getattr(provider, "needs_still", False))
 
-JOB = {"running": False, "project": None, "action": None, "log": [], "status": "idle", "message": "", "code": 0}
+JOB = {"running": False, "project": None, "action": None, "log": [], "status": "idle", "message": "", "code": 0,
+       "began": 0}
 JOB_LOCK = threading.Lock()
 
 
@@ -56,6 +64,36 @@ def _git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
+def _next_step(folder: Path, data: dict, status: str) -> dict:
+    """The one thing this video is waiting for, in the owner's words, and the step of the guided path it belongs to."""
+    if status == "Released":
+        return {"text": "Published", "step": "publish"}
+    ai = [s for s in data["scenes"] if "prompt" in s["visual"] and "file" not in s["visual"] and "design" not in s["visual"]]
+    if data["picture"]["provider"] in NEEDS_STILL:
+        waiting = [s for s in ai if "still" not in s["visual"]]
+        if waiting:
+            drawn = {entry["scene"] for entry in image_history(folder)}
+            ready = sum(1 for s in waiting if s["id"] in drawn)
+            if ready:
+                return {"text": f"{ready} {'image is' if ready == 1 else 'images are'} waiting for your approval", "step": "images"}
+            return {"text": f"Make images for {len(waiting)} {'scene' if len(waiting) == 1 else 'scenes'}", "step": "images"}
+    if data["voice"]["provider"] == "dryrun" and status == "Draft":
+        return {"text": "Choose a voice, then build", "step": "voice"}
+    if status == "Draft" and all("design" in s["visual"] or "file" in s["visual"] for s in data["scenes"]):
+        return {"text": "Check the script, then build", "step": "script"}
+    made = [s for s in data["scenes"] if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.MAKERS]
+    if made:  # same rule as the publish action: every scene approved as final first
+        unmade = len(data["scenes"]) - len(made)
+        if unmade:
+            return {"text": f"Animate {unmade} more {'scene' if unmade == 1 else 'scenes'}", "step": "scenes"}
+        waiting = sum(1 for s in data["scenes"] if not s.get("final"))
+        if waiting:
+            return {"text": f"{waiting} {'scene is' if waiting == 1 else 'scenes are'} waiting for your approval", "step": "scenes"}
+    if status == "Built":
+        return {"text": "Built: watch it, then publish", "step": "publish"}
+    return {"text": "Ready to build", "step": "build"}
+
+
 def _summary(folder: Path) -> dict | None:
     try:
         data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
@@ -65,13 +103,30 @@ def _summary(folder: Path) -> dict | None:
         built = bool(deliverables) and all(d.get("qc", {}).get("passed") for d in deliverables) \
             and all((folder / d["file"]).is_file() for d in deliverables)
         released = (folder / "releases" / f"v{data['version']:03d}.json").is_file()
-        return {"name": folder.name, "title": data["title"], "language": data["language"],
+        status = "Released" if released else "Built" if built else "Draft"
+        return {"next": _next_step(folder, data, status), "name": folder.name, "title": data["title"], "language": data["language"],
                 "version": data["version"], "formats": len(deliverables) or len(data["formats"]),
                 "duration": timeline.get("duration"), "scenes": len(data["scenes"]),
-                "status": "Released" if released else "Built" if built else "Draft",
+                "status": status, "archived": bool(data.get("archived")),
                 "modified": (folder / "project.yaml").stat().st_mtime}
     except Exception:  # an unreadable project should not break the whole page
         return None
+
+
+def _trash() -> Path:
+    """Where deleted videos are moved to. Nothing the website deletes is destroyed; it can be put back."""
+    return PROJECTS.parent / "trash"
+
+
+def _deleted() -> list:
+    found = []
+    for folder in sorted(_trash().glob("*/"), reverse=True):
+        try:
+            data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
+            found.append({"id": folder.name, "title": data["title"], "deleted": folder.stat().st_mtime})
+        except Exception:
+            continue
+    return found
 
 
 def _brands() -> list:
@@ -79,7 +134,8 @@ def _brands() -> list:
     for file in sorted(brands_dir().glob("*/brand.yaml")):
         kit = yaml.safe_load(file.read_text(encoding="utf-8"))
         result.append({"id": file.parent.name, "name": kit["name"], "logo": kit.get("logo"),
-                       "colours": kit.get("colours", {}), "end_card": kit.get("end_card", {})})
+                       "colours": kit.get("colours", {}), "end_card": kit.get("end_card", {}),
+                       "guidelines": kit.get("guidelines", {})})
     return result
 
 
@@ -135,10 +191,14 @@ def state():
     releases = [_read_json(p) for p in sorted(PROJECTS.glob("*/releases/*.json"))]
     disk = shutil.disk_usage(ROOT)
     return jsonify({
-        "projects": sorted(projects, key=lambda p: -p["modified"]),
+        "projects": sorted((p for p in projects if not p["archived"]), key=lambda p: -p["modified"]),
+        # Put away but kept whole: off every list except the Videos page's own "Archived" group.
+        "archived": sorted((p for p in projects if p["archived"]), key=lambda p: -p["modified"]),
+        "deleted": _deleted(),
         "releases": sorted(releases, key=lambda r: r["released"], reverse=True),
         "integrations": {
-            "sarvam": "SARVAM_API_KEY" in keys, "fal": "FAL_KEY" in keys, "github": bool(remote)},
+            "sarvam": "SARVAM_API_KEY" in keys, "fal": "FAL_KEY" in keys, "github": bool(remote),
+            "flow": bool(shutil.which("flow-auto"))},
         "repo": remote,
         "unpushed": bool(_git("status", "--porcelain").stdout.strip()),
         "storage": {"cache": _folder_bytes(cache_dir()), "free": disk.free, "total": disk.total},
@@ -153,9 +213,13 @@ def state():
                        "music_db": settings["music"]["volume_db"]},
             "sizes": {**settings["aspects"], "whatsapp_short_side": settings["whatsapp"]["short_side"]},
             "speakers": settings["providers"]["sarvam"]["speakers"],
+            # The built-in voice's speakers for each language it can speak; empty when it is not installed here.
+            "builtin_voices": ({code: spec["voices"] for code, spec in settings["providers"]["kokoro"]["languages"].items()}
+                               if Path(settings["providers"]["kokoro"]["python"]).is_file() else {}),
             "controls": settings["providers"]["sarvam"]["controls"],
             "languages": LANGUAGES, "mix_names": writer.MIX_NAMES, "formats": list(settings["aspects"]),
-            "voice": {"dryrun": {"label": "Test tone (free)", "models": ["tone"]},
+            "voice": {"kokoro": {"label": "Built-in voice (free, English and Hindi)", "models": ["kokoro-v1"]},
+                      "dryrun": {"label": "Test tone (free)", "models": ["tone"]},
                       "sarvam": {"label": "Sarvam AI (Indian voices)",
                                  "models": list(settings["providers"]["sarvam"]["inr_per_10k_chars"])}},
             "picture": {"dryrun": {"label": "Test cards (free)", "models": ["card"]},
@@ -251,6 +315,9 @@ def save_brand():
     existing = yaml.safe_load((folder / "brand.yaml").read_text(encoding="utf-8")) if (folder / "brand.yaml").is_file() else {}
     saved = {"name": kit["name"].strip(), "colours": kit.get("colours", {}),
              "end_card": {k: v for k, v in kit.get("end_card", {}).items() if v not in ("", None)}}
+    guidelines = {key: " ".join(str(kit.get("guidelines", {}).get(key) or "").split())[:400] for key in brandkit.GUIDELINES}
+    if any(guidelines.values()):  # the brand in words: fed to the script writer when a video uses this kit
+        saved["guidelines"] = {key: value for key, value in guidelines.items() if value}
     if existing.get("logo"):
         saved["logo"] = existing["logo"]
     if body.get("logo_data"):
@@ -262,6 +329,31 @@ def save_brand():
     (folder / "brand.yaml").write_text(yaml.safe_dump(saved, sort_keys=False, allow_unicode=True),
                                        encoding="utf-8", newline="\n")
     return jsonify({"ok": True, "id": kit_id})
+
+
+@app.post("/api/brands/suggest")
+def suggest_brand():
+    """Work out a brand kit from a website address or an uploaded screenshot of the site. About half a minute;
+    nothing is saved: the proposal fills the form."""
+    upload = request.files.get("file")
+    try:
+        if upload:
+            ext = Path(upload.filename or "").suffix.lower()
+            if ext not in media_module.IMAGE_TYPES:
+                return jsonify({"ok": False, "problems": ["Please choose a picture of the website: PNG, JPG or WebP."]}), 400
+            cache_dir().mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix="upload-", dir=cache_dir()) as folder:
+                picture = Path(folder) / f"upload{ext}"
+                upload.save(picture)
+                try:
+                    found = brandkit.from_picture(picture)
+                except OSError:
+                    return jsonify({"ok": False, "problems": ["That file could not be opened as a picture."]}), 400
+        else:
+            found = brandkit.from_website(str((request.get_json(silent=True) or {}).get("link", "")))
+    except writer.WriterError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    return jsonify({"ok": True, **found})
 
 
 @app.get("/brand/<kit_id>/<path:filename>")
@@ -298,12 +390,141 @@ def write_script():
     """Draft scenes from a brief with Claude Code. Takes 10 to 60 seconds; nothing is saved."""
     body = request.get_json()
     language = body.get("language", "en-IN")
+    # designed: a detailed script with instructions and an on-screen design for every scene, made without any footage
+    material = sources_module.for_prompt(body.get("sources") or []) if body.get("designed") else ""
     try:
-        script = writer.draft(str(body.get("brief", "")), language, LANGUAGES.get(language, language),
-                              int(body.get("seconds") or 30), mixed=bool(body.get("mixed")))
+        if body.get("designed"):
+            script = writer.storyboard(str(body.get("brief", "")), language, LANGUAGES.get(language, language),
+                                       int(body.get("seconds") or 30), mixed=bool(body.get("mixed")), sources=material,
+                                       scene_seconds=int(body.get("scene_seconds") or 10),
+                                       answers=body.get("answers") if isinstance(body.get("answers"), dict) else None)
+        else:
+            script = writer.draft(str(body.get("brief", "")), language, LANGUAGES.get(language, language),
+                                  int(body.get("seconds") or 30), mixed=bool(body.get("mixed")))
     except writer.WriterError as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
     return jsonify({"ok": True, "script": script})
+
+
+def _busy(name: str) -> bool:
+    return JOB["running"] and JOB["project"] == name
+
+
+@app.post("/api/projects/<name>/archive")
+def archive_project(name):
+    """Put a video away, or bring it back. Nothing else about it changes."""
+    file = _project_dir(name) / "project.yaml"
+    if not file.is_file():
+        abort(404)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["This video is being worked on. Wait until it has finished."]}), 409
+    data = yaml.safe_load(file.read_text(encoding="utf-8"))
+    data.pop("archived", None)
+    if (request.get_json(silent=True) or {}).get("archived", True):
+        data["archived"] = True
+    file.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8", newline="\n")
+    return jsonify({"ok": True, "name": name})
+
+
+@app.post("/api/projects/<name>/delete")
+def delete_project(name):
+    """Take a video off the studio. Its folder is moved to trash/, whole, so it can be put back; generated
+    clips and voice lines stay in the cache, and anything published on GitHub is not touched."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["This video is being worked on. Wait until it has finished."]}), 409
+    _trash().mkdir(exist_ok=True)
+    kept = f"{name}--{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    try:
+        folder.rename(_trash() / kept)
+    except OSError:
+        return jsonify({"ok": False, "problems": ["The video's folder is in use by another program (a player or "
+                                                  "an open file). Close it and try again."]}), 409
+    return jsonify({"ok": True, "id": kept})
+
+
+@app.post("/api/projects/<name>/files/<filename>/delete")
+def delete_file(name, filename):
+    """Remove one finished file. The video stops making that format (or that WhatsApp version), so it stays
+    complete and the next build does not bring the file back. The file itself is moved to trash/files/."""
+    folder = _project_dir(name)
+    manifest = _read_json(folder / "manifest.json") or {}
+    chosen = next((d for d in manifest.get("deliverables", []) if Path(d["file"]).name == filename), None)
+    if not (folder / "project.yaml").is_file() or not chosen:
+        abort(404)
+    data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
+
+    def refuse(why: str):
+        return jsonify({"ok": False, "problems": [why]}), 409
+    if _busy(name):
+        return refuse("This video is being worked on. Wait until it has finished.")
+    if (folder / "releases" / f"v{data['version']:03d}.json").is_file():
+        return refuse("This version is published, and a published version is kept exactly as it is. "
+                      "Raise the version number to change which files the video has.")
+    small = chosen["variant"] == "whatsapp"
+    if not small and len(data["formats"]) == 1:
+        return refuse("This is the video's only format. To remove the whole video, delete it from the Videos page.")
+    going = [d for d in manifest["deliverables"]
+             if d["format"] == chosen["format"] and (not small or d["variant"] == "whatsapp")]
+    kept = _trash() / "files" / f"{name}--{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    kept.mkdir(parents=True, exist_ok=True)
+    try:
+        for d in going:
+            if (folder / d["file"]).is_file():
+                (folder / d["file"]).rename(kept / Path(d["file"]).name)
+    except OSError:
+        return refuse("The file is in use by another program (a player, perhaps). Close it and try again.")
+    for key in ("whatsapp_formats",) if small else ("formats", "whatsapp_formats", "burned_captions"):
+        if key in data:
+            data[key] = [f for f in data[key] if f != chosen["format"]]
+            if not data[key]:
+                del data[key]
+    manifest["deliverables"] = [d for d in manifest["deliverables"] if d not in going]
+    (folder / "project.yaml").write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000),
+                                         encoding="utf-8", newline="\n")
+    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    return jsonify({"ok": True, "name": name})
+
+
+@app.post("/api/deleted/<kept>/restore")
+def restore_project(kept):
+    """Put a deleted video back where it was."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}--\d{8}-\d{6}", kept) or not (_trash() / kept).is_dir():
+        abort(404)
+    name = kept.split("--")[0]
+    if (PROJECTS / name).exists():
+        return jsonify({"ok": False, "problems": ["A video with the same name has been made since. Rename or delete that one first."]}), 409
+    (_trash() / kept).rename(PROJECTS / name)
+    return jsonify({"ok": True, "name": name})
+
+
+@app.post("/api/suggest")
+def suggest_answers():
+    """Suggested answers to the New video page's questions, from what the video is about. Nothing is saved."""
+    body = request.get_json()
+    try:
+        answers = writer.suggest(str(body.get("brief", "")), body.get("choices") if isinstance(body.get("choices"), dict) else {},
+                                 sources=sources_module.for_prompt(body.get("sources") or [], limit=20_000))
+    except writer.WriterError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    return jsonify({"ok": True, "answers": answers})
+
+
+@app.post("/api/source")
+def read_source():
+    """The words of one piece of source material: an uploaded document, or a YouTube, Google Drive or web link.
+    Nothing is saved; the text goes back to the page, which sends it along when the script is written."""
+    try:
+        upload = request.files.get("file")
+        if upload:
+            source = sources_module.read_file(Path(upload.filename or "file").name, upload.read())
+        else:
+            source = sources_module.read_link(str((request.get_json(silent=True) or {}).get("link", "")))
+    except sources_module.SourceError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    return jsonify({"ok": True, "source": {**source, "chars": len(source["text"])}})
 
 
 @app.post("/api/design")
@@ -583,6 +804,12 @@ def download(name, what):
         abort(404)
     if what in ("project.yaml", "manifest.json"):
         return send_from_directory(folder, what, as_attachment=True, download_name=f"{name}_{what}", max_age=0)
+    if what == "script.md":  # the whole production script as one document to read, print or hand to someone
+        data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
+        built = (_read_json(folder / "build" / "timeline.json") or {}).get("duration")
+        text = writer.script_document(data, load_settings(), built if isinstance(built, (int, float)) else None)
+        return app.response_class(text, mimetype="text/markdown", headers={
+            "Content-Disposition": f'attachment; filename="{name}_script.md"', "Cache-Control": "no-store"})
     if what == "soundtrack.wav":  # the narration (and music) exactly as mixed for the video
         mix = (_read_json(folder / "manifest.json") or {}).get("mix")
         if not mix or not re.fullmatch(r"[0-9a-f]{64}", mix["key"]):
@@ -623,7 +850,8 @@ def _start(action: str, name: str, work) -> tuple:
     with JOB_LOCK:
         if JOB["running"]:
             return jsonify({"ok": False, "problems": [f"Busy with {JOB['project']}. Wait for it to finish."]}), 409
-        JOB.update(running=True, project=name, action=action, log=[], status="running", message="", code=0)
+        JOB.update(running=True, project=name, action=action, log=[], status="running", message="", code=0,
+                   began=time.time())
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     def target():
@@ -670,10 +898,135 @@ def act(name, action):
     }
     if action not in actions:
         abort(404)
+    if action == "publish":
+        scenes = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
+        animated = [s for s in scenes if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.MAKERS]
+        waiting = [str(number) for number, s in enumerate(scenes, 1) if not s.get("final")]
+        if animated and waiting:  # only a video whose every scene has been approved as final is published
+            return jsonify({"ok": False, "problems": [
+                f"Scene{'s' if len(waiting) > 1 else ''} {', '.join(waiting)} {'are' if len(waiting) > 1 else 'is'} not marked "
+                "final yet. Approve every scene on the Scenes step, then publish."]}), 409
     return _start(action, name, actions[action])
 
 
+@app.post("/api/projects/<name>/animate")
+def animate_scene(name):
+    """Have Claude Code write one scene's animation, or change it as the owner asks (`note`). A few minutes."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    body = request.get_json(silent=True) or {}
+    scene, note = str(body.get("scene", "")), str(body.get("note", ""))[:2000]
+    if not re.fullmatch(r"s\d{2,3}|all", scene):
+        abort(400)
+
+    def work(say) -> None:
+        todo = [scene]
+        if scene == "all":  # every scene that has no animation yet, one after another
+            saved = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
+            todo = [s["id"] for s in saved if isinstance(s["visual"].get("design"), dict) and not s["visual"]["design"].get("code")
+                    and s.get("made_with") not in footage.MAKERS]
+        try:
+            for one in todo:
+                film.animate(folder, one, note if scene != "all" else "", say)
+        except writer.WriterError as error:
+            raise Stop(str(error), 1) from None
+    return _start("animate", name, work)
+
+
+@app.post("/api/projects/<name>/footage")
+def make_footage(name):
+    """Make one scene's clip with Google Flow or Google Veo, in the owner's signed-in Chrome. Several minutes."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    body = request.get_json(silent=True) or {}
+    scene, maker, prompt = str(body.get("scene", "")), str(body.get("maker", "")), str(body.get("prompt", ""))[:3000]
+    if not re.fullmatch(r"s\d{2,3}", scene) or maker not in footage.MAKERS:
+        abort(400)
+
+    def work(say) -> None:
+        try:
+            footage.make(folder, scene, maker, prompt, say)
+        except writer.WriterError as error:
+            raise Stop(str(error), 1) from None
+    return _start("footage", name, work)
+
+
+@app.get("/film/<name>/<scene>-<shape>.mp4")
+def film_preview(name, scene, shape):
+    """The small clip of one coded scene, to watch before the video is built."""
+    if not re.fullmatch(r"s\d{2,3}", scene) or shape not in ("wide", "tall"):
+        abort(400)
+    return send_from_directory(_project_dir(name) / "film" / "preview", f"{scene}-{shape}.mp4", conditional=True, max_age=0)
+
+
+@app.get("/poster/<name>/<scene>-<shape>.jpg")
+def scene_poster(name, scene, shape):
+    """A still picture of one scene's clip, for the film strip: a picture always shows, where a video may not
+    have loaded its first frame yet. `shape` is wide or tall for a coded scene, footage for a Flow or Veo clip."""
+    if not re.fullmatch(r"s\d{2,3}", scene) or shape not in ("wide", "tall", "footage"):
+        abort(400)
+    folder = _project_dir(name)
+    clip = folder / "film" / "preview" / f"{scene}-{shape}.mp4"
+    if shape == "footage":
+        data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8")) if (folder / "project.yaml").is_file() else {}
+        file = next((s["visual"].get("file") for s in data.get("scenes", []) if s["id"] == scene), None)
+        clip = folder / file if file else clip
+    if not clip.is_file() or clip.suffix.lower() not in media_module.VIDEO_TYPES:
+        abort(404)
+    out = folder / "film" / "preview"
+    picture = out / f"{scene}-{shape}.jpg"
+    if not picture.is_file() or picture.stat().st_mtime < clip.stat().st_mtime:
+        out.mkdir(parents=True, exist_ok=True)
+        seconds = float(ff.probe(clip)["format"].get("duration") or 0)
+        ff.ffmpeg(["-ss", round(min(4, seconds / 2), 2), "-i", clip, "-frames:v", 1, "-vf", "scale=640:-2", "-q:v", 3, picture])
+    return send_from_directory(out, picture.name, max_age=0)
+
+
+@app.post("/api/projects/<name>/picture")
+def set_picture(name):
+    """Give the video its brand logo or its own thumbnail image, or take one away (no file sent)."""
+    folder = _project_dir(name)
+    file = folder / "project.yaml"
+    what = request.form.get("what")
+    if not file.is_file() or what not in ("logo", "thumbnail"):
+        abort(404)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["This video is being worked on. Wait until it has finished."]}), 409
+    data = yaml.safe_load(file.read_text(encoding="utf-8"))
+    upload = request.files.get("file")
+    saved = None
+    if upload:
+        ext = Path(upload.filename or "").suffix.lower()
+        if ext not in media_module.IMAGE_TYPES:
+            return jsonify({"ok": False, "problems": ["Please choose an image: PNG, JPG or WebP."]}), 400
+        content = upload.read()
+        (folder / "assets").mkdir(parents=True, exist_ok=True)
+        saved = f"assets/{what}-{hashlib.sha256(content).hexdigest()[:10]}{ext}"
+        (folder / saved).write_bytes(content)
+    if what == "logo":
+        data.pop("logo", None)
+        if saved:
+            data["logo"] = saved
+    else:
+        thumbnail = data.setdefault("thumbnail", {})
+        thumbnail.pop("file", None)
+        if saved:
+            thumbnail["file"] = saved
+        if not thumbnail:
+            del data["thumbnail"]
+    file.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8", newline="\n")
+    return jsonify({"ok": True, "file": saved})
+
+
 STUDIO = "studio"  # the "project" of jobs that are about the whole studio rather than one video
+
+
+@app.get("/api/flow")
+def flow_state():
+    """Whether Google Flow can generate right now: connected, and its browser tab visible. Takes a second or two."""
+    return jsonify(library.flow_status())
 
 
 @app.get("/api/library")
@@ -775,6 +1128,131 @@ def download_project(name):
     return send_from_directory(out, Path(archive).name, as_attachment=True, download_name=f"{name}.zip", max_age=0)
 
 
+@app.get("/api/projects/<name>/resolve")
+def resolve_state(name):
+    """DaVinci Resolve hand-off for one video: is Resolve here, which timelines exist, which edits have come back."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    return jsonify(resolve_module.status(folder))
+
+
+@app.post("/api/projects/<name>/resolve")
+def resolve_package(name):
+    """Write the Resolve timeline folders from the last build. Quick: the clips are already made."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["This video is being worked on. Wait until it has finished."]}), 409
+    try:
+        resolve_module.package(folder, say=lambda *_: None)
+    except (Stop, ProjectError) as stop:
+        return jsonify({"ok": False, "problems": [str(stop)]}), 409
+    except (OSError, RuntimeError, KeyError, ValueError) as error:
+        return jsonify({"ok": False, "problems": [f"The Resolve timeline could not be made: {str(error)[-300:]}"]}), 500
+    return jsonify({"ok": True, "name": name})
+
+
+@app.post("/api/projects/<name>/resolve/open")
+def resolve_open(name):
+    folder = _project_dir(name)
+    aspect = str((request.get_json(silent=True) or {}).get("format", ""))
+    if not re.fullmatch(r"\d+x\d+", aspect) or not (folder / "project.yaml").is_file():
+        abort(404)
+    try:
+        started = resolve_module.open_folder(folder, aspect)
+    except Stop as stop:
+        return jsonify({"ok": False, "problems": [str(stop)]}), 409
+    except OSError as error:
+        return jsonify({"ok": False, "problems": [f"The folder could not be opened: {error}"]}), 500
+    return jsonify({"ok": True, "name": "resolve" if started else "folder"})
+
+
+@app.get("/download/<name>/resolve-<aspect>.zip")
+def resolve_zip(name, aspect):
+    """One format's Resolve folder as a single file, to carry to the computer that has Resolve."""
+    folder = _project_dir(name) / "resolve" / aspect
+    if not re.fullmatch(r"\d+x\d+", aspect) or not (folder / "package.json").is_file():
+        abort(404)
+    out = cache_dir() / "exports"
+    out.mkdir(parents=True, exist_ok=True)
+    archive = shutil.make_archive(str(out / f"{name}-resolve-{aspect}"), "zip", root_dir=folder)
+    return send_from_directory(out, Path(archive).name, as_attachment=True,
+                               download_name=f"{name}_resolve_{aspect}.zip", max_age=0)
+
+
+def _trash_edited(name: str, path: Path) -> None:
+    """Move an edited video (and its note) to trash/files/, as every deleted file is."""
+    kept = _trash() / "files" / f"{name}--{datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    while (kept / path.name).exists():  # two of the same name in one second: keep both
+        kept = kept.with_name(kept.name + "-2")
+    kept.mkdir(parents=True, exist_ok=True)
+    path.rename(kept / path.name)
+    note = path.with_name(path.name + ".json")
+    if note.is_file():
+        note.rename(kept / note.name)
+
+
+@app.post("/api/projects/<name>/edited")
+def add_edited(name):
+    """Take back a video the owner finished in DaVinci Resolve (or any editor)."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    upload = request.files.get("file")
+    ext = Path(upload.filename or "").suffix.lower() if upload else ""
+    if ext not in (".mp4", ".mov"):
+        return jsonify({"ok": False, "problems": ["Please choose the video you exported from Resolve: an MP4 or MOV file."]}), 400
+    data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
+    if (folder / "releases" / f"v{data['version']:03d}.json").is_file():
+        return jsonify({"ok": False, "problems": ["This version is published, and a published version is kept exactly as it is. "
+                                                  "Raise the version number, then add the edited video."]}), 409
+    cache_dir().mkdir(parents=True, exist_ok=True)
+    handle, temp = tempfile.mkstemp(suffix=ext, dir=cache_dir())
+    os.close(handle)
+    try:
+        upload.save(temp)
+        probe = ff.probe(Path(temp))
+        video = next((s for s in probe["streams"] if s["codec_type"] == "video"), None)
+        if video:  # a second edit of the same shape replaces the first; the first goes to trash
+            aspect = resolve_module.nearest_format(int(video["width"]), int(video["height"]), load_settings())
+            for old in resolve_module.edited(folder):
+                if old["format"] == aspect:
+                    _trash_edited(name, resolve_module.edited_dir(folder) / old["name"])
+        kept = resolve_module.take_back(folder, Path(temp), upload.filename or f"edited{ext}")
+    except (Stop, ProjectError) as stop:
+        return jsonify({"ok": False, "problems": [str(stop)]}), 400
+    except RuntimeError:
+        return jsonify({"ok": False, "problems": ["That file could not be read as a video. Export it from Resolve as MP4 or MOV and try again."]}), 400
+    except OSError as error:
+        return jsonify({"ok": False, "problems": [f"The file could not be kept: {error}"]}), 500
+    finally:
+        Path(temp).unlink(missing_ok=True)
+    return jsonify({"ok": True, "name": kept["name"], "notes": kept["notes"]})
+
+
+@app.post("/api/projects/<name>/edited/<filename>/delete")
+def delete_edited(name, filename):
+    folder = _project_dir(name)
+    chosen = next((e for e in resolve_module.edited(folder) if e["name"] == filename), None)
+    if not chosen:
+        abort(404)
+    data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
+    if (folder / "releases" / f"v{data['version']:03d}.json").is_file():
+        return jsonify({"ok": False, "problems": ["This version is published, and a published version is kept exactly as it is."]}), 409
+    try:
+        _trash_edited(name, resolve_module.edited_dir(folder) / filename)
+    except OSError:
+        return jsonify({"ok": False, "problems": ["The file is in use by another program (a player, perhaps). Close it and try again."]}), 409
+    return jsonify({"ok": True, "name": name})
+
+
+@app.get("/edited/<name>/<path:filename>")
+def edited_file(name, filename):
+    return send_from_directory(resolve_module.edited_dir(_project_dir(name)), filename, conditional=True)
+
+
 @app.get("/api/job")
 def job():
     return jsonify(JOB)
@@ -783,6 +1261,21 @@ def job():
 @app.get("/media/<name>/<path:filename>")
 def media(name, filename):
     return send_from_directory(_project_dir(name) / "renders", filename, conditional=True)
+
+
+@app.get("/media-still/<name>/<path:filename>.jpg")
+def media_still(name, filename):
+    """A still picture of a finished video, for lists: it always shows, where a video player may stay black."""
+    renders = _project_dir(name) / "renders"
+    video = renders / filename
+    if video.parent != renders or not video.is_file() or video.suffix.lower() not in media_module.VIDEO_TYPES:
+        abort(404)
+    stills = renders / ".stills"
+    picture = stills / (video.name + ".jpg")
+    if not picture.is_file() or picture.stat().st_mtime < video.stat().st_mtime:
+        stills.mkdir(exist_ok=True)
+        ff.ffmpeg(["-ss", 1, "-i", video, "-frames:v", 1, "-vf", "scale=-2:360", "-q:v", 4, picture])
+    return send_from_directory(stills, picture.name, max_age=0)
 
 
 @app.get("/asset/<name>/<path:filename>")

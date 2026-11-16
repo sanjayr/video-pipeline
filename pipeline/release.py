@@ -70,9 +70,15 @@ def release(project_dir: Path, say=print) -> dict:
     # The chosen thumbnail is published with the video; all five samples when none has been chosen.
     choice = project.get("thumbnail", {}).get("choice")
     files += [pdir / t["file"] for t in manifest.get("thumbnails", []) if choice in (None, t["number"])]
+    # Videos the owner finished in DaVinci Resolve and brought back are published beside the studio's own.
+    from . import resolve  # here, not at the top: resolve imports run, as this module does
+    finished = resolve.edited(pdir)
+    files += [resolve.edited_dir(pdir) / e["name"] for e in finished]
     assets = [{"name": f.name, "bytes": f.stat().st_size, "sha256": file_sha256(f)} for f in files]
     for asset, entry in zip(assets, manifest["deliverables"]):
         asset.update(format=entry["format"], variant=entry["variant"])
+    for asset, entry in zip(assets[len(assets) - len(finished):], finished):
+        asset.update(format=entry["format"] or "", variant="edited")
     sums = pdir / "renders" / "SHA256SUMS.txt"
     sums.write_text(checksums(assets), encoding="utf-8", newline="\n")
     uploads = [*files, sums]

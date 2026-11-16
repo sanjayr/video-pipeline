@@ -216,10 +216,38 @@
             },
             "description": "Storyboard direction; added to the description sent to the AI video model (see pipeline/project.py picture_prompt)"
           },
+          "plan": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "progression": { "type": "string", "minLength": 1 },
+              "purpose": { "type": "string", "minLength": 1 },
+              "shot": { "type": "string", "minLength": 1 },
+              "camera_angle": { "type": "string", "minLength": 1 },
+              "shot_type": { "type": "string", "minLength": 1 },
+              "composition": { "type": "string", "minLength": 1 },
+              "movement": { "type": "string", "minLength": 1 },
+              "dialogue": { "type": "string", "minLength": 1 },
+              "lower_third": { "type": "string", "minLength": 1 },
+              "prompt": { "type": "string", "minLength": 1 },
+              "sound": { "type": "string", "minLength": 1 },
+              "transition": { "type": "string", "minLength": 1 }
+            },
+            "description": "The script's notes for this scene (purpose, shot, generation prompt, sound, transition). For people; changing them never remakes a clip or a voice line"
+          },
           "notes": {
             "type": "string",
             "minLength": 1,
             "description": "Production notes for people; never sent anywhere"
+          },
+          "made_with": {
+            "enum": ["claude", "flow", "veo"],
+            "description": "What makes this scene's picture: Claude Code's animation (the default), or footage from Google Flow or Google Veo kept in visual.file"
+          },
+          "final": {
+            "type": "boolean",
+            "description": "The owner has watched this scene and approved it as final; a video with coded scenes is published only when every scene is final"
           },
           "approved": {
             "type": "boolean",
@@ -320,6 +348,10 @@
       },
       "description": "Background music you have the right to use; lowered automatically under the voice"
     },
+    "transition": {
+      "enum": ["cut", "dip"],
+      "description": "How one scene gives way to the next: a straight cut, or a quick dip through black. Timing is the same either way"
+    },
     "characters": {
       "type": "array",
       "items": {
@@ -351,6 +383,11 @@
           },
           "description": "Words for the sample thumbnails, in order; samples without an entry get words from the title, end card and narration"
         },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The owner's own thumbnail image, path relative to the project folder; used instead of the samples"
+        },
         "choice": {
           "type": "integer",
           "minimum": 1,
@@ -369,6 +406,21 @@
         }
       },
       "description": "Five sample thumbnails are drawn on every build; this chooses one and can put it in the video"
+    },
+    "script": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "string", "minLength": 1 }
+      },
+      "properties": {
+        "checklist": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      },
+      "description": "The video-wide sections of the production script (see PLAN in pipeline/writer.py). For people; nothing here changes what is built"
+    },
+    "archived": {
+      "type": "boolean",
+      "description": "Put away on the website: kept whole, but off the lists of videos being worked on"
     },
     "english_mix": {
       "type": "boolean",

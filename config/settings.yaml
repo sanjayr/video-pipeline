@@ -54,6 +54,19 @@ backup:
 
 # Paid providers. Prices are what the budget gate uses, so keep them current.
 providers:
+  # The built-in voice: the Kokoro speech model, run on this computer. Free; English and Hindi only.
+  # Voice names: first letter a = American, b = British, h = Hindi; second letter f = woman, m = man.
+  kokoro:
+    python: D:/_cache/kokoro/venv/Scripts/python.exe
+    model: D:/_cache/kokoro/kokoro-v1.0.onnx
+    voices: D:/_cache/kokoro/voices-v1.0.bin
+    languages:                      # the first voice listed is used when a video has not chosen one
+      en-IN:
+        code: en-us
+        voices: [af_heart, af_bella, af_nicole, af_sarah, am_michael, am_adam, am_eric, bf_emma, bf_isabella, bm_george, bm_daniel]
+      hi-IN:
+        code: hi
+        voices: [hf_alpha, hf_beta, hm_omega, hm_psi]
   sarvam:
     max_chars: 2500                 # per request (one scene)
     inr_per_10k_chars:              # pay-as-you-go, excluding GST (Nov 2026)
@@ -124,6 +137,9 @@ providers:
   flow:
     image_model: nano-banana-2      # or nano-banana-pro (better, slower), nano-banana-2-lite
     image_style: "Cinematic, photorealistic still frame, natural light. No text, captions, logos or watermarks in the picture."
+    footage:                        # the Scenes step's "Made with" choices: which Flow video model each one uses
+      flow: omni-flash              # Google Flow's own model: any whole length from 3 to 15 s
+      veo: veo-3.1-fast             # Google Veo: always 8 s. veo-3.1-lite is cheaper, veo-3.1-quality costs far more
     models: [omni-flash]            # video models offered; omni-flash makes any whole length from 3 to 15 s
     resolution: 720p
     min_seconds: 3
@@ -164,12 +180,17 @@ graphics:
   end_card:
     seconds: 3
     fade: 0.4
+  transition_seconds: 0.2   # each half of a "dip" transition: fade out of one scene, fade into the next
   brand:                    # default end card colours; a project can override them
     background: "#0b0d1a"
     accent: "#7c5cff"
     text: "#ffffff"
 
 # Sample thumbnails, drawn on every build in the video's first shape (16:9 when the video has it).
+film:                               # coded scenes: Claude Code writes each scene's animation (pipeline/film.py)
+  model: opus                       # the Claude model that writes scenes; "sonnet" is cheaper and plainer
+  minutes: 25                       # the longest one scene may take before it is stopped
+
 thumbnails:
   short_side: 720         # 1280x720 for 16:9, the size YouTube asks for
   jpeg_quality: 90

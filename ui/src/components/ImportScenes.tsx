@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { api, type DraftScript } from "@/lib/api"
 
 /** The request to paste into NotebookLM. Its answer comes back in a layout the studio reads exactly. */
-function notebookPrompt(languageName: string) {
+export function notebookPrompt(languageName: string) {
   return `Using my sources, write the script for a short video of about 60 seconds, narrated in ${languageName}.
 Reply in exactly this layout and nothing else. No headings, no notes, no table.
 

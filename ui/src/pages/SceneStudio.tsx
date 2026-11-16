@@ -24,7 +24,7 @@ export function SceneStudio({ name, scene }: { name: string | null; scene?: stri
 }
 
 function takeLabel(take: SceneTake) {
-  return take.provider === "file" ? "Your file" : `Take ${take.take ?? 1}`
+  return take.provider === "file" ? "Your file" : `Attempt ${take.take ?? 1}`
 }
 
 function TakeVideo({ take, controls, className }: { take: SceneTake; controls?: boolean; className?: string }) {
@@ -43,7 +43,7 @@ function TakeVideo({ take, controls, className }: { take: SceneTake; controls?: 
 
 function Studio({ name, wanted }: { name: string; wanted?: string }) {
   const { state, job, watch } = useStudio()
-  const { details, draft, clips, images, portraits, unsaved, saving, missing, setScene, setProject, save } = useProjectDraft(name)
+  const { details, draft, clips, images, portraits, unsaved, saving, problem, undo, redo, missing, setScene, setProject, save } = useProjectDraft(name)
   const [uploading, setUploading] = useState(false)
   const [previewKey, setPreviewKey] = useState<string | null>(null)
   const [imageKey, setImageKey] = useState<string | null>(null)
@@ -166,7 +166,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
         name={name}
         projectTitle={draft.title}
         unsaved={unsaved}
-        saving={saving}
+        saving={saving} problem={problem} undo={undo} redo={redo}
         busy={busy}
         onSave={() => void save()}
       >
@@ -234,7 +234,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
             >
               {shownImage ? (
                 <>
-                  <img src={`/image/${shownImage.key}.jpg`} alt={`Image take ${shownImage.take} for scene ${index + 1}`} className="aspect-video w-full rounded-lg bg-media object-contain" />
+                  <img src={`/image/${shownImage.key}.jpg`} alt={`Image ${shownImage.take} for scene ${index + 1}`} className="aspect-video w-full rounded-lg bg-media object-contain" />
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                     <p className="font-mono text-xs text-muted-foreground">
                       Image {shownImage.take} · {shownImage.model} · {day(shownImage.created)}
@@ -328,7 +328,15 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
             {kind !== "ai" ? (
               <>
                 <ScenePicture project={name} scene={scene} controls className="rounded-lg" />
-                <p className="mt-3 text-sm text-muted-foreground">
+                {scene.visual.design?.code && (
+                  <p className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                    This scene is an animation. Watch it, ask for a change or approve it on the Scenes step.
+                    <Button asChild size="sm">
+                      <a href={`#make/${name}/scenes`}>Open the Scenes step</a>
+                    </Button>
+                  </p>
+                )}
+                <p className={cn("mt-3 text-sm text-muted-foreground", scene.visual.design?.code && "hidden")}>
                   This scene uses {kind === "file" ? "your own image or video" : "a designed scene"}, so there is no AI clip to make. To use an AI clip
                   instead, choose "Describe it" for this scene in the{" "}
                   <a href={`#storyboard/${name}/${scene.id}`} className="text-primary-soft underline underline-offset-2">
@@ -365,7 +373,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                   </Badge>
                 ) : preview.same && !edited ? (
                   <Button size="sm" disabled={busy || locked} onClick={() => void useTake(preview)}>
-                    <Check /> Use this take
+                    <Check /> Use this attempt
                   </Button>
                 ) : (
                   <Badge className={tone.muted}>From an earlier description</Badge>
@@ -381,7 +389,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
           </Column>
 
           {kind === "ai" && (
-            <Column icon={History} title="Takes" action={<span className="font-mono text-xs text-muted-foreground">{takes.length}</span>}>
+            <Column icon={History} title="Attempts" action={<span className="font-mono text-xs text-muted-foreground">{takes.length}</span>}>
               {takes.length ? (
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
                   {takes.map((take) => (
@@ -506,7 +514,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
             <>
               <Button size="lg" className="mt-4 w-full" disabled={busy || locked || !scene.visual.prompt?.trim() || (imageFirst && !approvedFile)} onClick={() => void generate()}>
                 {job.running && mine && job.action === "clips" ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
-                {imageFirst ? (inUse && !edited ? "Make another clip from the image" : "Turn the approved image into a clip") : inUse && !edited ? "Generate another take" : "Generate clip"}
+                {imageFirst ? (inUse && !edited ? "Make another clip from the image" : "Turn the approved image into a clip") : inUse && !edited ? "Generate another attempt" : "Generate clip"}
               </Button>
               <p className="mt-2 text-[0.82rem] text-muted-foreground">
                 {imageFirst
@@ -516,7 +524,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                   : paid
                     ? "You are shown the cost and asked to approve before anything is spent. "
                     : "The free test option draws a colour card instead of a real clip. "}
-                Earlier takes are kept, and any other scene that {imageFirst ? "has an approved image but" : "has"} no clip yet is made in the same run.
+                Earlier attempts are kept, and any other scene that {imageFirst ? "has an approved image but" : "has"} no clip yet is made in the same run.
               </p>
               {edited && takes.length > 0 && (
                 <p className="mt-3 flex items-start gap-2 text-[0.82rem] text-warning">

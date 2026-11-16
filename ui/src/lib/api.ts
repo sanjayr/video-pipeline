@@ -1,9 +1,10 @@
+import type { ScenePlan, ScriptPlan } from "./script"
 // The contract with pipeline/web.py. Nothing here changes what the back end receives.
 
 export type Status = "Draft" | "Built" | "Released"
 /** "clips" is Scene Studio's run (up to and including the pictures); "voice" is Voice Studio's (the voice lines only). Neither makes finished files. */
 /** "backup", "backup-check" and "sync" are about the whole studio, not one video: their job's project is STUDIO. */
-export type JobAction = "build" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
+export type JobAction = "build" | "animate" | "footage" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
 export const STUDIO = "studio"
 
 export interface ProjectSummary {
@@ -16,6 +17,10 @@ export interface ProjectSummary {
   scenes: number
   status: Status
   modified: number
+  /** The one thing this video is waiting for, and the step of the guided path it belongs to. */
+  next: { text: string; step: string }
+  /** Put away: kept whole, but off the lists of videos being worked on. */
+  archived?: boolean
 }
 
 export interface ReleaseAsset {
@@ -48,12 +53,18 @@ export interface Job {
   status: "idle" | "running" | "done" | "stopped" | "failed"
   message: string
   code?: number
+  /** When the job started, in seconds since 1970 (0 when nothing has run). */
+  began?: number
 }
 
 export interface AppState {
   projects: ProjectSummary[]
+  /** Videos put away: kept whole, shown only in the Videos page's Archived group. */
+  archived: ProjectSummary[]
+  /** Videos deleted on the website. Their folders are kept in trash/ and can be put back. */
+  deleted: { id: string; title: string; deleted: number }[]
   releases: Release[]
-  integrations: { sarvam: boolean; fal: boolean; github: boolean }
+  integrations: { sarvam: boolean; fal: boolean; github: boolean; flow: boolean }
   repo: string
   unpushed: boolean
   storage: { cache: number; free: number; total: number }
@@ -70,6 +81,8 @@ export interface AppState {
     timing: { fps: number; voice_pad: number; end_card_seconds: number; opening_seconds: number; music_db: number }
     /** Pixel size of each format, as [width, height]. */
     sizes: Record<string, [number, number]> & { whatsapp_short_side: number }
+    /** The built-in voice's speakers for each language it can speak; empty when it is not installed on this computer. */
+    builtin_voices: Record<string, string[]>
     /** Sarvam speaker names for each voice model. */
     speakers: Record<string, string[]>
     /** Sarvam voice controls: [lowest, highest, Sarvam's default]. */
@@ -106,6 +119,8 @@ export interface Design {
   note?: string
   image?: string
   caption?: string
+  /** The scene's own animation, written by Claude Code: its file in the project, such as film/s01.tsx. */
+  code?: string
 }
 
 export interface Scene {
@@ -127,6 +142,12 @@ export interface Scene {
   direction?: Direction
   /** Production notes, for people only. */
   notes?: string
+  /** The script's notes for this scene: purpose, shot, generation prompt, sound, transition. For people only. */
+  plan?: ScenePlan
+  /** What makes the scene's picture: Claude Code's animation (the default), or footage from Google Flow or Veo. */
+  made_with?: "claude" | "flow" | "veo"
+  /** The owner has watched this scene's animation and approved it as final. */
+  final?: boolean
   /** Approved in the Storyboard: the scene is locked against edits until it is unlocked. */
   approved?: boolean
   [extra: string]: unknown
@@ -313,6 +334,8 @@ export interface BrandKit {
   logo: string | null
   colours: Brand
   end_card: Partial<EndCard>
+  /** The brand in words (tagline, what it does, audience, tone, fonts, palette): given to the script writer. */
+  guidelines?: Record<string, string>
 }
 
 /** The project as the form holds it: optional lists and groups are always present. */
@@ -336,10 +359,14 @@ export interface Project {
   picture: Provider
   pronunciation: Record<string, string>
   scenes: Scene[]
+  /** How one scene gives way to the next: a straight cut (the default) or a quick dip through black. */
+  transition?: "cut" | "dip"
   /** People who recur in the video. Google Flow makes each one once; scenes then cast them by name. */
   characters?: Character[]
   /** The sample thumbnails' own words, which sample is chosen, and whether it opens the video. */
-  thumbnail?: { texts?: ThumbnailText[]; choice?: number; in_video?: boolean; seconds?: number }
+  thumbnail?: { texts?: ThumbnailText[]; choice?: number; in_video?: boolean; seconds?: number; file?: string }
+  /** The video-wide sections of the production script. For people; nothing here changes what is built. */
+  script?: ScriptPlan
   /** Background music: a file in the project's assets and how loud it plays (decibels, 0 is full volume). */
   music?: { file: string; volume_db?: number }
 }
@@ -399,13 +426,26 @@ export type UploadResult = { ok: true; file: string; kind: "image" | "video" | "
 /** A script drafted by Claude from a brief. Nothing is saved until the owner uses it and presses Save. */
 export interface DraftScript {
   title: string
-  scenes: { id: string; narration: string; visual: { prompt: string } }[]
+  scenes: { id: string; narration: string; visual: { prompt: string; design?: Design }; tts_text?: string; plan?: ScenePlan }[]
   pronunciation: Record<string, string>
+  /** Only from a full script: the video-wide sections, the colours it chose, and how scenes change. */
+  plan?: ScriptPlan
+  colours?: Brand
+  transition?: "cut" | "dip"
   /** Only from an import: the people the pasted text describes. */
   characters?: Character[]
   /** Only from an import: "read" when the text was in the studio's own layout, "claude" when Claude Code sorted it out. */
   how?: "read" | "claude"
 }
+/** One piece of source material, read into plain text: a document, a YouTube video's captions, a Drive file, a web page. */
+export interface Source {
+  name: string
+  kind: string
+  text: string
+  chars: number
+  link?: string
+}
+export type SourceResult = { ok: true; source: Source } | { ok: false; problems: string[] }
 export type WriteResult = { ok: true; script: DraftScript } | { ok: false; problems: string[] }
 /** A designed scene suggested by Claude from one scene's narration. Nothing is saved until the owner presses Save. */
 export type DesignResult = { ok: true; design: Design } | { ok: false; problems: string[] }
@@ -498,7 +538,70 @@ function upload(
   })
 }
 
+/** One format's DaVinci Resolve timeline folder: made or not, and whether it matches the last build. */
+export interface ResolvePackage {
+  format: string
+  made: string | null
+  current: boolean
+  timeline: string | null
+  folder: string | null
+}
+
+/** A video finished in Resolve and brought back. */
+export interface EditedFile {
+  name: string
+  bytes: number
+  added: string
+  format: string | null
+  width: number | null
+  height: number | null
+  seconds: number | null
+  notes: string[] | null
+}
+
+export interface ResolveState {
+  installed: boolean
+  packages: ResolvePackage[]
+  edited: EditedFile[]
+}
+
+export type EditedResult = { ok: true; name: string; notes: string[] } | { ok: false; problems: string[] }
+
+/** Sends back the video exported from Resolve, reporting how much has gone up (0 to 100). */
+function addEdited(name: string, file: File, onProgress: (percent: number) => void): Promise<EditedResult> {
+  return new Promise((resolve) => {
+    const fail = (problem: string) => resolve({ ok: false, problems: [problem] })
+    const request = new XMLHttpRequest()
+    request.open("POST", `/api/projects/${encodeURIComponent(name)}/edited`)
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total) onProgress(Math.round((event.loaded / event.total) * 100))
+    }
+    request.onerror = () => fail("Cannot reach the studio. Is the Knobly Studio window still open?")
+    request.onload = () => {
+      try {
+        const result = JSON.parse(request.responseText) as EditedResult
+        if (result && typeof result.ok === "boolean") return resolve(result)
+      } catch {
+        /* not JSON: explained below */
+      }
+      if (request.status === 413) fail("That file is too large. The limit is 600 MB; export it from Resolve at a lower quality setting.")
+      else fail(`The studio answered with an error (${request.status}). Check the black window that started it.`)
+    }
+    const form = new FormData()
+    form.append("file", file)
+    request.send(form)
+  })
+}
+
 export const api = {
+  /** DaVinci Resolve hand-off for one video. */
+  resolve: (name: string) => call<ResolveState>(`/api/projects/${encodeURIComponent(name)}/resolve`),
+  /** Writes the Resolve timeline folders from the last build. */
+  makeResolve: (name: string) => post(`/api/projects/${encodeURIComponent(name)}/resolve`, {}),
+  /** Shows a timeline's folder on this computer and starts Resolve when it is installed (`name` says which happened). */
+  openResolve: (name: string, format: string) => post(`/api/projects/${encodeURIComponent(name)}/resolve/open`, { format }),
+  addEdited,
+  removeEdited: (name: string, file: string) => post(`/api/projects/${encodeURIComponent(name)}/edited/${encodeURIComponent(file)}/delete`, {}),
   state: () => call<AppState>("/api/state"),
   project: (name: string) => call<ProjectDetails>(`/api/projects/${encodeURIComponent(name)}`),
   job: () => call<Job>("/api/job"),
@@ -518,6 +621,8 @@ export const api = {
   /** Starts making characters in Google Flow: the ones named, or every one not made yet. */
   makeCharacters: (name: string, names: string[] | null) =>
     post(`/api/projects/${encodeURIComponent(name)}/characters`, names ? { names } : {}),
+  /** Whether Google Flow can generate right now. Takes a second or two. */
+  flow: () => call<FlowStatus>("/api/flow"),
   library: () => call<{ assets: Asset[] }>("/api/library"),
   /** `flow` also asks Google Flow how it stands, which takes a second or two. */
   system: (flow = false) => call<System>("/api/system" + (flow ? "?flow=1" : "")),
@@ -534,14 +639,80 @@ export const api = {
     post<{ ok: true; file: string }>(`/api/projects/${encodeURIComponent(name)}/still`, { key }),
   timeline: (name: string) => call<BuiltTimeline>(`/api/projects/${encodeURIComponent(name)}/timeline`),
   saveDictionary: (words: Record<string, string>) => post("/api/dictionary", { words }),
+  /** Has Claude Code write one scene's animation ("all": every scene without one), or change it as `note` asks. */
+  animate: (name: string, scene: string, note: string) => post(`/api/projects/${encodeURIComponent(name)}/animate`, { scene, note }),
+  /** Makes one scene's clip with Google Flow or Google Veo; `prompt` replaces the scene's description first. */
+  footage: (name: string, scene: string, maker: "flow" | "veo", prompt: string) =>
+    post(`/api/projects/${encodeURIComponent(name)}/footage`, { scene, maker, prompt }),
+  /** Gives the video its brand logo or its own thumbnail image; `file` null takes it away. */
+  picture: async (name: string, what: "logo" | "thumbnail", file: File | null): Promise<Result> => {
+    try {
+      const form = new FormData()
+      form.append("what", what)
+      if (file) form.append("file", file)
+      const response = await fetch(`/api/projects/${encodeURIComponent(name)}/picture`, { method: "POST", body: form })
+      const result = (await response.json()) as Result
+      return typeof result?.ok === "boolean" ? result : { ok: false, problems: [NOT_UNDERSTOOD] }
+    } catch {
+      return { ok: false, problems: ["Cannot reach the studio. Is the Knobly Studio window still open?"] }
+    }
+  },
+  /** Puts a video away (or brings it back). It is kept whole. */
+  archive: (name: string, archived: boolean) => post(`/api/projects/${encodeURIComponent(name)}/archive`, { archived }),
+  /** Moves a video to the trash folder; `id` in the answer puts it back with `restore`. */
+  remove: (name: string) => post(`/api/projects/${encodeURIComponent(name)}/delete`, {}),
+  /** Removes one finished file: the video stops making that format (or WhatsApp version). The file goes to the trash folder. */
+  removeFile: (name: string, file: string) => post(`/api/projects/${encodeURIComponent(name)}/files/${encodeURIComponent(file)}/delete`, {}),
+  restore: (id: string) => post(`/api/deleted/${encodeURIComponent(id)}/restore`, {}),
   save: (name: string | null, project: unknown, logoData: string | null) =>
     post("/api/projects", { name, project, logo_data: logoData }),
-  saveBrand: (id: string | null, brand: Pick<BrandKit, "name" | "colours" | "end_card">, logoData: string | null) =>
+  /** Works out a brand kit from a website address or a screenshot of the site. About half a minute; saves nothing. */
+  suggestBrand: async (from: File | string): Promise<{ ok: true; kit: Pick<BrandKit, "name" | "colours" | "end_card" | "guidelines">; logo: string | null } | { ok: false; problems: string[] }> => {
+    try {
+      const form = new FormData()
+      if (typeof from !== "string") form.append("file", from)
+      const response = await fetch("/api/brands/suggest", typeof from === "string"
+        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ link: from }) }
+        : { method: "POST", body: form })
+      const result = await response.json()
+      return typeof result?.ok === "boolean" ? result : { ok: false, problems: [NOT_UNDERSTOOD] }
+    } catch {
+      return { ok: false, problems: ["Cannot reach the studio. Is the Knobly Studio window still open?"] }
+    }
+  },
+  saveBrand: (id: string | null, brand: Pick<BrandKit, "name" | "colours" | "end_card" | "guidelines">, logoData: string | null) =>
     post("/api/brands", { ...(id ? { id } : {}), brand, logo_data: logoData }),
   upload,
   /** Asks Claude Code on this computer for a script. Takes 10 to 60 seconds; saves and spends nothing. */
-  write: async (brief: string, language: string, seconds: number): Promise<WriteResult> => {
-    const result = await post<WriteResult>("/api/write", { brief, language, seconds })
+  /** `designed` asks for a detailed script: instructions and an on-screen design for every scene, with no footage needed. */
+  /** Asks Claude Code to suggest answers to the New video questions from what the video is about. Saves nothing. */
+  suggest: (brief: string, sources: { name: string; text: string }[], choices: Record<string, string[]>) =>
+    post<{ ok: true; answers: Record<string, string> }>("/api/suggest", { brief, sources, choices }),
+  /** Reads one piece of source material: a document from this computer, or a YouTube, Google Drive or web link. Saves nothing. */
+  source: async (from: File | string): Promise<SourceResult> => {
+    try {
+      const form = new FormData()
+      if (typeof from !== "string") form.append("file", from)
+      const response = await fetch("/api/source", typeof from === "string"
+        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ link: from }) }
+        : { method: "POST", body: form })
+      const result = (await response.json()) as SourceResult
+      return typeof result?.ok === "boolean" ? result : { ok: false, problems: [NOT_UNDERSTOOD] }
+    } catch {
+      return { ok: false, problems: ["Cannot reach the studio. Is the Knobly Studio window still open?"] }
+    }
+  },
+  write: async (
+    brief: string,
+    language: string,
+    seconds: number,
+    designed = false,
+    sources: { name: string; text: string }[] = [],
+    /** What the owner answered when asked (label -> answer), and how long each scene should be. */
+    answers: Record<string, string> = {},
+    sceneSeconds = 10,
+  ): Promise<WriteResult> => {
+    const result = await post<WriteResult>("/api/write", { brief, language, seconds, designed, sources, answers, scene_seconds: sceneSeconds })
     if (result.ok && !Array.isArray(result.script?.scenes))
       return { ok: false, problems: [NOT_UNDERSTOOD] }
     return result

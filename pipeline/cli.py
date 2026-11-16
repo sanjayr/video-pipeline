@@ -64,6 +64,14 @@ def verify_release(project):
 
 
 @main.command()
+@PROJECT
+def resolve(project):
+    """Write a DaVinci Resolve timeline (resolve/<format>/) from the last build of this video."""
+    from . import resolve as resolve_module
+    _guarded(lambda: resolve_module.package(project, say=click.echo))
+
+
+@main.command()
 def catalogue():
     """Rebuild CATALOGUE.md from the release records."""
     click.echo(f"catalogue {release_module.write_catalogue()} releases listed in CATALOGUE.md")

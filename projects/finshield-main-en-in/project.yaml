@@ -1,0 +1,219 @@
+brand:
+  accent: '#2EE6A6'
+  background: '#0B1F3A'
+  text: '#FFFFFF'
+budget:
+  inr: 0
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 16x9
+- 9x16
+language: en-IN
+picture:
+  model: card
+  provider: dryrun
+product: finshield
+scenes:
+- final: true
+  id: s01
+  narration: Your phone buzzes at midnight. A payment you never made. By the time you notice, the money is already gone, and nobody warned you.
+  plan:
+    title: Midnight Buzz
+    purpose: Hook the viewer with a relatable moment of worry.
+    progression: The headline fades in word by word, then the subline appears and the key word glows.
+    camera_angle: Top down
+    shot_type: Close-up
+    composition: A phone lies on a bedside table, lit by its own screen, with the rest of the frame dark.
+    movement: Slow push-in
+    prompt: Top-down close-up of a smartphone lighting up on a dark bedside table at night, cool blue glow, deep navy shadows, subtle mint green highlight, cinematic and tense, shallow depth of field, no text, no logos.
+    sound: A phone vibrating on wood, with a low, uneasy synth hum underneath.
+    transition: Straight cut to the next scene as the hum fades.
+  visual:
+    design:
+      template: title
+      headline: A payment you never made
+      subline: And nobody warned you
+      code: film/s01.tsx
+    prompt: The headline 'A payment you never made' appears first, with 'never made' in the accent colour. The subline 'And nobody warned you' follows. The voice is low and tense, with a slow pace.
+- id: s02
+  narration: For salaried people, every rupee is hard earned. Yet suspicious payments hide in plain sight, across many accounts, and checking each one is exhausting.
+  plan:
+    title: Every Rupee Counts
+    purpose: 'Name the pain: the money matters and the watching is tiring.'
+    progression: The heading appears, then three points arrive one after another, each slightly dimmer than the last.
+    camera_angle: Eye level
+    shot_type: Medium
+    composition: A professional sits at a desk with a laptop and a pile of statements, centred in the frame.
+    movement: Slow drift to the right
+    prompt: Eye-level medium shot of a tired salaried professional in their thirties at a tidy desk, reviewing several bank statements and a laptop, cool low-key lighting, navy and mint palette, realistic, no text, no logos.
+    sound: Quiet keyboard taps and paper rustling, with a muted low pulse.
+    transition: Cut as the pulse lifts into a brighter tone.
+  visual:
+    design:
+      template: bullets
+      heading: Hard-earned money
+      items:
+      - Many accounts
+      - Easy to miss
+      - Tiring to check
+      code: film/s02.tsx
+    prompt: The heading 'Hard-earned money' appears, then the points 'Many accounts', 'Easy to miss' and 'Tiring to check' follow in order. 'Easy to miss' takes the accent colour. The voice stays serious with a steady pace.
+  final: true
+- id: s03
+  narration: Meet FinShield, the app that warns you about suspicious payments. It watches every account you have, all day, so you do not have to.
+  plan:
+    title: Meet FinShield
+    purpose: Introduce FinShield as the answer to the problem.
+    progression: The name appears with a glow, then the subline fades in beneath it.
+    camera_angle: Eye level
+    shot_type: Medium close-up
+    composition: A hand holds a phone at the centre of the frame, with a soft mint glow on its screen.
+    movement: Gentle push-in
+    prompt: Eye-level medium close-up of a hand holding a smartphone in soft warm daylight, a calm mint green glow on the screen, navy background tones, clean and modern, reassuring mood, no text, no logos.
+    sound: A soft chime as the music opens into a warm synth pad.
+    transition: Cut on the beat into the next scene.
+  visual:
+    design:
+      template: title
+      headline: Meet FinShield
+      subline: It watches every account
+      code: film/s03.tsx
+    prompt: The headline 'Meet FinShield' appears in large type, with 'FinShield' in the accent colour. The subline 'It watches every account' follows. The voice brightens and turns confident.
+- id: s04
+  narration: The moment something looks wrong, FinShield alerts you within seconds. You see the payment, the amount, and the chance to act right away.
+  plan:
+    title: Alerts In Seconds
+    purpose: Show that alerts are fast and give the viewer time to act.
+    progression: The heading appears, then each point slides in with a soft pop as the voice names it.
+    camera_angle: Eye level
+    shot_type: Close-up
+    composition: A phone screen shows a warning card in the lower half of the frame, with the person's face softly blurred behind it.
+    movement: Static
+    prompt: Eye-level close-up of a person glancing at a smartphone that has just received a warning, soft warm light, navy and mint colour accents, sharp and modern, no text, no logos.
+    sound: A crisp notification ping with a light rhythmic pulse beneath it.
+    transition: Cut as the rhythm builds towards the key moment.
+  visual:
+    design:
+      template: bullets
+      heading: Alerts within seconds
+      items:
+      - See the payment
+      - See the amount
+      - Act right away
+    prompt: The heading 'Alerts within seconds' appears, followed by 'See the payment', 'See the amount' and 'Act right away'. 'Within seconds' is in the accent colour. The voice is brisk and clear.
+- id: s05
+  narration: Not your payment? Tap once, and your card is frozen. One tap. No calls, no queues, no waiting on hold while the damage grows. Just calm control.
+  plan:
+    title: One Tap Freeze
+    purpose: 'Deliver the turning point: one tap stops the problem.'
+    progression: The number appears large with a pop, then the label and note fade in beneath it.
+    camera_angle: Top down
+    shot_type: Close-up
+    composition: A thumb presses the phone screen at the centre of the frame, with a payment card beside it.
+    movement: Quick push-in on the tap
+    prompt: Top-down close-up of a thumb tapping a smartphone screen next to a payment card on a clean surface, soft mint glow spreading from the screen, navy tones, crisp and modern, no text, no logos.
+    sound: A satisfying click and a short icy shimmer as the card freezes.
+    transition: Cut as the music resolves into a warm chord.
+  visual:
+    design:
+      template: stat
+      value: 1 tap
+      label: To freeze your card
+      note: Calm control
+    prompt: The big number '1 tap' appears with the label 'To freeze your card' and the note 'Calm control'. The accent colour is on '1 tap'. The voice is firm and relieved, with a short pause after 'One tap'.
+- id: s06
+  narration: Stay a step ahead of every suspicious payment. FinShield watches, warns, and freezes your card with one tap. Download FinShield today.
+  plan:
+    title: Download FinShield Today
+    purpose: Close with the key message and a clear call to action.
+    progression: The headline fades in, the subline appears beneath it, and the name holds with a gentle glow at the end.
+    camera_angle: Eye level
+    shot_type: Wide
+    composition: A relaxed professional stands in soft daylight, looking at a phone with a calm smile, centred in the frame.
+    movement: Slow pull-back
+    prompt: Eye-level wide shot of a relaxed salaried professional in their thirties standing by a window in soft warm daylight, glancing at a smartphone with a calm smile, navy and mint colour accents, reassuring and modern, no text, no logos.
+    sound: A warm, resolved final chord with a soft, light chime.
+    transition: The picture holds on the name, then fades out with the music tail.
+  visual:
+    design:
+      template: title
+      headline: Download FinShield today
+      subline: Watches. Warns. Freezes.
+    prompt: The headline 'Download FinShield today' appears, with 'FinShield' in the accent colour. The subline 'Watches. Warns. Freezes.' follows. The voice is warm, confident and welcoming, and the last line is slow and clear.
+schema_version: 1
+script:
+  overview:
+    objective: Make salaried city dwellers want to download FinShield by showing that it warns them about suspicious payments and lets them freeze a card in one tap.
+    audience: Salaried people in Indian cities, aged 25 to 45.
+    category: Advertisement
+    platform: Social media and app store promo, in 16:9 with vertical and square versions.
+  creative:
+    concept: 'A late-night buzz becomes calm control: the problem is shown first, then FinShield appears as the quiet guard that watches, warns and freezes.'
+    theme: Protection and peace of mind in everyday money life.
+    storytelling: 'Problem and solution: open with the worry of an unnoticed bad payment, then present FinShield''s three abilities and close on a call to action.'
+    mood: Tense at first, then calm, confident and reassuring.
+  messaging:
+    pain_points: Suspicious payments go unnoticed until the money is gone, and keeping watch over several accounts is tiring.
+    key_message: FinShield watches every account, alerts you within seconds and freezes a card with one tap.
+    talking_points: Warns about suspicious payments; watches every account; alerts within seconds; one-tap card freeze.
+    cta: Download FinShield today.
+  story:
+    hook: A phone buzzes at midnight with a payment you never made.
+    beginning: Hard-earned money is at risk, and checking every account is exhausting.
+    middle: FinShield is introduced as the app that watches every account and alerts within seconds.
+    climax: One tap freezes the card and stops the damage.
+    ending: The viewer is reminded they can stay a step ahead of every suspicious payment.
+    conclusion: A clear call to download FinShield today.
+  style:
+    video_style: Clean, modern animated typography on a plain dark background, with confident and minimal motion.
+    palette: Deep navy background (#0B1F3A), bright mint-green accent (#2EE6A6), white text (#FFFFFF).
+    lighting: Flat and even for the designed scenes; for later footage, a cool low-key night look that shifts to soft, warm daylight.
+    camera: Static and locked-off for the designed scenes; for later footage, slow pushes and steady handheld.
+    textures: Smooth matte surfaces and a faint soft glow on the accent colour.
+    references: Modern fintech app launch films and bold kinetic-typography ads.
+  audio:
+    genre: Light electronic with a pulsing pop feel.
+    mood: Uneasy at first, then uplifting and assured.
+    bpm: '100'
+    instruments: Soft synth pad, muted bass pulse, light percussion and gentle plucks.
+    progression: Sparse low pulse in the problem scenes, building to a warm, full groove at the solution and ending on a clean resolved chord.
+    ambience: Faint room tone and the soft buzz of a phone early on, fading out once FinShield appears.
+    transitions: Short riser into each new idea, a soft click on the freeze moment, and a gentle tail at the end.
+  voiceover:
+    voice: Warm, clear and trustworthy narrator.
+    gender: Female
+    age: Around 30 to 35
+    accent: Neutral Indian English (en-IN)
+    delivery: Concerned in the first two scenes, then confident and reassuring, closing with a friendly invitation.
+    pacing: Moderate, about 140 characters in ten seconds, with short pauses between sentences.
+  consistency:
+    characters: No fixed characters in the designed version; later footage would use one salaried urban professional in their thirties.
+    products: The FinShield app, shown only in the same navy and mint look throughout.
+    locations: A modern city home and a city commute for any later footage.
+    props: A smartphone and a payment card, always the same design.
+    logos: The FinShield name set in the same bold typeface and mint accent in every scene.
+  editing:
+    cuts: Straight cuts between scenes, with no dips, kept clean and quick.
+    pacing: Steady ten-second scenes, a slower and tenser start, then a brighter, faster feel from scene three.
+    effects: Text fades and slides in, with a soft glow pulse on the accent word and a small pop on the number.
+    overlays: Burned-in captions of the narration and the FinShield name on the closing scene.
+    typography: One bold sans-serif family, white for text and mint for the key word in each scene.
+    continuity: The same palette, type and motion style in every scene, with the mint accent used only for the key idea.
+  checklist:
+  - 'Continuity: the navy background, mint accent and white text are identical in all six scenes.'
+  - 'Audio: the voice-over is clear and louder than the music in every scene.'
+  - 'Audio: the music builds from tense to uplifting and ends cleanly on the last word.'
+  - 'Branding: FinShield is spelled the same in every scene and the final call to action is clearly visible.'
+  - 'Spelling: check the exact words FinShield, suspicious, frozen, within seconds and Download.'
+  - 'Resolution: the video exports sharp at 1920x1080 for 16:9, with the vertical and square versions in the same sharpness.'
+  - 'Continuity: the captions match the narration word for word and stay inside the safe area.'
+  - 'Branding: the closing scene holds the FinShield name long enough to read.'
+title: 'FinShield: Stay a Step Ahead'
+version: 1
+voice:
+  model: kokoro-v1
+  provider: kokoro

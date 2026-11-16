@@ -3,7 +3,8 @@ import { Easing, interpolate } from "remotion"
 export type Brand = { background: string; accent: string; text: string }
 
 export type Job = {
-  template: "title" | "bullets" | "stat" | "screenshot"
+  /** "coded" is a scene written for one video (see Film.tsx); the others are the built-in layouts. */
+  template: "title" | "bullets" | "stat" | "screenshot" | "coded"
   props: Record<string, unknown>
   width: number
   height: number

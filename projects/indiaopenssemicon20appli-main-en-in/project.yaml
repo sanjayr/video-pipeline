@@ -1,0 +1,227 @@
+brand:
+  accent: '#C87533'
+  background: '#0B1F3A'
+  text: '#FFFFFF'
+budget:
+  inr: 0
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 16x9
+- 9x16
+language: en-IN
+picture:
+  model: card
+  provider: dryrun
+product: indiaopenssemicon20appli
+pronunciation:
+  Semicon: Semi con
+  crore: crore
+scenes:
+- final: true
+  id: s01
+  narration: India's chip push just opened its doors to chemical suppliers. Under Semicon 2.0, the firms that feed chip factories can now apply.
+  plan:
+    title: The Door Opens
+    purpose: Hook the viewer with the news and introduce Semicon 2.0.
+    progression: The headline slides in line by line, then the copper subline fades in beneath it.
+    camera_angle: Eye level
+    shot_type: Wide
+    composition: Large door-like opening of light centred in a dark fab corridor, with space above for text.
+    movement: Slow push in
+    prompt: Wide eye-level shot of a clean, modern semiconductor facility corridor in deep navy tones, a bright doorway at the far end opening to warm copper light, polished floor reflections, cinematic editorial style, soft cool lighting with copper highlights, no people, no text, no logos.
+    sound: Soft rising synth swell with a light door-opening whoosh.
+    transition: Straight cut to the next scene.
+  visual:
+    design:
+      template: title
+      headline: Semicon 2.0 opens its doors
+      subline: Chemical suppliers can now apply
+      code: film/s01.tsx
+    prompt: Show the headline 'Semicon 2.0 opens its doors' with 'doors' in copper, then fade in the subline 'Chemical suppliers can now apply'. The pace is brisk and the voice is confident and clear.
+- final: true
+  id: s02
+  narration: A chip factory is only as strong as its suppliers. Machines and materials must arrive on time, every time, or production stalls.
+  plan:
+    title: The Supply Problem
+    purpose: 'Set up the problem: factories depend on reliable supply.'
+    progression: The heading appears, then each point slides in one by one.
+    camera_angle: Top down
+    shot_type: Medium
+    composition: Production line seen from above, with a single broken gap in the line at the centre.
+    movement: Slow lateral slide
+    prompt: Top-down medium shot of a semiconductor production line in navy and steel tones, one visible empty gap in the line of wafer carriers, copper accent light along the edges, clean editorial style, no people, no text, no logos.
+    sound: Low steady hum with a single muted tick marking the gap.
+    transition: Straight cut to the solution.
+  visual:
+    design:
+      template: bullets
+      heading: The weak link
+      items:
+      - Chip factories need steady supply
+      - Materials must arrive on time
+      - Gaps can stall production
+      code: film/s02.tsx
+    prompt: 'Show the heading ''The weak link'' and then three points one by one: ''Chip factories need steady supply'', ''Materials must arrive on time'', ''Gaps can stall production''. Emphasise ''on time'' in copper, and keep the voice measured and serious.'
+- id: s03
+  narration: Here is the change. Semicon 2.0 now accepts chemical supply companies. They join fabs and packaging and assembly firms in one programme.
+  plan:
+    title: The Solution
+    purpose: 'Present the solution: chemical suppliers join the programme.'
+    progression: The headline lands, then the subline fades in below it.
+    camera_angle: Eye level
+    shot_type: Medium
+    composition: 'Three connected process stations side by side: chemicals, fabrication and packaging, joined by a copper line.'
+    movement: Slow dolly right along the line
+    prompt: Medium eye-level shot of three connected industrial stations in a clean facility, a chemical supply station, a fabrication station and a packaging station, linked by a glowing copper pipe line, deep navy environment, soft cool light, editorial style, no people, no text, no logos.
+    sound: Gentle connecting click and a warm rising pad.
+    transition: Straight cut to the proof.
+  visual:
+    design:
+      template: title
+      headline: Chemical suppliers are in
+      subline: Joining fabs and packaging firms
+      code: film/s03.tsx
+    prompt: Show the headline 'Chemical suppliers are in' with 'in' in copper, then the subline 'Joining fabs and packaging firms'. Keep the pace steady and the voice assured.
+- id: s04
+  narration: The response has already begun. Twelve new approvals are secured, and the programme is moving from announcement to action.
+  plan:
+    title: Approvals Secured
+    purpose: Give proof that the move is already working.
+    progression: The number counts up to 12, then the label and note fade in.
+    camera_angle: Low angle
+    shot_type: Medium
+    composition: Twelve identical green-lit panels in a grid on a navy wall, lit from below.
+    movement: Slow upward tilt
+    prompt: Low-angle medium shot of a navy wall of twelve evenly spaced panels lighting up one after another with warm copper light, clean editorial style, soft cool ambient light, no people, no text, no logos.
+    sound: Soft ticks as each approval lights up, then a gentle chime.
+    transition: Straight cut to the scale.
+  visual:
+    design:
+      template: stat
+      value: '12'
+      label: New approvals secured
+      note: Already in place
+      code: film/s04.tsx
+    prompt: Count up to the number 12 in copper, then show the label 'New approvals secured' and the note 'Already in place'. The voice lifts with quiet optimism.
+- id: s05
+  narration: The projected investment is 7,503 crore rupees, with over 7,000 direct jobs expected. That is a stronger local ecosystem for chip makers.
+  plan:
+    title: The Scale
+    purpose: Show the scale of investment and jobs.
+    progression: The big number counts up, then the label and the jobs note appear.
+    camera_angle: Top down
+    shot_type: Wide
+    composition: Wide view of a bustling semiconductor campus with workstations and process lines in orderly rows.
+    movement: Slow upward crane lift
+    prompt: Wide top-down view of a modern semiconductor manufacturing campus at dusk, orderly rows of production halls, deep navy shadows with warm copper light spilling from windows, editorial style, no readable text, no logos.
+    sound: Building music with a light riser and a subtle ambient hum.
+    transition: Straight cut to the closing scene.
+  visual:
+    design:
+      template: stat
+      value: 7,503 crore
+      label: Projected investment
+      note: Over 7,000 direct jobs expected
+      code: film/s05.tsx
+    prompt: Count up to '7,503 crore' in copper, then show the label 'Projected investment' and the note 'Over 7,000 direct jobs expected'. The voice is confident, with a short pause before the jobs figure.
+- id: s06
+  narration: This brings India closer to self-reliance in tech hardware. Comment which component you would most like to source in India.
+  plan:
+    title: Your Turn
+    purpose: Close the story and drive comments.
+    progression: The headline appears, then the call to action fades in beneath it.
+    camera_angle: Eye level
+    shot_type: Close-up
+    composition: A single polished chip on a navy surface, centred, with copper light on one edge.
+    movement: Slow push in
+    prompt: Close-up eye-level shot of a single polished generic semiconductor chip on a deep navy surface, a thin copper rim light along one edge, shallow depth of field, calm optimistic editorial style, no text, no logos.
+    sound: Warm music resolves to a gentle final chord.
+    transition: Fade to navy and end on the closing chord.
+  visual:
+    design:
+      template: title
+      headline: Which component should India make?
+      subline: Tell us in the comments
+      code: film/s06.tsx
+    prompt: Show the headline 'Which component should India make?' with 'component' in copper, then the subline 'Tell us in the comments'. The voice is warm, confident and inviting.
+schema_version: 1
+script:
+  overview:
+    objective: Explain how Semicon 2.0 now opens to chemical and materials suppliers, and what it means for India's chip self-reliance.
+    audience: Industry stakeholders, investors and business owners in India tracking semiconductor and electronics manufacturing, aged roughly 25 to 55.
+    category: Explainer
+    platform: YouTube and LinkedIn in 16:9, and Reels and Shorts in 9:16.
+  creative:
+    concept: 'A supply chain is only as strong as its weakest link, and India''s chip programme has just added a missing link: chemical suppliers.'
+    theme: Building the full chip ecosystem at home, one supplier at a time.
+    storytelling: 'Problem and solution: factories depend on reliable suppliers, and Semicon 2.0 now brings those suppliers into the programme.'
+    mood: Confident, editorial and optimistic.
+  messaging:
+    pain_points: Chip factories and packaging units need materials and machines to arrive consistently, and gaps in the supply chain put output at risk.
+    key_message: Semicon 2.0 now welcomes chemical suppliers alongside fabs and packaging firms, strengthening India's path to self-reliance in tech hardware.
+    talking_points: Semicon 2.0 accepts chemical supply companies; it joins fabs and packaging and assembly firms; 12 new approvals secured; 7,503 crore projected investment; over 7,000 direct jobs expected.
+    cta: Comment which component you would most like to source in India.
+  story:
+    hook: India's chip push just opened its doors to chemical suppliers.
+    beginning: Introduce Semicon 2.0 and the news that chemical supply firms can now apply.
+    middle: 'Explain the problem of supplier dependence, then the solution: chemical suppliers join fabs and packaging firms.'
+    climax: 'Reveal the proof: 12 new approvals already secured.'
+    ending: 'Show the scale: 7,503 crore projected investment and over 7,000 direct jobs.'
+    conclusion: Link it to self-reliance in tech hardware and ask viewers which component they want made in India.
+  style:
+    video_style: 'Editorial: clean, confident typographic motion graphics with generous space.'
+    palette: Deep navy background (#0B1F3A), copper accent (#C87533), white text (#FFFFFF).
+    lighting: Flat, even screen light today. Planned footage uses soft cool light with warm copper highlights.
+    camera: Static, locked-off frames today. Planned footage uses slow, steady pushes and gentle slides.
+    textures: Subtle brushed-copper lines and fine grain on navy. Planned footage shows clean-room surfaces and polished wafers.
+    references: Business-news explainers and financial-press editorial graphics.
+  audio:
+    genre: Corporate and optimistic electronic-acoustic.
+    mood: Uplifting, steady and forward-looking.
+    bpm: '100'
+    instruments: Soft piano, light synth pads, gentle pulse percussion and a warm bass.
+    progression: Starts sparse under the hook, builds with added percussion through the solution, peaks at the numbers and resolves warmly at the call to action.
+    ambience: Faint, clean technical hum in the early scenes, fading out as the music builds.
+    transitions: Soft whooshes and light risers on scene changes, with a short tonal swell into the final scene.
+  voiceover:
+    voice: Warm, clear female narrator.
+    gender: Female
+    age: Middle-aged
+    accent: Indian English (en-IN), neutral professional accent.
+    delivery: Confident and professional, with quiet optimism on the numbers.
+    pacing: Natural, with short pauses before each key figure.
+  consistency:
+    characters: No recurring characters; the narrator is voice only.
+    products: Semiconductor wafers, chips and chemical containers appear only as generic, unbranded items in planned footage.
+    locations: Clean-room fab interiors and packaging lines in planned footage; plain navy backgrounds today.
+    props: Wafers, chip packages, laboratory flasks and copper-toned process pipes.
+    logos: No logos. The Semicon 2.0 name appears as text only.
+  editing:
+    cuts: Straight cuts between scenes, timed to the end of each sentence.
+    pacing: Even, about 10 seconds per scene, with one idea each.
+    effects: Simple fade-and-slide text reveals and number count-ups. No heavy effects.
+    overlays: Word-by-word captions with the spoken word highlighted in copper.
+    typography: Bold sans-serif headlines in white, copper for emphasised words and numbers, and clean safe margins in both 16:9 and 9:16.
+    continuity: Same palette, type and caption style in every scene and both aspect ratios.
+  checklist:
+  - 'Continuity: The navy, copper and white palette and the same type are used in all six scenes.'
+  - 'Continuity: Both the 16:9 and 9:16 versions show the same scenes in the same order.'
+  - 'Audio: The narration is clear, even in level and not drowned out by the music.'
+  - 'Audio: The music stays under the voice and swells gently at the call to action.'
+  - 'Branding: Colours match deep navy, copper and white, and no logos appear.'
+  - 'Spelling: Check the exact words Semicon 2.0, crore, 7,503, 7,000 and 12.'
+  - 'Spelling: Check chemical, fabs, packaging and assembly in captions and on screen.'
+  - 'Resolution: 16:9 is 1920x1080 and 9:16 is 1080x1920, with text inside safe margins.'
+title: India Opens Semicon 2.0 Applications To Chip Materials, Fabs And Packaging Firms
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+  provider: kokoro
+transition: dip
+logo: assets/logo-954ec8b446.png

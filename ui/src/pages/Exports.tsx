@@ -6,6 +6,7 @@ import { Field, FormatChecks } from "@/components/fields"
 import { PublishBar } from "@/components/FinishedFiles"
 import { JobPanel } from "@/components/JobPanel"
 import { ProjectHistory } from "@/components/ProjectOverview"
+import { Resolve } from "@/components/Resolve"
 import { EmptyState, PageHeader, Panel, ProjectRow, tone } from "@/components/shared"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -129,7 +130,7 @@ function Get({ href, children }: { href: string; children: ReactNode }) {
 /** Export Studio for one video. */
 function VideoExports({ name }: { name: string }) {
   const { state, job, watch } = useStudio()
-  const { details, draft, built, unsaved, saving, missing, setProject, save } = useProjectDraft(name)
+  const { details, draft, built, unsaved, saving, problem, missing, setProject, save } = useProjectDraft(name)
 
   if (missing) return <WorkspaceMissing message={missing} />
   if (!draft || !details) return <WorkspaceLoading />
@@ -166,7 +167,7 @@ function VideoExports({ name }: { name: string }) {
 
   return (
     <>
-      <WorkspaceHeader page="exports" title="Export Studio" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} busy={busy} onSave={() => void save()}>
+      <WorkspaceHeader page="exports" title="Export Studio" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} problem={problem} busy={busy} onSave={() => void save()}>
         <Button variant="outline" asChild>
           <a href={`#video-editor/${name}`}>
             <Film /> Video Editor
@@ -177,8 +178,7 @@ function VideoExports({ name }: { name: string }) {
       <div className="space-y-5">
         <Panel
           icon={Layers}
-          title="Formats to export"
-          hint="Tick every shape you need; one build makes them all from the same scenes, voice and captions."
+          title="Formats"
           action={
             <Button disabled={busy || !draft.formats.length} onClick={() => void run("build")}>
               {job.running && mine ? <LoaderCircle className="animate-spin" /> : <Hammer />} {unsaved ? "Save and build" : "Build"}
@@ -186,7 +186,16 @@ function VideoExports({ name }: { name: string }) {
           }
         >
           <div className="space-y-5">
-            <FormatChecks rich formats={options.formats} chosen={draft.formats} onToggle={(format, on) => toggle("formats", format, on)} />
+            <p className="flex flex-wrap items-center gap-2">
+              {draft.formats.map((format) => (
+                <Badge key={format} className={tone.muted}>
+                  {PRESET[format] ?? "Video"} ({shape(format)})
+                </Badge>
+              ))}
+              <a href={`#make/${name}/build`} className="text-sm text-primary-soft underline underline-offset-2">
+                Change on the Build step
+              </a>
+            </p>
             <Field label="Also make a WhatsApp version (under 16 MB) of">
               <FormatChecks formats={draft.formats} chosen={draft.whatsapp_formats} onToggle={(format, on) => toggle("whatsapp_formats", format, on)} empty="Choose at least one format above first." />
             </Field>
@@ -207,7 +216,7 @@ function VideoExports({ name }: { name: string }) {
         <Panel
           icon={Film}
           title={`Videos · version ${draft.version}`}
-          hint="MP4 (H.264 video, AAC sound). Every file is checked for size, length, loudness and picture before it is offered here."
+          hint="MP4. Every file is checked before it is offered here."
         >
           {files.length ? (
             <Table>
@@ -256,8 +265,7 @@ function VideoExports({ name }: { name: string }) {
           )}
           {files.length > 0 && (
             <p className="mt-4 text-sm text-muted-foreground">
-              Building again replaces these files for version {draft.version}. A published version is never replaced: to keep this one and make another, publish it,
-              then raise the version on the video's Brief tab.
+              Building again replaces these files. A published version is never replaced.
             </p>
           )}
         </Panel>
@@ -305,6 +313,10 @@ function VideoExports({ name }: { name: string }) {
               .
             </p>
           </Panel>
+        )}
+
+        {files.length > 0 && (
+          <Resolve name={name} built={files.map((file) => `${file.name}:${file.bytes}`).join()} busy={busy} published={Boolean(details.release)} />
         )}
 
         {files.length > 0 && (

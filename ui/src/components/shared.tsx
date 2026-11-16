@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { CircleCheck, CircleDashed, Clapperboard, FolderGit2, ImageOff, Mic, TriangleAlert, type LucideIcon } from "lucide-react"
+import { CircleCheck, CircleDashed, Clapperboard, FolderGit2, Image as ImageIcon, ImageOff, Mic, TriangleAlert, type LucideIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import type { AppState, ProjectSummary, Status } from "@/lib/api"
@@ -24,7 +24,7 @@ export function StatusBadge({ status, className }: { status: Status; className?:
     )
   if (status === "Built")
     return (
-      <Badge className={cn(tone.warning, className)}>
+      <Badge className={cn(tone.primary, className)}>
         <CircleCheck /> Built
       </Badge>
     )
@@ -70,7 +70,7 @@ export function Panel({
         <div className="flex min-w-0 items-start gap-2.5">
           {Icon && <Icon className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" />}
           <div className="min-w-0">
-            <h2 className="text-base leading-tight font-semibold">{title}</h2>
+            <h2 className="font-heading text-lg leading-tight font-semibold tracking-tight">{title}</h2>
             {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
           </div>
         </div>
@@ -114,13 +114,14 @@ function useThumb(project: ProjectSummary) {
   }
 }
 
-export function ProjectCard({ project, languages }: { project: ProjectSummary; languages: Record<string, string> }) {
+export function ProjectCard({ project, languages, menu }: { project: ProjectSummary; languages: Record<string, string>; menu?: ReactNode }) {
   const thumb = useThumb(project)
   return (
+    <div className="relative">
     <button
       type="button"
-      onClick={() => go("p/" + project.name)}
-      className="group overflow-hidden rounded-xl border bg-card text-left transition hover:border-primary/70 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      onClick={() => go("make/" + project.name)}
+      className="group block w-full overflow-hidden rounded-xl border bg-card text-left transition hover:border-primary/70 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <div className="relative grid aspect-video place-items-center overflow-hidden bg-media">
         {thumb.src ? (
@@ -138,16 +139,18 @@ export function ProjectCard({ project, languages }: { project: ProjectSummary; l
         )}
       </div>
       <div className="space-y-2 p-3.5">
-        <p className="truncate font-medium" title={project.title}>
+        <p className={cn("truncate font-medium", menu && "pr-8")} title={project.title}>
           {project.title}
         </p>
         <StatusBadge status={project.status} />
-        <p className="truncate font-mono text-xs text-muted-foreground">
-          v{project.version} · {languages[project.language] || project.language} · {project.formats}{" "}
+        <p className="truncate text-sm text-muted-foreground">
+          {languages[project.language] || project.language} · {project.formats}{" "}
           {project.formats === 1 ? "format" : "formats"} · {day(new Date(project.modified * 1000).toISOString())}
         </p>
       </div>
     </button>
+    {menu && <div className="absolute right-2 bottom-[4.6rem]">{menu}</div>}
+    </div>
   )
 }
 
@@ -156,21 +159,24 @@ export function ProjectRow({
   project,
   languages,
   hash,
+  note,
 }: {
   project: ProjectSummary
   languages: Record<string, string>
   /** Where a click goes; the project's own page unless given. */
   hash?: string
+  /** Shown under the title instead of the facts: what this video is waiting for. */
+  note?: string
 }) {
   const thumb = useThumb(project)
   return (
     <li>
       <button
         type="button"
-        onClick={() => go(hash ?? "p/" + project.name)}
+        onClick={() => go(hash ?? "make/" + project.name)}
         className="flex w-full items-center gap-3.5 rounded-lg px-2 py-2 text-left transition outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="grid aspect-video w-24 shrink-0 place-items-center overflow-hidden rounded-md bg-media text-media-foreground">
+        <span className="grid aspect-video w-32 shrink-0 place-items-center overflow-hidden rounded-md bg-media text-media-foreground">
           {thumb.src ? (
             <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="size-full object-cover" />
           ) : (
@@ -181,8 +187,9 @@ export function ProjectRow({
           <span className="block truncate font-medium" title={project.title}>
             {project.title}
           </span>
-          <span className="mt-0.5 block truncate font-mono text-xs text-muted-foreground">
-            {project.duration != null ? duration(project.duration) + " · " : ""}v{project.version} · {languages[project.language] || project.language} ·{" "}
+          {note && <span className="mt-0.5 block truncate text-sm text-primary-soft">{note}</span>}
+          <span className={cn("mt-0.5 block truncate text-sm text-muted-foreground", note && "max-sm:hidden")}>
+            {project.duration != null ? duration(project.duration) + " · " : ""}{languages[project.language] || project.language} ·{" "}
             {project.scenes} {project.scenes === 1 ? "scene" : "scenes"} · {project.formats} {project.formats === 1 ? "format" : "formats"}
           </span>
         </span>
@@ -195,7 +202,7 @@ export function ProjectRow({
   )
 }
 
-function Integration({ icon: Icon, name, about, ok, missing }: { icon: LucideIcon; name: string; about: ReactNode; ok: boolean; missing: string }) {
+function Integration({ icon: Icon, name, about, ok, missing, okLabel = "Connected" }: { icon: LucideIcon; name: string; about: ReactNode; ok: boolean; missing: string; okLabel?: string }) {
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
@@ -207,7 +214,7 @@ function Integration({ icon: Icon, name, about, ok, missing }: { icon: LucideIco
       </div>
       {ok ? (
         <Badge className={tone.success}>
-          <CircleCheck /> Connected
+          <CircleCheck /> {okLabel}
         </Badge>
       ) : (
         <Badge className={tone.warning}>
@@ -233,6 +240,14 @@ export function Integrations({ state, detailed = false }: { state: AppState; det
   )
   return (
     <ul className="divide-y">
+      <Integration
+        icon={ImageIcon}
+        name="Google Flow"
+        about={detailed ? "Runs in your own Chrome window; no key. Check now on the Automations page tests the connection." : "Scene images, characters and clips"}
+        ok={state.integrations.flow}
+        okLabel="Installed"
+        missing="Not installed"
+      />
       <Integration
         icon={Mic}
         name="Sarvam AI"
