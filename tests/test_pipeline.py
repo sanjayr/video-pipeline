@@ -1022,11 +1022,12 @@ def test_answers_are_suggested_from_what_the_video_is_about(monkeypatch):
     from pipeline import web
     asked = []
     reply = json.dumps({"category": "Explainer", "style": "Hand-painted", "gender": "Female", "audience": "  Shop owners in Pune ",
+                        "title": "FinShield: GST Filed in Minutes",
                         "points": ["Files GST", "", "Sends reminders"], "hook": "", "cta": "Book a demo", "unasked": "x"})
     choices = {"category": ["Advertisement", "Explainer"], "style": ["Editorial", "Cinematic"], "gender": ["Female", "Male"]}
     found = writer.suggest("FinShield files GST for shops.", choices, ask=lambda prompt: asked.append(prompt) or reply)
     # an answer outside its list is dropped, empty ones are left out, and a list of points becomes lines
-    assert found == {"category": "Explainer", "gender": "Female", "audience": "Shop owners in Pune",
+    assert found == {"category": "Explainer", "gender": "Female", "title": "FinShield: GST Filed in Minutes", "audience": "Shop owners in Pune",
                      "points": "Files GST\nSends reminders", "cta": "Book a demo"}
     assert '- "category": Advertisement | Explainer' in asked[0] and "FinShield files GST for shops." in asked[0]
     with pytest.raises(writer.WriterError):

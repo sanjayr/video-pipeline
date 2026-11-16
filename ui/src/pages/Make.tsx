@@ -103,6 +103,8 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
   /** The scene whose script notes (purpose, shot, sound…) are open. */
   const [detail, setDetail] = useState<string | null>(null)
   const voice = useRef<HTMLAudioElement | null>(null)
+  /** True while the studio is making the music style that was just chosen. */
+  const [makingMusic, setMakingMusic] = useState(false)
 
   const provider = draft?.picture.provider ?? ""
   const imageFirst = state!.options.needs_still.includes(provider)
@@ -270,7 +272,9 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
   async function chooseMusic(style: string) {
     if (style === "own") return
     if (style === "none") return setProject({ music: undefined })
+    setMakingMusic(true)  // a style is made the first time it is chosen: a few seconds
     const result = await api.studioMusic(name, style)
+    setMakingMusic(false)
     if (!result.ok) toast.error(result.problems.join(" "))
     else setProject({ music: { ...draft!.music, file: result.file } })
   }
@@ -743,6 +747,9 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
               label="Music"
               htmlFor="make-music"
               hint={
+                makingMusic ? (
+                  "Making the music… a few seconds."
+                ) : (
                 <>
                   Made by the studio and kept low under the voice. Your own file and the volume are under{" "}
                   <a href={`#p/${name}/finish`} className="text-primary-soft underline underline-offset-2">
@@ -750,12 +757,13 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   </a>
                   .
                 </>
+                )
               }
             >
               <Pick
                 id="make-music"
                 value={!draft.music?.file ? "none" : (/music-studio-([a-z]+)\.wav$/.exec(draft.music.file)?.[1] ?? "own")}
-                disabled={busy}
+                disabled={busy || makingMusic}
                 onChange={(value) => void chooseMusic(value)}
                 options={[
                   ["none", "No music"],

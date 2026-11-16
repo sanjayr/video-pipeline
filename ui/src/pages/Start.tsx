@@ -23,6 +23,17 @@ const TONES = pick("Warm and friendly", "Confident and professional", "Energetic
 const MUSIC = pick("Upbeat and modern", "Calm and minimal", "Corporate and optimistic", "Cinematic and emotional", "Indian classical fusion", "No music")
 const AGES = pick("Young adult", "Middle-aged", "Mature")
 
+/** Words that are in many company names and so say nothing about which brand a video is for. */
+const COMMON = /^(consulting|consultancy|consultants|solutions|technologies|technology|tech|services|systems|software|india|global|group|company|private|limited|pvt|ltd|llp|inc|labs|studio|studios|media|digital|the|and)$/i
+
+/** The words of a brand's name that identify it: "KnoblyConsulting" gives ["Knobly"]. */
+function brandWords(name: string): string[] {
+  return name
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word.length >= 3 && !COMMON.test(word))
+}
+
 function Section({ title, hint, children }: { title?: string; hint?: string; children: ReactNode }) {
   return (
     <section className="rounded-xl border bg-card p-5 sm:p-6">
@@ -51,9 +62,8 @@ export function Start({ own = false }: { own?: boolean }) {
   /** Suggested until the owner chooses: word-by-word captions when a phone format is made, none otherwise. */
   const [captions, setCaptions] = useState<string | null>(null)
   const [gender, setGender] = useState("")
-  /** The brand kit chosen by hand ("" is None); until then the studio's only kit, when there is exactly one, is used. */
+  /** The brand kit chosen by hand ("" is None). Until then a kit is used only for a video about that brand. */
   const [kitChoice, setKitId] = useState<string | null>(null)
-  const kitId = kitChoice ?? (state!.brands.length === 1 ? state!.brands[0].id : "")
   const [pace, setPace] = useState("1")
   const [working, setWorking] = useState<string | null>(null)
   const [problems, setProblems] = useState<string[]>([])
@@ -82,6 +92,10 @@ export function Start({ own = false }: { own?: boolean }) {
   /** A menu's value and change handler for a question that may be left to Claude. */
   const choice = (key: string) => ({ value: answer(key) || AUTO, onChange: (value: string) => set(key)(value === AUTO ? "" : value) })
   const languageName = options.languages[language] || language
+  // A brand kit is used by itself only when the video is about that brand: its name appears in the title, in what
+  // the video is about, or in the source material. A video about anything else gets no kit unless one is chosen.
+  const about = [title, brief, ...sources.map((source) => source.name + " " + source.text.slice(0, 20000))].join(" ")
+  const kitId = kitChoice ?? state!.brands.find((brand) => brandWords(brand.name).some((word) => new RegExp("\\b" + word, "i").test(about)))?.id ?? ""
   const kit = state!.brands.find((brand) => brand.id === kitId) ?? null
   const voices = options.builtin_voices[language] ?? []
   const phone = formats.some((format) => format !== "16x9")
@@ -112,7 +126,9 @@ export function Start({ own = false }: { own?: boolean }) {
       return
     }
     const fresh = Object.entries(result.answers).filter(([key]) => !touched.current.has(key))
-    setAnswers((old) => ({ ...old, ...Object.fromEntries(fresh.filter(([key]) => key !== "gender")) }))
+    setAnswers((old) => ({ ...old, ...Object.fromEntries(fresh.filter(([key]) => key !== "gender" && key !== "title")) }))
+    const named = fresh.find(([key]) => key === "title")
+    if (named) setTitle(named[1])
     const voice = fresh.find(([key]) => key === "gender")
     if (voice) setGender(voice[1])
     setSuggested({ from, count: fresh.length })
@@ -458,7 +474,8 @@ export function Start({ own = false }: { own?: boolean }) {
           </div>
           {kit && !more && (
             <p className="text-sm text-muted-foreground">
-              Brand: <span className="font-medium text-foreground">{kit.name}</span>. Its logo and colours are used.{" "}
+              Brand: <span className="font-medium text-foreground">{kit.name}</span>
+              {kitChoice === null ? ", because this video is about it" : ""}. Its logo, colours and end card are used.{" "}
               <button type="button" className="rounded text-primary-soft underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => (own ? setKitId("") : setMore(true))}>
                 {own ? "Do not use it" : "Change"}
               </button>
@@ -489,8 +506,15 @@ export function Start({ own = false }: { own?: boolean }) {
           <>
         <Section title="Title and brand">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Title" htmlFor="start-title" hint="Optional. Claude suggests one.">
-              <Input id="start-title" value={title} onChange={(event) => setTitle(event.target.value)} />
+            <Field label="Title" htmlFor="start-title" hint="Suggested with the other answers. Change it to your own.">
+              <Input
+                id="start-title"
+                value={title}
+                onChange={(event) => {
+                  touched.current.add("title")
+                  setTitle(event.target.value)
+                }}
+              />
             </Field>
             <Field
               label="Brand kit"

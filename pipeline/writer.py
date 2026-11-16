@@ -297,6 +297,7 @@ Questions with a fixed list of answers. Reply with one of the listed answers, ex
 {choices}
 
 Questions answered in your own words. Be specific to THIS video and keep each answer short:
+- "title": a title for the video, at most eight words, in title case, naming the product or subject. No quotation marks, no full stop.
 - "audience": who the video is for, in one line (who they are, where, roughly what age).
 - "objective": what the video should achieve, in one line.
 - "colours": two or three colours that suit the subject, by name. If the material names brand colours, use them.
@@ -357,7 +358,7 @@ def suggest(brief: str, choices: dict, ask=_ask_claude, sources: str = "") -> di
         raise WriterError("Say what the video is about first, or add source material.")
     choices = {str(key): [str(option) for option in options] for key, options in choices.items()
                if isinstance(options, list) and options}
-    free = ["audience", "objective", "colours", "points", "hook", "cta"]
+    free = ["title", "audience", "objective", "colours", "points", "hook", "cta"]
     answer = ask(SUGGEST_PROMPT.format(
         brief=brief.strip() or "(Nothing was typed. Go by the source material.)",
         sources=SOURCES_BLOCK.format(sources=sources.strip()) if sources.strip() else "",

@@ -99,8 +99,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             corrections quick and uses less of your Claude allowance; <b>Animate all remaining</b> does the rest in one go if you prefer.
           </li>
           <li>
-            <b>Brand:</b> when you have exactly one <To hash="brands">brand kit</To>, every new video uses it by itself: its logo, colours and end
-            card. New video shows which brand is in use, with <b>Change</b> to pick another or none. With no brand kit and no colours given, the video gets a light, soft
+            <b>Brand:</b> a <To hash="brands">brand kit</To> is used by itself only when the video is about that brand: when its name (for example
+            "Knobly") appears in the title, in what the video is about, or in the source material. Then the kit's logo, colours and end card are
+            used, and New video says so, with <b>Change</b> to pick another or none. A video about anything else gets no brand kit unless you
+            choose one under More choices. With no brand kit and no colours given, the video gets a light, soft
             background: Claude picks the one of eight pale palettes (white, cream, blush, soft yellow, pale blue, warm grey, stone, pink) that suits
             the subject, each with its own accent and dark text. A video is never given a dark background unless you name dark colours yourself or
             your brand kit has them. Captions follow: a pale box with dark text on a light video, a dark box with white text on a dark one.
