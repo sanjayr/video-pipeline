@@ -927,9 +927,18 @@ def test_source_material_is_read_from_documents_and_links(monkeypatch):
     monkeypatch.setattr(sources, "_fetch", fetch)
     doc = sources.read_link("https://docs.google.com/document/d/AbC_123-x/edit?usp=sharing")
     assert asked[-1] == "https://docs.google.com/document/d/AbC_123-x/export?format=docx" and doc["name"] == "Plan.docx"
+    # a file that is not shared publicly is read as the owner, through their Claude account's Google Drive connection
+    def drive(prompt, folder):
+        assert "XYZ789" in prompt
+        (folder / "source.txt").write_text(drive.answer, encoding="utf-8")
+    monkeypatch.setattr(sources, "_ask_drive", drive)
+    drive.answer = "TITLE: Launch plan\nFinShield launches in March across twelve cities."
+    private = sources.read_link("https://drive.google.com/file/d/XYZ789/view")
+    assert asked[-1] == "https://drive.google.com/uc?export=download&id=XYZ789"
+    assert private["name"] == "Launch plan" and private["kind"] == "Google Drive (private)" and "twelve cities" in private["text"]
+    drive.answer = "ERROR: the file was not found"
     with pytest.raises(sources.SourceError, match="Anyone with the link"):
         sources.read_link("https://drive.google.com/file/d/XYZ789/view")
-    assert asked[-1] == "https://drive.google.com/uc?export=download&id=XYZ789"
     with pytest.raises(sources.SourceError, match="folder"):
         sources.read_link("https://drive.google.com/drive/folders/XYZ789")
     page = sources.read_link("example.com/about")
@@ -1297,3 +1306,177 @@ def test_a_built_video_goes_to_davinci_resolve_and_the_edit_comes_back(project, 
     assert site.get(f"/edited/fixture-5s/{kept[0]['name']}").status_code == 200
     assert site.post(f"/api/projects/fixture-5s/edited/{kept[0]['name']}/delete").get_json()["ok"]
     assert resolve.edited(project) == []
+
+def test_a_script_and_clips_made_outside_the_studio_can_be_used(project, monkeypatch, tmp_path):
+    import io
+    from pipeline import ff, footage, web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+
+    # a script written elsewhere: the words are kept, and every scene gets a plain layout so it can be built at once
+    own = site.post("/api/import-scenes", json={"designed": True, "text": "Scene 1\nNarration: Is your salary safe?\n"
+                                                "Visual: A phone alert.\nScene 2\nNarration: FinShield watches every account."})
+    scenes = own.get_json()["script"]["scenes"]
+    assert [s["narration"] for s in scenes] == ["Is your salary safe?", "FinShield watches every account."]
+    assert all(s["visual"]["design"]["template"] == "title" for s in scenes)
+    assert "design" not in site.post("/api/import-scenes", json={"text": "Scene 1\nNarration: Hello."}).get_json()["script"]["scenes"][0]["visual"]
+
+    # a clip made elsewhere becomes one scene's picture
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    edit(project, lambda d: d["scenes"][0].update(final=True))
+    clip = tmp_path / "made-elsewhere.mov"
+    ff.ffmpeg(["-f", "lavfi", "-i", "testsrc=size=640x360:rate=24:duration=2", "-f", "lavfi", "-i", "sine=duration=2",
+               "-shortest", "-pix_fmt", "yuv420p", clip])
+
+    def send(scene, name=None, data=b"", **more):
+        form = {"scene": scene, **more, **({"file": (io.BytesIO(data), name)} if name else {})}
+        return site.post("/api/projects/fixture-5s/own-clip", data=form, content_type="multipart/form-data")
+
+    added = send("s01", "made-elsewhere.mov", clip.read_bytes()).get_json()
+    scene = load(project)["scenes"][0]
+    assert added["file"] == "assets/own-s01-1.mp4" and scene["visual"]["file"] == added["file"] and scene["made_with"] == "own"
+    assert "final" not in scene and scene["visual"]["design"]["headline"] == "Plain layout"
+    assert not any(s["codec_type"] == "audio" for s in ff.probe(project / added["file"])["streams"])  # its sound is not used
+    assert site.get("/poster/fixture-5s/s01-footage.jpg").status_code == 200
+
+    # what is not a video or a picture is refused and changes nothing
+    assert send("s02", "notes.txt", b"hello").status_code == 400
+    assert send("s02", "broken.mp4", b"not a video").status_code == 400
+    assert "made_with" not in load(project)["scenes"][1] and not list((project / "assets").glob("own-s02-*"))
+
+    # the build uses the clip for that scene; publishing still waits for every scene to be final
+    manifest = run(project, say=quiet)
+    assert [("designed" in c) for c in manifest["clips"]] == [False, True]
+    assert site.post("/api/projects/fixture-5s/publish").status_code == 409
+
+    # removing it brings the layout back; the file is kept
+    assert send("s01").get_json() == {"ok": True}
+    scene = load(project)["scenes"][0]
+    assert "made_with" not in scene and "file" not in scene["visual"] and (project / added["file"]).is_file()
+    send("s01", "made-elsewhere.mov", clip.read_bytes())
+    send("s01", back="flow")  # in a video made with Google Flow the scene goes back to Flow
+    assert load(project)["scenes"][0]["made_with"] == "flow"
+
+
+def test_a_running_job_can_be_stopped_but_not_a_publish(monkeypatch):
+    import time
+    from pipeline import web
+    monkeypatch.setattr(web, "_end_helpers", lambda: None)
+    monkeypatch.setattr(web.library, "remember_job", lambda record: None)
+    site = web.app.test_client()
+
+    def wait():
+        for _ in range(200):
+            if not web.JOB["running"]:
+                return
+            time.sleep(0.05)
+        pytest.fail("the job never ended")
+
+    def slow(say):
+        say("build     started")
+        for _ in range(400):
+            time.sleep(0.02)
+            say("")
+
+    with web.app.app_context():
+        web._start("build", "some-video", slow)
+    assert site.post("/api/job/stop").get_json() == {"ok": True}
+    wait()
+    assert web.JOB["status"] == "stopped" and web.JOB["message"].startswith("You stopped it") and web.JOB["log"][0] == "build     started"
+
+    with web.app.app_context():
+        web._start("publish", "some-video", lambda say: time.sleep(0.6))
+    assert site.post("/api/job/stop").status_code == 409  # half a release is worse than a wait
+    wait()
+    assert web.JOB["status"] == "done"
+    assert site.post("/api/job/stop").get_json() == {"ok": True}  # nothing running: nothing to do
+
+
+def test_captions_follow_the_words_as_they_are_spoken():
+    from pipeline import align
+    text = "FinShield watches every account, alerts you in seconds."
+    heard = [["Finshield", 0.20, 0.70], ["watches", 0.70, 1.10], ["every", 1.10, 1.40], ["account", 1.40, 2.00],
+             ["alerts", 2.60, 3.00], ["you", 3.00, 3.15], ["in", 3.15, 3.30], ["seconds", 3.30, 4.00]]
+    times = align.fit(text, heard, 4.2)
+    assert [t[0] for t in times] == [0.2, 0.7, 1.1, 1.4, 2.6, 3.0, 3.15, 3.3]            # the recording's own timing
+    assert all(a[1] == b[0] for a, b in zip(times, times[1:])) and times[-1][1] == 4.0   # a word stays lit until the next
+
+    # a word the listener got wrong is placed between its neighbours; too little recognised means no timing at all
+    patchy = align.fit(text, [w for w in heard if w[0] not in ("every", "you")], 4.2)
+    assert patchy[1][0] < patchy[2][0] < patchy[3][0] and patchy[4][0] < patchy[5][0] < patchy[6][0]
+    assert align.fit(text, heard[:3], 4.2) is None and align.fit(text, [], 4.2) is None
+    assert align.fit("नमस्ते दोस्तों, स्वागत है।", [["नमस्ते", 0.1, 0.6], ["दोस्तों", 0.6, 1.2], ["स्वागत", 1.5, 2.0], ["है", 2.0, 2.2]], 2.5)[2][0] == 1.5
+
+    # cues begin when their first word is spoken, and each highlighted word lasts as long as it is said
+    long = "FinShield watches every bank login, flags unusual activity within seconds, and reports it."
+    spoken = [[round(0.3 + 0.5 * i, 3), round(0.8 + 0.5 * i, 3)] for i in range(len(long.split()))]
+    cues = captions.build_cues([{"start": 10.0, "voice_seconds": 7.5, "narration": long, "words": spoken}], CAPTIONS)
+    assert len(cues) == 2 and cues[0]["start"] == 10.3 and cues[0]["end"] == cues[1]["start"] and cues[1]["end"] == 17.5
+    assert captions.check(cues, 20.0, CAPTIONS) == []
+    lit = captions.states(cues, "highlight")
+    assert len(lit) == len(long.split()) and lit[0][0] == 10.3 and round(lit[1][0] - lit[0][0], 3) == 0.5
+    assert all(a[1] <= b[0] + 0.001 for a, b in zip(lit, lit[1:]))
+    # word times that do not match the narration are ignored, not trusted
+    assert "words" not in captions.build_cues([{"start": 0, "voice_seconds": 5, "narration": long, "words": spoken[:3]}], CAPTIONS)[0]
+
+
+def test_the_script_chooses_music_and_sound_effects():
+    from pipeline import media, sound
+    assert sound.pick_music({"genre": "Corporate", "mood": "Optimistic and confident"}) == "corporate"
+    assert sound.pick_music({"mood": "calm, warm piano"}) == "calm" and sound.pick_music("Sitar and tabla fusion") == "indian"
+    assert sound.pick_music("Epic orchestral strings") == "cinematic" and sound.pick_music("something jazzy") == "corporate"
+    assert sound.pick_music({"genre": "No music"}) is None and sound.pick_music({}) is None
+    assert sound.pick_effects({"sound": "A sharp notification alert as the warning appears", "transition": "Whoosh to the next scene"}) == [("alert", "start"), ("whoosh", "end")]
+    assert sound.pick_effects({"sound": "Quiet room tone", "transition": "Straight cut"}) == [] and sound.pick_effects(None) == []
+    assert [media.photo_move(note) for note in ("Slow push in", "Pull out to reveal", "Pan left across the desk", "Static, locked off", "Tilt up", "")] == ["in", "out", "left", "still", "up", "in"]
+
+
+def test_sound_effects_are_mixed_where_the_script_asks(project):
+    from pipeline import ff, web
+    from pipeline.settings import load_settings
+    if not Path(load_settings()["sound"]["python"]).is_file():
+        pytest.skip("the music maker's Python is not on this computer")
+    edit(project, lambda d: d.update(formats=["16x9"], whatsapp_formats=[]))
+    plain = run(project, until="mix", say=quiet)["mix"]["key"]
+    edit(project, lambda d: (d.update(sound_effects=True), d["scenes"][0].update(plan={"sound": "A notification alert", "transition": "whoosh"})))
+    said = []
+    manifest = run(project, until="mix", say=said.append)
+    assert manifest["mix"]["key"] != plain and any("2 sound effects" in line for line in said)
+    edit(project, lambda d: d.pop("sound_effects"))  # switched off: the notes stay, the sounds go
+    assert run(project, until="mix", say=quiet)["mix"]["key"] == plain
+
+    # the studio's own music goes into the video's files and becomes its music
+    import pipeline.web as site_module
+    site = web.app.test_client()
+    site_module.PROJECTS, kept = project.parent, site_module.PROJECTS
+    try:
+        added = site.post("/api/projects/fixture-5s/studio-music", json={"style": "calm", "apply": True}).get_json()
+        assert added == {"ok": True, "file": "assets/music-studio-calm.wav"} and load(project)["music"]["file"] == added["file"]
+        assert float(ff.probe(project / added["file"])["format"]["duration"]) > 10
+        assert site.post("/api/projects/fixture-5s/studio-music", json={"style": "polka"}).status_code == 400
+    finally:
+        site_module.PROJECTS = kept
+    assert run(project, until="mix", say=quiet)["mix"]["key"] != plain
+
+
+def test_the_phone_link_shows_finished_files_and_nothing_else(tmp_path):
+    from pipeline import review
+    renders = tmp_path / "my-video" / "renders"
+    renders.mkdir(parents=True)
+    (renders / "my_main_v001_9x16_en-IN_1080p.mp4").write_bytes(b"video")
+    (renders / "captions.srt").write_text("1", encoding="utf-8")
+    (tmp_path / "my-video" / "project.yaml").write_text("title: x", encoding="utf-8")
+    phone = review.site.test_client()
+    assert review.state("my-video") == {"on": False, "link": None, "network": review.address() is not None}
+    assert phone.get("/r/anything/my-video").status_code == 404  # off: nothing answers
+    review._STATE.update(secret="s3cret-s3cret", projects=lambda: tmp_path)
+    try:
+        page = phone.get("/r/s3cret-s3cret/my-video")
+        assert page.status_code == 200 and b"Vertical 9:16" in page.data and b"captions.srt" not in page.data
+        assert phone.get("/r/s3cret-s3cret/my-video/file/my_main_v001_9x16_en-IN_1080p.mp4").data == b"video"
+        for wrong in ("/r/guess/my-video", "/r/s3cret-s3cret/other-video", "/r/s3cret-s3cret/my-video/file/captions.srt",
+                      "/r/s3cret-s3cret/my-video/file/..%2Fproject.yaml", "/", "/api/state", "/r/s3cret-s3cret/"):
+            assert phone.get(wrong).status_code == 404, wrong
+        assert phone.post("/r/s3cret-s3cret/my-video").status_code == 405  # watching only
+    finally:
+        review._STATE.update(secret=None, projects=None)

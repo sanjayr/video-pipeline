@@ -196,6 +196,20 @@ thumbnails:
   jpeg_quality: 90
   opening_seconds: 1.0    # how long the chosen thumbnail shows when it is put at the start of the video
 
+# Captions follow the voice: each voice line is listened to on this computer (faster-whisper, free) to find when
+# every word is spoken. Lines that cannot be heard well keep the estimate. `python` must have faster-whisper.
+align:
+  enabled: true
+  python: C:/Python314/python.exe
+  model: small            # already downloaded in hf_home; "base" is faster and a little less sure
+  hf_home: D:/_cache/hf
+  minutes: 20
+
+# The studio's own music loops and sound effects, synthesised by pipeline/providers/synth.py. `python` must have numpy.
+sound:
+  python: C:/Python314/python.exe
+  effects_db: -14         # how loud a sound effect plays before the whole mix is normalised
+
 # Background music under the narration.
 music:
   volume_db: -14          # how loud the music is before ducking; a project can override it

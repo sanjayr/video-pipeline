@@ -8,7 +8,7 @@ import wave
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, captions, designed, ff, film, graphics, media, providers, qc
+from . import __version__, align, captions, designed, ff, film, graphics, media, providers, qc, sound
 from .cache import Cache, file_sha256, request_key
 from .project import (caption_name, character_request, deliverable_name, load, picture_aspect, picture_prompt,
                       spoken_text, still_request, thumbnail_name, thumbnail_texts)
@@ -293,10 +293,37 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     if done("timing"):
         return finish()
 
+    # hearing: when each word is really spoken, so the captions follow the voice ----
+    word_times = {}
+    hearing = settings.get("align") or {}
+    if hearing.get("enabled") and project["voice"]["provider"] != "dryrun":  # a test tone says no words
+        code = project["language"].split("-")[0]
+        asked = {v["scene"]: {"recipe": align.RECIPE, "voice": v["key"], "model": hearing["model"], "language": code,
+                              "text": slot["narration"]} for v, slot in zip(manifest["voice"], timeline)}
+        missing = [s for s, r in asked.items() if not cache.path("heard", request_key("heard", r), "words").is_file()]
+        heard = {}
+        if missing:
+            say(f"captions  ..   listening to {len(missing)} voice {'line' if len(missing) == 1 else 'lines'} to time the words")
+            try:
+                heard = align.listen([{"key": s, "wav": voices[s]["path"], "language": code, "text": asked[s]["text"]}
+                                      for s in missing], hearing)
+            except RuntimeError as error:
+                say(f"captions  --   timed by estimate; the listener could not run: {error}")
+        for scene_id, request in asked.items():
+            if scene_id in missing and scene_id not in heard:
+                continue
+            path, _, _ = fetch("heard", request, "words", lambda tmp, s=scene_id: Path(tmp).write_text(
+                json.dumps(heard[s], ensure_ascii=False), encoding="utf-8"))
+            fitted = align.fit(request["text"], json.loads(Path(path).read_text(encoding="utf-8")), voices[scene_id]["seconds"])
+            if fitted:
+                word_times[scene_id] = fitted
+        say(f"captions  ok   {len(word_times)} of {len(asked)} lines timed from the recording"
+            + ("" if len(word_times) == len(asked) else "; the rest by estimate"))
+
     # captions: one cue list, written as SRT and WebVTT ---------------------------
     cues = captions.build_cues(
-        [{"start": slot["start"], "voice_seconds": voices[slot["scene"]]["seconds"], "narration": slot["narration"]}
-         for slot in timeline], settings["captions"])
+        [{"start": slot["start"], "voice_seconds": voices[slot["scene"]]["seconds"], "narration": slot["narration"],
+          "words": word_times.get(slot["scene"])} for slot in timeline], settings["captions"])
     problems = captions.check(cues, total, settings["captions"])
     if problems:
         finish()
@@ -304,7 +331,8 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     caption_files = {"srt": captions.to_srt(cues), "vtt": captions.to_vtt(cues)}
     for ext, text in caption_files.items():
         (build / f"captions.{ext}").write_text(text, encoding="utf-8", newline="\n")
-    manifest["captions"] = {"cues": len(cues), "files": ["build/captions.srt", "build/captions.vtt"]}
+    manifest["captions"] = {"cues": len(cues), "files": ["build/captions.srt", "build/captions.vtt"],
+                            "timed_from_speech": len(word_times)}
     say(f"captions  ok   {len(cues)} cues")
     if done("captions"):
         return finish()
@@ -326,8 +354,21 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                  "duck": settings["music"]["duck_ratio"]}
         mix_request["music"] = {"file": file_sha256(music["path"]), "volume_db": music["volume_db"],
                                 "duck": music["duck"]}
+    # sound effects the script asks for, placed where each scene begins or gives way to the next
+    effects = []
+    if project.get("sound_effects"):
+        level = settings["sound"]["effects_db"]
+        for scene, slot in zip(project["scenes"], timeline):
+            for name, where in sound.pick_effects(scene.get("plan")):
+                path, sidecar, _ = fetch("sfx", {"recipe": sound.RECIPE, "effect": name}, "wav",
+                                         lambda tmp, n=name: sound.make("sfx", n, tmp, settings))
+                # at a scene's end the effect straddles the cut; never before the video starts
+                at = slot["start"] + 0.15 if where == "start" else max(slot["start"] + slot["duration"] - 0.3, 0)
+                effects.append({"path": path, "at": round(at, 3), "volume_db": level})
+                mix_request.setdefault("effects", []).append([sidecar["key"], round(at, 3), level])
+        say(f"mix       ok   {len(effects)} sound {'effect' if len(effects) == 1 else 'effects'} from the script")
     mix_path, mix_sidecar, cached = fetch("mix", mix_request, "wav",
-                                          lambda tmp: media.build_mix(tmp, mix_scenes, loudness, end_seconds, music, head))
+                                          lambda tmp: media.build_mix(tmp, mix_scenes, loudness, end_seconds, music, head, effects))
     manifest["mix"] = {"key": mix_sidecar["key"], "sha256": mix_sidecar["sha256"], "cached": cached,
                        "target_lufs": loudness["target_lufs"]}
     say(f"mix       {'HIT ' if cached else 'MISS'} normalised to {loudness['target_lufs']} LUFS")
@@ -338,7 +379,7 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
     spec = project["picture"]
     clip_requests, own_files, stills = [], {}, {}
     for scene, slot in zip(project["scenes"], timeline):
-        footage = scene.get("made_with") in ("flow", "veo") and "file" in scene["visual"]
+        footage = scene.get("made_with") in ("flow", "veo", "own") and "file" in scene["visual"]
         if "design" in scene["visual"] and not footage:  # drawn in code, once per format, during assembly
             clip_requests.append({"provider": "designed", "scene": scene["id"], "seconds": slot["duration"],
                                   "design": scene["visual"]["design"]})
@@ -347,6 +388,9 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
             own_files[scene["id"]] = pdir / scene["visual"]["file"]
             clip_requests.append({"provider": "file", "recipe": OWN_MEDIA_RECIPE, "scene": scene["id"],
                                   "file": file_sha256(own_files[scene["id"]]), "seconds": slot["duration"]})
+            move = media.photo_move((scene.get("plan") or {}).get("movement"))
+            if move != "in" and own_files[scene["id"]].suffix.lower() in media.IMAGE_TYPES:
+                clip_requests[-1]["move"] = move  # the scene's camera note; a push-in needs no mention
             continue
         try:
             seconds = picture_provider.clip_seconds(slot["duration"])
@@ -377,7 +421,7 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
 
     def make_clip(request: dict, tmp: Path) -> None:
         if request["provider"] == "file":
-            media.own_clip(tmp, own_files[request["scene"]], request["seconds"], fps)
+            media.own_clip(tmp, own_files[request["scene"]], request["seconds"], fps, request.get("move", "in"))
         elif request["scene"] in stills:
             picture_provider.generate(request, tmp, still=stills[request["scene"]])
         else:

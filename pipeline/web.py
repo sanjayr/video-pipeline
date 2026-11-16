@@ -31,6 +31,8 @@ from . import library
 from . import media as media_module
 from . import providers as providers_module
 from . import resolve as resolve_module
+from . import review as review_module
+from . import sound
 from . import sources as sources_module
 from . import writer
 from .settings import ROOT, brands_dir, cache_dir, load_keys, load_local, load_settings, save_local
@@ -46,7 +48,10 @@ LANGUAGES = {"en-IN": "English (India)", "hi-IN": "Hindi", "kn-IN": "Kannada", "
 NEEDS_STILL = sorted(name for name, provider in providers_module.PICTURE.items() if getattr(provider, "needs_still", False))
 
 JOB = {"running": False, "project": None, "action": None, "log": [], "status": "idle", "message": "", "code": 0,
-       "began": 0}
+       "began": 0, "stopping": False}
+STOPPED_BY_OWNER = "You stopped it. Everything finished before that is kept."
+# Jobs that are safe to cut short: what they have made so far is whole, and the rest is simply made next time.
+STOPPABLE = {"build", "animate", "footage", "clips", "images", "characters", "voice"}
 JOB_LOCK = threading.Lock()
 
 
@@ -81,7 +86,7 @@ def _next_step(folder: Path, data: dict, status: str) -> dict:
         return {"text": "Choose a voice, then build", "step": "voice"}
     if status == "Draft" and all("design" in s["visual"] or "file" in s["visual"] for s in data["scenes"]):
         return {"text": "Check the script, then build", "step": "script"}
-    made = [s for s in data["scenes"] if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.MAKERS]
+    made = [s for s in data["scenes"] if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.CLIPS]
     if made:  # same rule as the publish action: every scene approved as final first
         unmade = len(data["scenes"]) - len(made)
         if unmade:
@@ -211,6 +216,8 @@ def state():
                        "end_card_seconds": settings["graphics"]["end_card"]["seconds"],
                        "opening_seconds": settings["thumbnails"]["opening_seconds"],
                        "music_db": settings["music"]["volume_db"]},
+            # The music the studio can make by itself: [style, name], in the order shown.
+            "music_styles": [[style, label] for style, (label, _) in sound.MUSIC.items()],
             "sizes": {**settings["aspects"], "whatsapp_short_side": settings["whatsapp"]["short_side"]},
             "speakers": settings["providers"]["sarvam"]["speakers"],
             # The built-in voice's speakers for each language it can speak; empty when it is not installed here.
@@ -403,7 +410,39 @@ def write_script():
                                   int(body.get("seconds") or 30), mixed=bool(body.get("mixed")))
     except writer.WriterError as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
+    if body.get("designed"):  # the music the script's own audio direction asks for, from what the studio can make
+        script["music"] = sound.pick_music((script.get("plan") or {}).get("audio"))
     return jsonify({"ok": True, "script": script})
+
+
+@app.post("/api/projects/<name>/studio-music")
+def studio_music(name):
+    """Put one of the studio's own music loops into the video's files. With `apply` it also becomes the video's
+    music; otherwise the page saves that choice itself. Free; a style is made once and then reused."""
+    folder = _project_dir(name)
+    file = folder / "project.yaml"
+    if not file.is_file():
+        abort(404)
+    body = request.get_json(silent=True) or {}
+    style = str(body.get("style", ""))
+    if style not in sound.MUSIC:
+        abort(400)
+    settings = load_settings()
+    try:
+        made, _, _ = Cache(cache_dir()).fetch("music", {"recipe": sound.RECIPE, "style": style}, "wav",
+                                              lambda tmp: sound.make("music", style, tmp, settings))
+    except RuntimeError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    (folder / "assets").mkdir(exist_ok=True)
+    saved = f"assets/music-studio-{style}.wav"
+    shutil.copyfile(made, folder / saved)
+    if body.get("apply"):
+        if _busy(name):
+            return jsonify({"ok": False, "problems": ["This video is being worked on. Wait until it has finished."]}), 409
+        data = yaml.safe_load(file.read_text(encoding="utf-8"))
+        data["music"] = {"file": saved}
+        file.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8", newline="\n")
+    return jsonify({"ok": True, "file": saved})
 
 
 def _busy(name: str) -> bool:
@@ -543,8 +582,10 @@ def design_scene():
 @app.post("/api/import-scenes")
 def import_scenes():
     """Turn scenes pasted from another tool (Google NotebookLM, a document) into a draft script. Nothing is saved."""
+    body = request.get_json() or {}
     try:
-        script = writer.import_scenes(str((request.get_json() or {}).get("text", "")))
+        # designed: a script written outside the studio starts a video; every scene gets a plain layout to begin with
+        script = writer.import_scenes(str(body.get("text", "")), designed=bool(body.get("designed")))
     except writer.WriterError as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
     return jsonify({"ok": True, "script": script})
@@ -851,12 +892,17 @@ def _start(action: str, name: str, work) -> tuple:
         if JOB["running"]:
             return jsonify({"ok": False, "problems": [f"Busy with {JOB['project']}. Wait for it to finish."]}), 409
         JOB.update(running=True, project=name, action=action, log=[], status="running", message="", code=0,
-                   began=time.time())
+                   began=time.time(), stopping=False)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    def say(line="") -> None:
+        if JOB["stopping"]:  # the owner pressed Stop: go no further
+            raise Stop(STOPPED_BY_OWNER, 130)
+        JOB["log"].extend(str(line).splitlines() or [""])
 
     def target():
         try:
-            work(lambda line="": JOB["log"].extend(str(line).splitlines() or [""]))
+            work(say)
             JOB.update(status="done")
         except Stop as stop:
             JOB.update(status="stopped", message=str(stop), code=stop.code)
@@ -865,6 +911,8 @@ def _start(action: str, name: str, work) -> tuple:
         except Exception as error:  # keep the site alive whatever a job does
             JOB.update(status="failed", message=f"{type(error).__name__}: {error}", code=1)
         finally:
+            if JOB["stopping"]:  # whatever the stopped step reported, the reason is the owner's own
+                JOB.update(status="stopped", message=STOPPED_BY_OWNER, code=130)
             JOB["running"] = False
             try:  # the record the Automations page shows; never worth failing a job over
                 library.remember_job({"action": action, "project": name, "status": JOB["status"], "message": JOB["message"],
@@ -900,7 +948,7 @@ def act(name, action):
         abort(404)
     if action == "publish":
         scenes = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
-        animated = [s for s in scenes if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.MAKERS]
+        animated = [s for s in scenes if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.CLIPS]
         waiting = [str(number) for number, s in enumerate(scenes, 1) if not s.get("final")]
         if animated and waiting:  # only a video whose every scene has been approved as final is published
             return jsonify({"ok": False, "problems": [
@@ -925,7 +973,7 @@ def animate_scene(name):
         if scene == "all":  # every scene that has no animation yet, one after another
             saved = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
             todo = [s["id"] for s in saved if isinstance(s["visual"].get("design"), dict) and not s["visual"]["design"].get("code")
-                    and s.get("made_with") not in footage.MAKERS]
+                    and s.get("made_with") not in footage.CLIPS]
         try:
             for one in todo:
                 film.animate(folder, one, note if scene != "all" else "", say)
@@ -953,6 +1001,27 @@ def make_footage(name):
     return _start("footage", name, work)
 
 
+@app.post("/api/projects/<name>/own-clip")
+def own_clip(name):
+    """Use a clip the owner made outside the studio as one scene's picture, or take it off again (no file sent)."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    scene = str(request.form.get("scene", ""))
+    if not re.fullmatch(r"s\d{2,3}", scene):
+        abort(400)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["This video is being worked on. Wait until it has finished."]}), 409
+    upload = request.files.get("file")
+    try:
+        if not upload:
+            footage.remove_own(folder, scene, str(request.form.get("back", "")))
+            return jsonify({"ok": True})
+        return jsonify({"ok": True, **footage.add_own(folder, scene, upload.filename or "", upload.read())})
+    except writer.WriterError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+
+
 @app.get("/film/<name>/<scene>-<shape>.mp4")
 def film_preview(name, scene, shape):
     """The small clip of one coded scene, to watch before the video is built."""
@@ -973,6 +1042,8 @@ def scene_poster(name, scene, shape):
         data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8")) if (folder / "project.yaml").is_file() else {}
         file = next((s["visual"].get("file") for s in data.get("scenes", []) if s["id"] == scene), None)
         clip = folder / file if file else clip
+    if clip.is_file() and clip.suffix.lower() in media_module.IMAGE_TYPES:  # the owner's own picture is its own still
+        return send_from_directory(clip.parent, clip.name, max_age=0)
     if not clip.is_file() or clip.suffix.lower() not in media_module.VIDEO_TYPES:
         abort(404)
     out = folder / "film" / "preview"
@@ -1253,9 +1324,49 @@ def edited_file(name, filename):
     return send_from_directory(resolve_module.edited_dir(_project_dir(name)), filename, conditional=True)
 
 
+@app.get("/api/projects/<name>/review")
+def review_link(name):
+    """Whether the phone review link is on, and this video's address on it."""
+    _project_dir(name)
+    return jsonify({"ok": True, **review_module.state(name)})
+
+
+@app.post("/api/projects/<name>/review")
+def review_switch(name):
+    """Switch the phone review link on or off (for every video at once: it is one small watch-only site)."""
+    _project_dir(name)
+    try:
+        review_module.switch(bool((request.get_json(silent=True) or {}).get("on")), lambda: PROJECTS)
+    except OSError as error:
+        return jsonify({"ok": False, "problems": [f"The phone link could not be started: {error}"]}), 400
+    return jsonify({"ok": True, **review_module.state(name)})
+
+
 @app.get("/api/job")
 def job():
     return jsonify(JOB)
+
+
+def _end_helpers() -> None:
+    """End the programs the running job started (ffmpeg, Claude Code, the Flow tool), with their own helpers."""
+    found = subprocess.run(["powershell", "-NoProfile", "-Command",
+                            f"(Get-CimInstance Win32_Process -Filter 'ParentProcessId={os.getpid()}').ProcessId"],
+                           capture_output=True, text=True, timeout=60)
+    for pid in found.stdout.split():
+        if pid.isdigit():
+            subprocess.run(["taskkill", "/PID", pid, "/T", "/F"], capture_output=True, timeout=60)
+
+
+@app.post("/api/job/stop")
+def stop_job():
+    """Stop the running job. Publishing and backups are never cut short: half a release is worse than a wait."""
+    if not JOB["running"]:
+        return jsonify({"ok": True})
+    if JOB["action"] not in STOPPABLE:
+        return jsonify({"ok": False, "problems": ["This cannot be stopped part-way. It will finish shortly."]}), 409
+    JOB["stopping"] = True
+    _end_helpers()
+    return jsonify({"ok": True})
 
 
 @app.get("/media/<name>/<path:filename>")

@@ -45,6 +45,13 @@ export interface ProviderOption {
   models: string[]
 }
 
+/** The phone review link: whether it is on, this video's address on it, and whether this computer is on a network. */
+export interface ReviewLink {
+  on: boolean
+  link: string | null
+  network: boolean
+}
+
 export interface Job {
   running: boolean
   project: string | null
@@ -79,6 +86,8 @@ export interface AppState {
     needs_still: string[]
     /** How a build lays out a timeline: frames per second, the pause after each voice line, and default lengths. */
     timing: { fps: number; voice_pad: number; end_card_seconds: number; opening_seconds: number; music_db: number }
+    /** The music the studio can make by itself: [style, name]. */
+    music_styles: [string, string][]
     /** Pixel size of each format, as [width, height]. */
     sizes: Record<string, [number, number]> & { whatsapp_short_side: number }
     /** The built-in voice's speakers for each language it can speak; empty when it is not installed on this computer. */
@@ -144,8 +153,8 @@ export interface Scene {
   notes?: string
   /** The script's notes for this scene: purpose, shot, generation prompt, sound, transition. For people only. */
   plan?: ScenePlan
-  /** What makes the scene's picture: Claude Code's animation (the default), or footage from Google Flow or Veo. */
-  made_with?: "claude" | "flow" | "veo"
+  /** What makes the scene's picture: Claude Code's animation (the default), footage from Google Flow or Veo, or the owner's own uploaded clip. */
+  made_with?: "claude" | "flow" | "veo" | "own"
   /** The owner has watched this scene's animation and approved it as final. */
   final?: boolean
   /** Approved in the Storyboard: the scene is locked against edits until it is unlocked. */
@@ -369,6 +378,8 @@ export interface Project {
   script?: ScriptPlan
   /** Background music: a file in the project's assets and how loud it plays (decibels, 0 is full volume). */
   music?: { file: string; volume_db?: number }
+  /** Play the sound effects the script's scene notes ask for. */
+  sound_effects?: boolean
 }
 
 /** A recurring person: a short name and what they look like. */
@@ -432,6 +443,8 @@ export interface DraftScript {
   plan?: ScriptPlan
   colours?: Brand
   transition?: "cut" | "dip"
+  /** Only from a full script: the studio music its audio direction asks for (null: no music). */
+  music?: string | null
   /** Only from an import: the people the pasted text describes. */
   characters?: Character[]
   /** Only from an import: "read" when the text was in the studio's own layout, "claude" when Claude Code sorted it out. */
@@ -605,13 +618,17 @@ export const api = {
   state: () => call<AppState>("/api/state"),
   project: (name: string) => call<ProjectDetails>(`/api/projects/${encodeURIComponent(name)}`),
   job: () => call<Job>("/api/job"),
+  review: (name: string) => call<ReviewLink>(`/api/projects/${encodeURIComponent(name)}/review`),
+  setReview: (name: string, on: boolean) => post<{ ok: true } & ReviewLink>(`/api/projects/${encodeURIComponent(name)}/review`, { on }),
+  /** Stops the running job; what it has finished so far is kept. Publishing and backups cannot be stopped. */
+  stopJob: () => post("/api/job/stop", {}),
   scenes: (name: string) => call<{ scenes: Record<string, SceneClips> }>(`/api/projects/${encodeURIComponent(name)}/scenes`),
   /** The voice takes of each scene. Empty when the saved video cannot be read (for example a missing file). */
   voice: async (name: string): Promise<Record<string, SceneVoice>> =>
     (await call<{ scenes?: Record<string, SceneVoice> }>(`/api/projects/${encodeURIComponent(name)}/voice`)).scenes ?? {},
   /** Turns scenes pasted from Google NotebookLM (or any document) into a draft script. Saves and spends nothing. */
-  importScenes: async (text: string): Promise<WriteResult> => {
-    const result = await post<WriteResult>("/api/import-scenes", { text })
+  importScenes: async (text: string, designed = false): Promise<WriteResult> => {
+    const result = await post<WriteResult>("/api/import-scenes", { text, designed })
     if (result.ok && !Array.isArray(result.script?.scenes)) return { ok: false, problems: [NOT_UNDERSTOOD] }
     return result
   },
@@ -644,6 +661,23 @@ export const api = {
   /** Makes one scene's clip with Google Flow or Google Veo; `prompt` replaces the scene's description first. */
   footage: (name: string, scene: string, maker: "flow" | "veo", prompt: string) =>
     post(`/api/projects/${encodeURIComponent(name)}/footage`, { scene, maker, prompt }),
+  /** Puts one of the studio's own music loops into the video's files; `apply` also makes it the video's music. */
+  studioMusic: (name: string, style: string, apply = false) =>
+    post<{ ok: true; file: string }>(`/api/projects/${encodeURIComponent(name)}/studio-music`, { style, apply }),
+  /** Uses a clip (or picture) made outside the studio as one scene's picture; `file` null takes it off again. */
+  ownClip: async (name: string, scene: string, file: File | null, back = ""): Promise<Result> => {
+    try {
+      const form = new FormData()
+      form.append("scene", scene)
+      form.append("back", back)
+      if (file) form.append("file", file)
+      const response = await fetch(`/api/projects/${encodeURIComponent(name)}/own-clip`, { method: "POST", body: form })
+      const result = (await response.json()) as Result
+      return typeof result?.ok === "boolean" ? result : { ok: false, problems: [NOT_UNDERSTOOD] }
+    } catch {
+      return { ok: false, problems: ["Cannot reach the studio. Is the Knobly Studio window still open?"] }
+    }
+  },
   /** Gives the video its brand logo or its own thumbnail image; `file` null takes it away. */
   picture: async (name: string, what: "logo" | "thumbnail", file: File | null): Promise<Result> => {
     try {

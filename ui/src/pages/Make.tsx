@@ -23,6 +23,7 @@ import { Characters } from "@/components/Characters"
 import { DesignedScene } from "@/components/DesignedScene"
 import { Field, FormatChecks, Pick } from "@/components/fields"
 import { FinishedFiles } from "@/components/FinishedFiles"
+import { PhoneReview } from "@/components/PhoneReview"
 import { JobPanel } from "@/components/JobPanel"
 import { QuickPreview } from "@/components/QuickPreview"
 import { SceneAnimation } from "@/components/SceneAnimation"
@@ -240,6 +241,33 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     if (!result.ok) toast.error(result.problems.join(" "))
     else watch(name, "footage")
   }
+  /** The owner's own clips: one file for the scene, or several for that scene and the ones after it, in file-name order. */
+  async function ownClips(scene: string, files: File[] | null, back = "") {
+    if (unsaved && !(await save())) return
+    const ids = draft!.scenes.map((item) => item.id)
+    const from = ids.indexOf(scene)
+    const sorted = files ? [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })) : [null]
+    const tooMany = sorted.length - (ids.length - from)
+    let added = 0
+    for (const [at, file] of sorted.slice(0, ids.length - from).entries()) {
+      const result = await api.ownClip(name, ids[from + at], file, back)
+      if (!result.ok) {
+        toast.error(`${file ? file.name + ": " : ""}${result.problems.join(" ")}`)
+        break
+      }
+      added += 1
+    }
+    await reopen()
+    if (files && added > 1) toast.success(`${added} clips added, one to each scene in file-name order.`)
+    if (files && tooMany > 0) toast.message(`${tooMany} ${tooMany === 1 ? "file was" : "files were"} left over: there are no more scenes after this one.`)
+  }
+  async function chooseMusic(style: string) {
+    if (style === "own") return
+    if (style === "none") return setProject({ music: undefined })
+    const result = await api.studioMusic(name, style)
+    if (!result.ok) toast.error(result.problems.join(" "))
+    else setProject({ music: { ...draft!.music, file: result.file } })
+  }
   async function setPicture(what: "logo" | "thumbnail", file: File | null) {
     if (unsaved && !(await save())) return
     const result = await api.picture(name, what, file)
@@ -445,12 +473,14 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
           void save({
             ...draft,
             scenes: scenes.map((scene) => {
+              if (scene.made_with === "own") return scene // a clip you uploaded stays until you remove it
               const now = scene.made_with === "flow" || scene.made_with === "veo" ? scene.made_with : "claude"
               return now === maker ? scene : { ...scene, made_with: maker === "claude" ? undefined : maker, final: false }
             }),
           })
         }
         onFinal={(id, final) => void save(withScene(id, { final }))}
+        onOwn={(scene, files, back) => ownClips(scene, files, back)}
       />
     )
   else if (current.id === "characters")
@@ -695,6 +725,42 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
             />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="Music"
+              htmlFor="make-music"
+              hint={
+                <>
+                  Made by the studio and kept low under the voice. Your own file and the volume are under{" "}
+                  <a href={`#p/${name}/finish`} className="text-primary-soft underline underline-offset-2">
+                    All settings
+                  </a>
+                  .
+                </>
+              }
+            >
+              <Pick
+                id="make-music"
+                value={!draft.music?.file ? "none" : (/music-studio-([a-z]+)\.wav$/.exec(draft.music.file)?.[1] ?? "own")}
+                disabled={busy}
+                onChange={(value) => void chooseMusic(value)}
+                options={[
+                  ["none", "No music"],
+                  ...options.music_styles,
+                  ...(draft.music?.file && !/music-studio-/.test(draft.music.file) ? ([["own", "Your own file"]] as [string, string][]) : []),
+                ]}
+              />
+            </Field>
+            <Field label="Sound effects" htmlFor="make-effects" hint="Alerts, whooshes and chimes where the script's scene notes ask for them.">
+              <Pick
+                id="make-effects"
+                value={draft.sound_effects ? "script" : "none"}
+                onChange={(value) => setProject({ sound_effects: value === "script" ? true : undefined })}
+                options={[
+                  ["script", "As the script says"],
+                  ["none", "None"],
+                ]}
+              />
+            </Field>
             {(
               [
                 ["logo", "Brand logo", draft.logo, "Shown in the top corner of the video."],
@@ -774,6 +840,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     panel = details.files.length ? (
       <>
         <FinishedFiles details={details} busy={busy} unsaved={unsaved} onPublish={() => void start("publish")} onVerify={() => void start("verify")} />
+        {status !== "Draft" && <PhoneReview name={name} />}
         <p className="mt-3 text-sm text-muted-foreground">
           Want to finish it by hand?{" "}
           <a href={`#exports/${name}`} className="text-primary-soft underline underline-offset-2">

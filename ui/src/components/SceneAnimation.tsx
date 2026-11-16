@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, ChevronLeft, ChevronRight, Clapperboard, LoaderCircle, Lock, PencilLine, Sparkles } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, Clapperboard, LoaderCircle, Lock, PencilLine, Sparkles, Upload } from "lucide-react"
 
 import { Field, Pick } from "@/components/fields"
 import { tone } from "@/components/shared"
@@ -11,12 +11,15 @@ import { spokenSeconds } from "@/lib/project"
 import { cn } from "@/lib/utils"
 
 type Maker = "claude" | "flow" | "veo"
+/** What a scene's picture comes from: one of the makers, or a clip the owner made elsewhere and uploaded. */
+type From = Maker | "own"
 const MAKERS: [Maker, string][] = [
   ["claude", "Animation, written by Claude"],
   ["flow", "Footage from Google Flow"],
   ["veo", "Footage from Google Veo"],
 ]
-const NAMES = { claude: "Claude Code", flow: "Google Flow", veo: "Google Veo" }
+const NAMES = { claude: "Claude Code", flow: "Google Flow", veo: "Google Veo", own: "Your own clip" }
+const isPicture = (file?: string) => /\.(png|jpe?g|webp)$/i.test(file ?? "")
 
 /** The colours of the film itself; the same in the light and the dark theme, as a strip of film would be. */
 const FILM = { base: "#17120d", edge: "#0e0b08", mark: "#d9a441", hole: "#b9ad9c" }
@@ -48,6 +51,7 @@ export function SceneAnimation({
   onFootage,
   onMaker,
   onFinal,
+  onOwn,
 }: {
   name: string
   project: Project
@@ -60,6 +64,8 @@ export function SceneAnimation({
   /** The one choice for the whole video: what makes every scene's picture. */
   onMaker: (maker: Maker) => void
   onFinal: (id: string, final: boolean) => void
+  /** The owner's own clip for a scene (several files fill the scenes after it too); null takes it off again. */
+  onOwn: (scene: string, files: File[] | null, back?: string) => Promise<void>
 }) {
   const scenes = project.scenes.filter((scene) => scene.visual.design)
   const [tall, setTall] = useState(false)
@@ -73,10 +79,13 @@ export function SceneAnimation({
   /** What each footage scene should show, as typed here and not yet sent. */
   const [prompts, setPrompts] = useState<Record<string, string>>({})
   const strip = useRef<HTMLDivElement>(null)
+  /** The scene an own clip is being added to right now. */
+  const [adding, setAdding] = useState<string | null>(null)
 
-  const makerOf = (scene: Scene): Maker => (scene.made_with === "flow" || scene.made_with === "veo" ? scene.made_with : "claude")
+  const makerOf = (scene: Scene): From => (scene.made_with === "flow" || scene.made_with === "veo" || scene.made_with === "own" ? scene.made_with : "claude")
   const clipOf = (scene: Scene) => (makerOf(scene) === "claude" ? scene.visual.design?.code : scene.visual.file)
-  const videoMaker: Maker = scenes.length ? makerOf(scenes[0]) : "claude"
+  /** The video's one maker is read from the scenes that are not the owner's own clips. */
+  const videoMaker: Maker = scenes.map(makerOf).find((maker): maker is Maker => maker !== "own") ?? "claude"
   const waiting = scenes.filter((scene) => makerOf(scene) === "claude" && !scene.visual.design?.code)
   const animating = job.running && job.project === name && (job.action === "animate" || job.action === "footage")
   const logged = /^(?:animate|footage)\s+(s\d+)/.exec([...job.log].reverse().find((line) => /^(animate|footage)\s+s\d+/.test(line)) ?? "")?.[1]
@@ -111,8 +120,37 @@ export function SceneAnimation({
   }
   if (!scene) return null
 
-  const maker = makerOf(scene)
-  const footage = maker !== "claude"
+  const from = makerOf(scene)
+  const own = from === "own"
+  /** What makes this scene when it is not the owner's own clip. */
+  const maker: Maker = from === "own" ? videoMaker : from
+  const footage = from !== "claude"
+  const picture = own && isPicture(scene.visual.file)
+  const addOwn = async (files: File[]) => {
+    setAdding(scene.id)
+    await onOwn(scene.id, files)
+    setAdding(null)
+  }
+  /** The quiet way in for a clip made elsewhere; shown on every scene that is not final. */
+  const ownButton = (label: string) => (
+    <Button variant="ghost" disabled={busy || adding !== null} asChild>
+      <label className={cn("cursor-pointer", (busy || adding !== null) && "pointer-events-none opacity-50")}>
+        {adding === scene.id ? <LoaderCircle className="animate-spin" /> : <Upload />} {adding === scene.id ? "Adding…" : label}
+        <input
+          type="file"
+          multiple
+          className="sr-only"
+          accept=".mp4,.mov,.webm,.mkv,.png,.jpg,.jpeg,.webp"
+          disabled={busy || adding !== null}
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? [])
+            event.target.value = ""
+            if (files.length) void addOwn(files)
+          }}
+        />
+      </label>
+    </Button>
+  )
   const clip = clipOf(scene)
   const live = liveOf(scene)
   const number = project.scenes.indexOf(scene) + 1
@@ -205,9 +243,11 @@ export function SceneAnimation({
       {/* The frame that is open. */}
       <section aria-label={`Scene ${number}`} className={cn("mt-5 overflow-hidden rounded-xl border bg-card lg:grid lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]", scene.final && "border-success/50")}>
         <div className={cn("grid place-items-center bg-media", tall && !footage ? "h-[30rem]" : "aspect-video")}>
-          {clip ? (
+          {clip && picture ? (
+            <img alt="" src={sourceOf(scene, "wide")} className="size-full object-contain" />
+          ) : clip ? (
             <video
-              key={`${scene.id}-${maker}-${tall}-${stamp}`}
+              key={`${scene.id}-${from}-${scene.visual.file ?? ""}-${tall}-${stamp}`}
               controls
               loop
               muted
@@ -267,7 +307,14 @@ export function SceneAnimation({
             </p>
           )}
 
-          {footage && !scene.final && (
+          {own && !scene.final && (
+            <p className="text-sm text-muted-foreground">
+              Your own {picture ? "picture" : "clip"}. Its sound is not used: the narration is the scene's sound. If it is shorter than the narration, its last
+              moment is held.
+            </p>
+          )}
+
+          {footage && !own && !scene.final && (
             <Field
               label="What the footage shows"
               htmlFor={`footage-${scene.id}`}
@@ -302,6 +349,16 @@ export function SceneAnimation({
                 <Button variant="outline" disabled={busy} onClick={() => onFinal(scene.id, false)}>
                   Reopen to change it
                 </Button>
+              ) : own ? (
+                <>
+                  <Button disabled={busy || adding !== null} onClick={() => onFinal(scene.id, true)}>
+                    <Check /> Approve as final
+                  </Button>
+                  {ownButton("Replace it")}
+                  <Button variant="ghost" disabled={busy || adding !== null} onClick={() => void onOwn(scene.id, null, videoMaker === "claude" ? "" : videoMaker)}>
+                    Remove my clip
+                  </Button>
+                </>
               ) : footage ? (
                 <>
                   <Button
@@ -309,7 +366,7 @@ export function SceneAnimation({
                     disabled={busy || !words.trim()}
                     onClick={() => {
                       setWorking(scene.id)
-                      onFootage(scene.id, maker, words)
+                      onFootage(scene.id, maker as "flow" | "veo", words)
                     }}
                   >
                     <Sparkles /> {clip ? "Make it again" : `Make with ${NAMES[maker]}`}
@@ -319,11 +376,15 @@ export function SceneAnimation({
                       <Check /> Approve as final
                     </Button>
                   )}
+                  {ownButton("Use my own clip")}
                 </>
               ) : !clip ? (
-                <Button disabled={busy} onClick={() => start(scene.id, "")}>
-                  <Sparkles /> Animate this scene
-                </Button>
+                <>
+                  <Button disabled={busy} onClick={() => start(scene.id, "")}>
+                    <Sparkles /> Animate this scene
+                  </Button>
+                  {ownButton("Use my own clip")}
+                </>
               ) : (
                 <>
                   <Button disabled={busy} onClick={() => onFinal(scene.id, true)}>
@@ -339,9 +400,16 @@ export function SceneAnimation({
                   >
                     <PencilLine /> Ask for a change
                   </Button>
+                  {ownButton("Use my own clip")}
                 </>
               )}
             </div>
+          )}
+
+          {!scene.final && !changing && (
+            <p className="text-xs text-muted-foreground">
+              A clip made in another tool can be used for this scene. Choose several files to fill this scene and the ones after it, in file-name order.
+            </p>
           )}
 
           <div className="mt-auto flex items-center justify-between gap-2 border-t pt-3">

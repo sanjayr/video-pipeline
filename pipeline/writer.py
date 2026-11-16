@@ -562,10 +562,11 @@ The text:
 """
 
 
-def import_scenes(text: str, ask=_ask_claude) -> dict:
+def import_scenes(text: str, ask=_ask_claude, designed: bool = False) -> dict:
     """Scenes pasted from another tool, as a draft script. Text in the studio's own layout is read directly;
     anything else is sorted out by Claude Code. Returns the same shape as `draft`, plus "characters" and
-    "how" ("read" or "claude")."""
+    "how" ("read" or "claude"). `designed` gives every scene a plain title layout, so the video can be built
+    at once and each scene animated, or replaced by the owner's own clip, afterwards."""
     if not text.strip():
         raise WriterError("Paste the scenes first.")
     how, data = "read", read_scenes(text)
@@ -588,7 +589,8 @@ def import_scenes(text: str, ask=_ask_claude) -> dict:
             seen.add(name)
             characters.append({"name": name, "description": str(person["description"]).strip()})
     return {"title": str(data.get("title") or "").strip(), "how": how, "characters": characters, "pronunciation": {},
-            "scenes": [{"id": f"s{i:02d}", "narration": s["narration"], "visual": {"prompt": s["visual"]}}
+            "scenes": [{"id": f"s{i:02d}", "narration": s["narration"],
+                        "visual": {"prompt": s["visual"], **({"design": _fallback_design(s["narration"])} if designed else {})}}
                        for i, s in enumerate(data["scenes"][:60], 1)]}
 
 

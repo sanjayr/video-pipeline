@@ -143,6 +143,7 @@ export function clean(project: Project, kit?: BrandKit | null): Record<string, u
   }
   if (!p.brand_kit) delete out.brand_kit
   if (!p.logo) delete out.logo
+  if (!p.sound_effects) delete out.sound_effects
   if (!p.music?.file) delete out.music
   else if (p.music.volume_db === undefined || p.music.volume_db === DEFAULT_MUSIC_DB) delete p.music.volume_db
   if (!p.whatsapp_formats.length) delete out.whatsapp_formats
@@ -174,7 +175,7 @@ export function clean(project: Project, kit?: BrandKit | null): Record<string, u
     if (!scene.picture_take || scene.picture_take <= 1) delete scene.picture_take
     if (!scene.approved) delete scene.approved
     if (!scene.final) delete scene.final
-    if (scene.made_with !== "flow" && scene.made_with !== "veo") delete scene.made_with
+    if (scene.made_with !== "flow" && scene.made_with !== "veo" && scene.made_with !== "own") delete scene.made_with
     const detail = tidyScenePlan(scene.plan)
     if (detail) scene.plan = detail
     else delete scene.plan

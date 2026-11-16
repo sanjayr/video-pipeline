@@ -119,6 +119,9 @@ def brief(data: dict, brand: dict, planned: dict, pictures: list) -> str:
                   f"- On-screen text: {_on_screen(design) or '(none given: write a headline of at most 8 words)'}"]
         lines += [f"- {label}: {detail[field]}" for field, label in (
             ("purpose", "Purpose"), ("prompt", "What the picture shows"), ("progression", "How it develops"),
+            ("shot_type", "Shot"), ("camera_angle", "Camera angle"), ("composition", "Composition"),
+            ("movement", "Camera movement (move the whole picture this way, slowly: a push-in is a gentle scale-up, "
+                         "a pan a sideways drift, a tilt a vertical one; \"static\" means none)"),
             ("lower_third", "Lower third")) if detail.get(field)]
         lines.append("")
     return "\n".join(lines)

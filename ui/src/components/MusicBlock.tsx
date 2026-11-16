@@ -148,7 +148,7 @@ export function MusicBlock({
               <Upload /> Choose music
             </Button>
             <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
-              {project ? "MP3, WAV, M4A, FLAC or OGG. No music is added unless you choose a file." : "Save the video once to add music."}
+              {project ? "MP3, WAV, M4A, FLAC or OGG, to use your own music. The studio's own music is chosen on the Build step." : "Save the video once to add music."}
             </p>
           </div>
         )}

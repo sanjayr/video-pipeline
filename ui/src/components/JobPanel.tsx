@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react"
-import { CircleAlert, CircleCheck, LoaderCircle, Wallet } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { CircleAlert, CircleCheck, LoaderCircle, Square, Wallet } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import type { Job, Money } from "@/lib/api"
+import { api, type Job, type Money } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 const STAGES: [string, string][] = [
@@ -33,6 +34,9 @@ const DONE = {
   publish: "Published to GitHub and verified.",
   verify: "The published files match your originals exactly.",
 }
+
+/** Jobs that can be cut short safely; publishing and backups always run to the end. */
+const STOPPABLE = ["build", "animate", "footage", "clips", "images", "characters", "voice"]
 
 function stage(log: string[]): number {
   for (let i = log.length - 1; i >= 0; i--) {
@@ -76,6 +80,10 @@ export function JobPanel({
   onApprove: () => void
 }) {
   const log = useRef<HTMLPreElement>(null)
+  const [stopping, setStopping] = useState(false)
+  useEffect(() => {
+    if (!job.running) setStopping(false)
+  }, [job.running])
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   }, [job.log.length])
@@ -89,8 +97,29 @@ export function JobPanel({
     <div className="space-y-3">
       {job.running ? (
         <Note kind="warn" icon={<LoaderCircle className="size-5 animate-spin" />}>
-          <p className="font-medium">{RUNNING[job.action]}…</p>
-          <p className="text-sm text-muted-foreground">This page updates by itself. You can leave it open and wait.</p>
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+            <div className="min-w-0 flex-1 basis-64">
+              <p className="font-medium">{stopping ? "Stopping…" : `${RUNNING[job.action]}…`}</p>
+              <p className="text-sm text-muted-foreground">This page updates by itself. You can leave it open and wait.</p>
+            </div>
+            {STOPPABLE.includes(job.action) && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={stopping}
+                onClick={async () => {
+                  setStopping(true)
+                  const result = await api.stopJob()
+                  if (!result.ok) {
+                    setStopping(false)
+                    toast.error(result.problems.join(" "))
+                  }
+                }}
+              >
+                <Square /> Stop
+              </Button>
+            )}
+          </div>
           {(job.action === "build" || job.action === "clips" || job.action === "voice") && (
             <div className="mt-3">
               <Progress value={at < 0 ? 3 : ((at + 1) / steps) * 100} className="h-2" />

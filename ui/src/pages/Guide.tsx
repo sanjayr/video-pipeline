@@ -67,7 +67,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <li>
             <b>Source material (optional):</b> on the same page, add what the script should be based on. Press <b>Add files</b> for PDF, Word, PowerPoint, Excel
             or text files, or paste a link and press <b>Add link</b>: a YouTube video (its captions are read), a Google Docs, Slides, Sheets or Drive file, or
-            any web page. Add as many as you like. A Google file must be shared as "Anyone with the link"; otherwise download it and add the file. With sources
+            any web page. Add as many as you like. A Google file shared as "Anyone with the link" is read straight away. A private one is read through your own Claude account's Google Drive
+            connection (claude.ai, Settings, Connectors), which takes a minute or two; if that is not connected, download the file and add it. With sources
             added, you can leave the description empty.
           </li>
           <li>
@@ -84,7 +85,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             Above the scenes, <b>The plan for the whole video</b> opens the rest of the script: project overview, creative direction, audience and messaging,
             story, visual style, audio, voiceover, characters and assets, editing instructions and the final quality checklist. Click a row to read or edit it.{" "}
             <b>Download the full script</b> gives the whole script as one document. The studio follows the script's words, on-screen text, colours and scene
-            changes; the music, sound and camera directions are the plan for when music and footage are added.
+            changes. Its music direction picks one of the studio's own music styles, its scene notes on sound become sound effects (an alert, a whoosh,
+            a chime), and its camera notes are followed by the animation, by Google Flow and Veo footage, and by the slow move on your own photos.
           </li>
           <li>
             <b>Scenes:</b> this is where the video gets its pictures. Press <b>Animate this scene</b> and Claude Code writes that scene's animation: the
@@ -92,6 +94,17 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             minutes a scene. Watch the clip; use <b>Wide</b> and <b>Tall</b> to see both shapes. To correct it, press <b>Ask for a change</b>, say what to
             change in your own words, and only that scene is redone. When it is right, press <b>Approve as final</b>. Working one scene at a time keeps
             corrections quick and uses less of your Claude allowance; <b>Animate all remaining</b> does the rest in one go if you prefer.
+          </li>
+          <li>
+            <b>Your own script:</b> if the script was written somewhere else, open <b>New video</b> and choose <b>Use your own script</b> at the bottom.
+            Paste it or choose a Word, PDF, PowerPoint or text file. The words are kept exactly as written and split into scenes; a script laid out as
+            "Scene 1 / Narration: / Visual:" is read as it is, anything else is sorted into scenes by Claude Code on this computer.
+          </li>
+          <li>
+            <b>Your own clips:</b> on the Scenes step, every scene that is not final has <b>Use my own clip</b>. Choose a video (MP4, MOV, WebM, MKV) or
+            a picture made in any other tool and it becomes that scene's picture. Choose several files at once and they fill that scene and the ones
+            after it, in file-name order (name them 01, 02, 03…). The clip's own sound is not used; the narration is the sound. <b>Replace it</b> swaps
+            the clip and <b>Remove my clip</b> brings the scene's animation back. Approve it as final like any other scene.
           </li>
           <li>
             <b>Claude Code, Google Flow or Google Veo:</b> at the top of the Scenes step, <b>Make this video's scenes with</b> is one choice for the
@@ -399,7 +412,21 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         </li>
         <li>Captions can be drawn on the picture for the formats you tick, either a whole line at a time or with each word highlighted as it is spoken.</li>
         <li>Caption files (.srt and .vtt) are always made as well, for uploading to YouTube or LinkedIn.</li>
-        <li>Background music repeats to fit the video, lowers itself under the voice and fades out. Only use music you have the right to use.</li>
+        <li>
+          Captions follow the voice: the studio listens to each recorded line on this computer and lights every word when it is really spoken. A line it
+          cannot hear clearly enough is timed by estimate instead, and the activity log says how many lines were timed from the recording.
+        </li>
+        <li>
+          <b>Music:</b> on the Build step choose <b>No music</b> or one of the studio's own styles (corporate, upbeat, calm, cinematic, Indian classical
+          fusion). They are made by the studio itself, so there is nothing to license. A new video starts with the style its script asks for. To use
+          your own music instead, upload it under All settings, Captions &amp; branding; only use music you have the right to use.
+        </li>
+        <li>Background music repeats to fit the video, lowers itself under the voice and fades out.</li>
+        <li>
+          <b>Sound effects:</b> on the Build step, <b>As the script says</b> plays a short effect where a scene's notes ask for one (in the scene's
+          Details: "Sound design" as the scene begins, "Transition" as it ends). Words such as alert, ding, chime, click, pop, rise, impact and whoosh
+          are understood. Choose <b>None</b> to switch them off.
+        </li>
       </ul>
     ),
   },
@@ -438,6 +465,11 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <li>For any format you can also get a WhatsApp version: under 16 MB, so it sends and plays on every phone.</li>
         <li>Every finished file is checked automatically (size, length, loudness, picture). A file that fails is not offered for download; the reason is shown.</li>
         <li>File names are made for you from the product, cut, version, format and language.</li>
+        <li>
+          <b>Watch on your phone:</b> once a video is built, the last step has <b>Make a phone link</b>. Copy the link to a phone on the same Wi-Fi to
+          play or save the finished files there. The link opens a separate watch-only page, never the studio; it stops working when you turn it off or
+          close the studio, and a new link is made each time. The first time, Windows may ask to allow Python on private networks: choose Allow.
+        </li>
       </ul>
     ),
   },
@@ -599,6 +631,11 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
 export function Guide() {
   return (
     <>
+        <p>
+          <b>Stopping something that is running:</b> while a video is being built, a scene animated, or clips, images or voice made, the progress box has a{" "}
+          <b>Stop</b> button. Everything finished before you stop is kept, and the rest is simply made the next time. Publishing and backups have no Stop
+          button: they always run to the end so nothing is left half-sent.
+        </p>
       <PageHeader title="User Guide" hint="How to make, check and publish videos with the studio." />
       <div className="grid items-start gap-8 wide:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Guide contents" className="top-20 rounded-xl border bg-card p-3 wide:sticky">

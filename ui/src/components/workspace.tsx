@@ -169,7 +169,7 @@ export function ScenePicture({
 }) {
   const box = cn("grid aspect-video place-items-center overflow-hidden bg-media text-media-foreground", className)
   const design = scene.visual.design
-  const footage = (scene.made_with === "flow" || scene.made_with === "veo") && Boolean(scene.visual.file)
+  const footage = (scene.made_with === "flow" || scene.made_with === "veo" || scene.made_with === "own") && Boolean(scene.visual.file)
   if (design?.code && !footage) {
     const poster = `/poster/${encodeURIComponent(project)}/${scene.id}-wide.jpg`
     return (

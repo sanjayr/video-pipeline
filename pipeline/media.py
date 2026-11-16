@@ -18,12 +18,14 @@ AUDIO_TYPES = {".mp3", ".wav", ".m4a", ".flac", ".ogg"}
 
 
 def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0, music: dict | None = None,
-              head: float = 0) -> None:
+              head: float = 0, effects: list | None = None) -> None:
     """Place each voice line on the timeline, then normalise the whole mix in two passes.
 
     head / tail: seconds without voice before the first scene (opening thumbnail) and after the last (end card).
     music (optional): {"path", "volume_db", "duck"}: looped to the video's length, faded at
-    both ends, and pushed down while someone is speaking."""
+    both ends, and pushed down while someone is speaking.
+    effects (optional): [{"path", "at", "volume_db"}]: short sounds placed at their moment, on top of everything."""
+    effects = effects or []
     raw = out.with_name(out.stem + ".raw.wav")
     inputs, parts = [], []
     for i, scene in enumerate(scenes):
@@ -34,7 +36,7 @@ def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0, music: d
     parts.append("".join(f"[a{i}]" for i in range(len(scenes))) + f"concat=n={len(scenes)}:v=0:a=1"
                  + (f",adelay={round(head * 1000)}:all=1" if head else "")  # silence under the opening thumbnail
                  + (f",apad=pad_dur={tail}" if tail else "")  # silence under the end card
-                 + ("[voice]" if music else "[a]"))
+                 + ("[voice]" if music else "[a]" if not effects else "[dry]"))
     if music:
         total = head + sum(scene["duration"] for scene in scenes) + tail
         inputs += ["-stream_loop", -1, "-i", music["path"]]
@@ -42,7 +44,15 @@ def build_mix(out: Path, scenes: list, loudness: dict, tail: float = 0, music: d
         parts.append(f"[{len(scenes)}:a]aresample=48000,aformat=channel_layouts=stereo,volume={music['volume_db']}dB,"
                      f"atrim=duration={total},afade=t=in:d=0.5,afade=t=out:st={max(total - 1.5, 0)}:d=1.5[bed]")
         parts.append(f"[bed][key]sidechaincompress=threshold=0.02:ratio={music['duck']}:attack=30:release=500[under]")
-        parts.append("[say][under]amix=inputs=2:duration=first:normalize=0[a]")
+        parts.append("[say][under]amix=inputs=2:duration=first:normalize=0" + ("[dry]" if effects else "[a]"))
+    if effects:
+        base = len(scenes) + (1 if music else 0)
+        for i, effect in enumerate(effects):
+            inputs += ["-i", effect["path"]]
+            parts.append(f"[{base + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={effect['volume_db']}dB,"
+                         f"adelay={round(effect['at'] * 1000)}:all=1[fx{i}]")
+        parts.append("[dry]" + "".join(f"[fx{i}]" for i in range(len(effects)))
+                     + f"amix=inputs={len(effects) + 1}:duration=first:normalize=0[a]")
     try:
         ff.ffmpeg([*inputs, "-filter_complex", ";".join(parts), "-map", "[a]", "-c:a", "pcm_s24le", raw])
         m = measure_loudness(raw)
@@ -169,9 +179,21 @@ IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEO_TYPES = {".mp4", ".mov", ".webm", ".mkv"}
 
 
-def own_clip(out: Path, source: Path, seconds: float, fps: int) -> None:
-    """A scene clip from the user's own file. A photo gets a slow push-in; a video that is
-    shorter than the scene holds its last frame. Sound is dropped."""
+def photo_move(note: str) -> str:
+    """How a still photo moves, from a scene's camera-movement note: "in" (the default), "out", "left", "right",
+    "up", "down" or "still"."""
+    said = str(note or "").lower()
+    for move, words in (("still", ("static", "locked", "no movement", "still", "fixed")), ("out", ("pull", "zoom out", "pull-out", "dolly out", "reveal")),
+                        ("left", ("pan left", "left")), ("right", ("pan right", "pan", "track", "right")),
+                        ("up", ("tilt up", "crane up", "rise", "up")), ("down", ("tilt down", "crane down", "down"))):
+        if any(word in said for word in words):
+            return move
+    return "in"
+
+
+def own_clip(out: Path, source: Path, seconds: float, fps: int, move: str = "in") -> None:
+    """A scene clip from the user's own file. A photo moves slowly the way `move` says (a push-in unless the
+    scene's camera note asks otherwise); a video that is shorter than the scene holds its last frame. Sound is dropped."""
     info = next(s for s in ff.probe(source)["streams"] if s["codec_type"] == "video")
     scale = min(1.0, 1920 / max(info["width"], info["height"]))
     width, height = (round(info[k] * scale / 2) * 2 for k in ("width", "height"))
@@ -179,9 +201,21 @@ def own_clip(out: Path, source: Path, seconds: float, fps: int) -> None:
     encode = ["-c:v", "libx264", "-crf", 18, "-pix_fmt", "yuv420p", "-color_range", "tv", "-an", "-t", seconds, out]
     if source.suffix.lower() in IMAGE_TYPES:
         frames = round(seconds * fps)
+        centre_x, centre_y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+        drift = f"on/{frames}"  # 0 at the first frame, 1 at the last
+        zoom, x, y = {
+            "in": (f"1+0.06*{drift}", centre_x, centre_y),
+            "out": (f"1.06-0.06*{drift}", centre_x, centre_y),
+            "still": ("1", centre_x, centre_y),
+            # a pan or tilt looks at a slightly enlarged picture and slides across the spare edge
+            "right": ("1.08", f"(iw-iw/zoom)*{drift}", centre_y),
+            "left": ("1.08", f"(iw-iw/zoom)*(1-{drift})", centre_y),
+            "down": ("1.08", centre_x, f"(ih-ih/zoom)*{drift}"),
+            "up": ("1.08", centre_x, f"(ih-ih/zoom)*(1-{drift})"),
+        }[move]
         ff.ffmpeg(["-i", source, "-vf",
-                   f"scale={width * 3}:{height * 3},zoompan=z='1+0.06*on/{frames}':d={frames}"
-                   f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={width}x{height}:fps={fps},scale=out_range=tv,format=yuv420p",
+                   f"scale={width * 3}:{height * 3},zoompan=z='{zoom}':d={frames}"
+                   f":x='{x}':y='{y}':s={width}x{height}:fps={fps},scale=out_range=tv,format=yuv420p",
                    *encode])
     else:
         ff.ffmpeg(["-i", source, "-vf",

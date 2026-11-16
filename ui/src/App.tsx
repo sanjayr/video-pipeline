@@ -427,7 +427,7 @@ function Page({ route }: { route: Route }) {
   if (route.page === "scene-studio") return <SceneStudio name={route.name} scene={route.scene} />
   if (route.page === "voice-studio") return <VoiceStudio name={route.name} scene={route.scene} />
   if (route.page === "guide") return <Guide />
-  if (route.page === "start") return <Start />
+  if (route.page === "start") return <Start key={route.own ? "own" : "new"} own={route.own} />
   if (route.page === "make") return <Make name={route.name} step={route.scene} />
   return <Dashboard />
 }

@@ -242,8 +242,8 @@
             "description": "Production notes for people; never sent anywhere"
           },
           "made_with": {
-            "enum": ["claude", "flow", "veo"],
-            "description": "What makes this scene's picture: Claude Code's animation (the default), or footage from Google Flow or Google Veo kept in visual.file"
+            "enum": ["claude", "flow", "veo", "own"],
+            "description": "What makes this scene's picture: Claude Code's animation (the default), footage from Google Flow or Google Veo, or the owner's own uploaded clip (own); these are kept in visual.file"
           },
           "final": {
             "type": "boolean",
@@ -347,6 +347,10 @@
         }
       },
       "description": "Background music you have the right to use; lowered automatically under the voice"
+    },
+    "sound_effects": {
+      "type": "boolean",
+      "description": "Play the sound effects each scene's script notes ask for (plan.sound as the scene begins, plan.transition as it ends); made by the studio itself"
     },
     "transition": {
       "enum": ["cut", "dip"],

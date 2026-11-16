@@ -38,7 +38,7 @@ function Section({ title, hint, children }: { title?: string; hint?: string; chi
  * based on, who it is for, its format and style, its story, and its voice and sound. Only the first answer is
  * needed; every other question can be left to Claude, which then writes the full production script.
  */
-export function Start() {
+export function Start({ own = false }: { own?: boolean }) {
   const { state, refresh } = useStudio()
   const options = state!.options
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -159,6 +159,8 @@ export function Start() {
     if (kit) project.brand_kit = kit.id
     else if (script.colours?.background) project.brand = script.colours
     if (script.transition === "dip") project.transition = "dip"
+    // The script's sound notes are played as effects; its music direction picks one of the studio's own loops.
+    if (script.plan) project.sound_effects = true
     project.pronunciation = script.pronunciation ?? {}
     // A real voice straight away where the built-in one speaks the language; otherwise the test tone until one is chosen.
     if (voices.length) {
@@ -173,8 +175,30 @@ export function Start() {
       setProblems(saved.problems)
       return
     }
+    const asked = answer("music")
+    const style = asked === "No music" ? null : (options.music_styles.find(([, label]) => label === asked)?.[0] ?? script.music)
+    if (style && saved.name) await api.studioMusic(saved.name, style, true) // a video without it is still a video
     await refresh()
     go(`make/${saved.name}`)
+  }
+
+  /** A script written outside the studio: its words are kept as they are and split into scenes. */
+  async function useOwn() {
+    setProblems([])
+    setWorking("Reading your script… up to a minute")
+    const result = await api.importScenes(brief, true)
+    setWorking(null)
+    if (!result.ok) setProblems(result.problems)
+    else await create(result.script)
+  }
+  /** A script file's words go into the box, where they can be read and corrected before use. */
+  async function readScript(file: File) {
+    setSourceProblem(null)
+    setReading(file.name)
+    const result = await api.source(file)
+    setReading(null)
+    if (!result.ok) setSourceProblem(`${file.name}: ${result.problems.join(" ")}`)
+    else setBrief((old) => (old.trim() ? old.trimEnd() + "\n\n" : "") + result.source.text)
   }
 
   async function begin() {
@@ -208,8 +232,12 @@ export function Start() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
-        title="New video"
-        hint="Describe the video. Claude writes the full script for you to review and change before anything is made."
+        title={own ? "Use your own script" : "New video"}
+        hint={
+          own
+            ? "Bring a script written anywhere else. Its words are kept as they are and split into scenes for you to review."
+            : "Describe the video. Claude writes the full script for you to review and change before anything is made."
+        }
       />
 
       {problems.length > 0 && (
@@ -222,6 +250,46 @@ export function Start() {
 
       <div className="space-y-4">
         <Section>
+          {own && (
+            <Field
+              label="Your script"
+              htmlFor="own-script"
+              hint="Paste it, or choose a file: Word, PDF, PowerPoint or text. A script already split into scenes keeps its scenes."
+            >
+              <Textarea
+                id="own-script"
+                className="min-h-56"
+                value={brief}
+                placeholder={"Scene 1\nNarration: Is your salary really safe?\nVisual: A phone showing a payment alert.\n\nScene 2\nNarration: FinShield watches every account…"}
+                onChange={(event) => setBrief(event.target.value)}
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <Button variant="outline" disabled={reading !== null} asChild>
+                  <label className="cursor-pointer">
+                    {reading ? <LoaderCircle className="animate-spin" /> : <Upload />} {reading ? "Reading…" : "Choose a script file"}
+                    <input
+                      type="file"
+                      className="sr-only"
+                      accept=".pdf,.docx,.pptx,.txt,.md,.rtf,.srt,.vtt,.html,.htm"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0]
+                        event.target.value = ""
+                        if (file) void readScript(file)
+                      }}
+                    />
+                  </label>
+                </Button>
+                {brief.trim() && <span className="text-sm text-muted-foreground">about {brief.trim().split(/\s+/).length.toLocaleString("en-IN")} words</span>}
+              </div>
+              {sourceProblem && (
+                <p role="alert" className="mt-2 text-sm whitespace-pre-line text-destructive">
+                  {sourceProblem}
+                </p>
+              )}
+            </Field>
+          )}
+          {!own && (
+          <>
           <Field
             label="What is the video about?"
             htmlFor="start-brief"
@@ -309,7 +377,11 @@ export function Start() {
             )}
           </Field>
 
+          </>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
+            {!own && (
             <Field label="How long is the video?" htmlFor="start-seconds">
               <Pick
                 id="start-seconds"
@@ -325,7 +397,8 @@ export function Start() {
                 ]}
               />
             </Field>
-            <Field label="Language" htmlFor="start-language">
+            )}
+            <Field label="Language" htmlFor="start-language" hint={own ? "The language the script is written in." : undefined}>
               <Pick id="start-language" value={language} onChange={setLanguage} options={Object.entries(options.languages)} />
             </Field>
           </div>
@@ -334,6 +407,7 @@ export function Start() {
           </Field>
         </Section>
 
+        {!own && (
         <button
           type="button"
           aria-expanded={more}
@@ -347,8 +421,9 @@ export function Start() {
           <span className="font-medium">More choices</span>
           <span className="text-sm text-muted-foreground">Audience, style, story, voice, brand. Leave them closed and Claude decides.</span>
         </button>
+        )}
 
-        {more && (
+        {more && !own && (
           <>
         <Section title="Title and brand">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -509,7 +584,8 @@ export function Start() {
             </Field>
           </div>
           <p className="text-sm text-muted-foreground">
-            Voice age, tone and music are written into the script as direction; the studio does not add music by itself yet.
+            The studio adds its own music in the style chosen here (or the one the script asks for) and plays the script's sound effects. Change
+            either on the Build step.
           </p>
         </Section>
           </>
@@ -522,20 +598,41 @@ export function Start() {
         )}
 
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5">
-          <Button size="lg" disabled={(!brief.trim() && !sources.length) || !formats.length || working !== null || reading !== null || suggesting} onClick={() => void begin()}>
-            {working ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {working ?? "Write the script"}
+          <Button
+            size="lg"
+            disabled={(!brief.trim() && (own || !sources.length)) || !formats.length || working !== null || reading !== null || suggesting}
+            onClick={() => void (own ? useOwn() : begin())}
+          >
+            {working ? <LoaderCircle className="animate-spin" /> : own ? <Check /> : <Sparkles />} {working ?? (own ? "Use this script" : "Write the script")}
           </Button>
           <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
-            Free, about a minute or two. You review and change the script before the video is made.
+            {own
+              ? "Free. Nothing is rewritten. On the next page you review the scenes, then animate each one or add your own clips."
+              : "Free, about a minute or two. You review and change the script before the video is made."}
           </p>
         </div>
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground">
-        Prefer to write everything yourself?{" "}
-        <a href="#new/blank" className="font-medium text-primary-soft underline underline-offset-2">
-          Start with an empty form
-        </a>
+        {own ? (
+          <>
+            No script yet?{" "}
+            <a href="#new" className="font-medium text-primary-soft underline underline-offset-2">
+              Let Claude write one
+            </a>
+          </>
+        ) : (
+          <>
+            Already have a script?{" "}
+            <a href="#new/script" className="font-medium text-primary-soft underline underline-offset-2">
+              Use your own script
+            </a>
+            {" · "}
+            <a href="#new/blank" className="font-medium text-primary-soft underline underline-offset-2">
+              Start with an empty form
+            </a>
+          </>
+        )}
       </p>
     </div>
   )

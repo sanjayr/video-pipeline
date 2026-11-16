@@ -16,14 +16,29 @@ def _wrap(words: list, max_chars: int, max_lines: int) -> tuple:
 
 
 def build_cues(scenes: list, config: dict) -> list:
-    """scenes: [{"start", "voice_seconds", "narration"}]. A long line becomes several cues,
-    sharing the spoken time in proportion to their length."""
+    """scenes: [{"start", "voice_seconds", "narration", "words" (optional)}]. A long line becomes several cues.
+    With "words" ([[start, end]] for each word of the narration, measured from the recording) every cue begins
+    when its first word is spoken and carries its words' times; without, the cues share the spoken time in
+    proportion to their length."""
     cues = []
     for scene in scenes:
         chunks, words = [], scene["narration"].split()
+        heard = scene.get("words") if len(scene.get("words") or []) == len(words) else None
         while words:
             lines, words = _wrap(words, config["max_chars_per_line"], config["max_lines"])
             chunks.append(lines)
+        if heard:
+            first, voice_end = 0, scene["start"] + scene["voice_seconds"]
+            for lines in chunks:
+                count = sum(len(line.split()) for line in lines)
+                last = first + count
+                end = scene["start"] + heard[last][0] if last < len(heard) else voice_end
+                start = min(scene["start"] + heard[first][0], end - 0.05)
+                spoken = [[round(max(scene["start"] + s, start), 3), round(min(scene["start"] + e, end), 3)] for s, e in heard[first:last]]
+                spoken[0][0], spoken[-1][1] = round(start, 3), round(end, 3)
+                cues.append({"start": round(start, 3), "end": round(end, 3), "lines": lines, "words": spoken})
+                first = last
+            continue
         weights = [sum(len(line) for line in lines) for lines in chunks]
         at = scene["start"]
         for lines, weight in zip(chunks, weights):
@@ -69,8 +84,8 @@ def check(cues: list, total: float, config: dict) -> list:
 def states(cues: list, style: str) -> list:
     """What is on screen when: [(start, end, (text, highlighted word index or None))].
 
-    "plain" shows each cue whole. "highlight" lights one word at a time; each word's share of
-    the cue's time is in proportion to its length, which is an estimate, not measured speech.
+    "plain" shows each cue whole. "highlight" lights one word at a time: for as long as it is really spoken when
+    the cue carries measured word times, otherwise for a share of the cue's time in proportion to its length.
     """
     result = []
     for cue in cues:
@@ -79,6 +94,9 @@ def states(cues: list, style: str) -> list:
             result.append((cue["start"], cue["end"], (text, None)))
             continue
         words = text.split()
+        if len(cue.get("words") or []) == len(words):
+            result += [(start, end, (text, i)) for i, (start, end) in enumerate(cue["words"]) if end - start > 0.001]
+            continue
         weights = [len(word) + 1 for word in words]
         at = cue["start"]
         for i, weight in enumerate(weights):
