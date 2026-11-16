@@ -140,6 +140,11 @@
                 "minLength": 1,
                 "description": "Your own image or video for this scene, path relative to the project folder"
               },
+              "backdrop": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A picture that fills the frame behind this scene's animation, path relative to the project folder"
+              },
               "still": {
                 "type": "string",
                 "minLength": 1,
@@ -347,6 +352,10 @@
         }
       },
       "description": "Background music you have the right to use; lowered automatically under the voice"
+    },
+    "look": {
+      "enum": ["minimal", "editorial", "data", "cinematic"],
+      "description": "The film's look: the typography, surfaces and ground of every animated scene. Changing it only shows in scenes animated afterwards"
     },
     "sound_effects": {
       "type": "boolean",

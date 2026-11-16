@@ -42,19 +42,28 @@ def blank_band(out: Path, width: int, band: int) -> None:
     Image.new("RGBA", (width, band), (0, 0, 0, 0)).save(out)
 
 
-def render_captions(items: list, width: int, height: int, settings: dict, out_dir: Path) -> dict:
+def caption_tone(brand: dict | None) -> dict:
+    """How captions are coloured for a video: on a light video a pale box with the video's own dark text and its
+    accent for the spoken word; on a dark video (or when the colours are unknown) a dark box with white text."""
+    if brand and not is_dark(brand["background"]):
+        return {"box": "255,255,255", "opacity": 0.86, "text": brand["text"], "highlight": brand["accent"]}
+    return {}
+
+
+def render_captions(items: list, width: int, height: int, settings: dict, out_dir: Path, tone: dict | None = None) -> dict:
     """Draw each caption as a transparent strip, the box sitting on its bottom edge.
 
     items: [(text, index of the word to highlight or None)]. Returns {item: path}.
     """
     style = settings["graphics"]["caption"]
+    tone = tone or {}
     size = round(min(width, height) * style["size"])
     row = caption_band(width, height, settings)
     css = (f"body{{margin:0;width:{width}px;background:transparent}}"
            f".row{{height:{row}px;display:flex;align-items:flex-end;justify-content:center}}"
-           f".hl{{color:{style['highlight']}}}"
-           f".cap{{max-width:{style['max_width'] * 100:.0f}%;background:rgba(0,0,0,{style['box_opacity']});"
-           f"color:#fff;font:700 {size}px/1.3 {FONTS};padding:.35em .7em;border-radius:.35em;"
+           f".hl{{color:{tone.get('highlight', style['highlight'])}}}"
+           f".cap{{max-width:{style['max_width'] * 100:.0f}%;background:rgba({tone.get('box', '0,0,0')},{tone.get('opacity', style['box_opacity'])});"
+           f"color:{tone.get('text', '#fff')};font:600 {size}px/1.28 {FONTS};letter-spacing:-.005em;padding:.32em .75em;border-radius:.5em;"
            "text-align:center;text-wrap:balance}")
     out_dir.mkdir(parents=True, exist_ok=True)
     result = {}
@@ -83,9 +92,48 @@ def render_captions(items: list, width: int, height: int, settings: dict, out_di
     return result
 
 
-def render_logo(source: Path, out: Path, target_width: int) -> None:
+def is_dark(colour: str) -> bool:
+    """True for a colour dark enough that white reads on it."""
+    value = colour.lstrip("#")
+    value = "".join(ch * 2 for ch in value) if len(value) == 3 else value
+    red, green, blue = (int(value[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue < 128
+
+
+def clean_logo(image: Image.Image, on_dark: bool) -> Image.Image:
+    """A logo saved on a white rectangle, made fit to sit on the video: the white becomes see-through, and on a
+    dark video its black or grey parts become white (its coloured parts are left alone). A logo that already has
+    see-through parts, or is not on white, is returned as it is: its owner made it the way they want it."""
+    image = image.convert("RGBA")
+    if image.getchannel("A").getextrema()[0] < 250:
+        return image
+    corners = [image.getpixel(spot) for spot in ((0, 0), (image.width - 1, 0), (0, image.height - 1), (image.width - 1, image.height - 1))]
+    if not all(min(pixel[:3]) >= 244 for pixel in corners):
+        return image
+    if image.width * image.height > 4_000_000:  # far larger than a logo is ever shown: work on a smaller copy
+        image.thumbnail((2400, 2400), Image.LANCZOS)
+    cleaned = []
+    for r, g, b, _ in image.getdata():
+        dark = 255 - min(r, g, b)
+        # White is see-through, black or any full colour solid. The faint smudges a JPEG leaves around letters go too.
+        cover = 0 if dark < 26 else min(255, round((dark - 26) * 1.9))
+        if cover == 0:
+            cleaned.append((255, 255, 255, 0))
+            continue
+        # What is left of the colour once the white behind it is taken away.
+        r, g, b = (max(0, min(255, round(255 - (255 - v) * 255 / cover))) for v in (r, g, b))
+        if on_dark and max(r, g, b) - min(r, g, b) < 46:      # black and grey parts turn white; colours stay
+            r = g = b = 255
+        cleaned.append((r, g, b, cover))
+    image.putdata(cleaned)
+    return image
+
+
+def render_logo(source: Path, out: Path, target_width: int, on_dark: bool | None = None) -> None:
+    """The logo at the size it is shown. `on_dark` (True or False) also cleans a logo saved on white for a dark
+    or a light video; None leaves it exactly as it is."""
     with Image.open(source) as image:
-        image = image.convert("RGBA")
+        image = image.convert("RGBA") if on_dark is None else clean_logo(image, on_dark)
         height = round(image.height * target_width / image.width)
         image.resize((target_width, height), Image.LANCZOS).save(out)
 

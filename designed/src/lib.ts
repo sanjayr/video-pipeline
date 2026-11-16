@@ -58,6 +58,52 @@ export function fontStack(language: string): string {
     : '"Segoe UI", "Nirmala UI", "Segoe UI Symbol", sans-serif'
 }
 
+/**
+ * A look: the typography, the surfaces and the ground of a whole film. A video has one, chosen when it is made;
+ * its colours still come from the brand. A video made before looks existed has none and is drawn as it always was.
+ */
+export type Look = {
+  name: string
+  /** Headlines. */
+  display: string
+  /** Everything else that is read. */
+  text: string
+  /** Labels in capitals, code. */
+  mono: string
+  /** Very large figures. */
+  numeral: string
+  /** Weight, line height and letter spacing of a headline. */
+  weight: number
+  leading: number
+  tracking: string
+  /** Corner radius of panels. */
+  radius: number
+  /** What is behind every scene. */
+  ground: "flat" | "paper" | "grid" | "deep" | "glow"
+}
+
+const SANS = '"Geist", "Segoe UI", "Nirmala UI", sans-serif'
+const MONO = '"Geist Mono", "Cascadia Mono", "Consolas", monospace'
+const LOOKS: Record<string, Omit<Look, "name">> = {
+  // Quiet and exact: one sans in few weights, a flat ground, hairlines, a great deal of space.
+  minimal: { display: SANS, text: SANS, mono: MONO, numeral: SANS, weight: 600, leading: 1.04, tracking: "-0.04em", radius: 14, ground: "flat" },
+  // A printed feature: serif headlines over sans text, thin rules, pictures given room.
+  editorial: { display: '"Noto Serif", Georgia, "Times New Roman", serif', text: SANS, mono: MONO, numeral: '"Noto Serif", Georgia, serif', weight: 400, leading: 1.08, tracking: "-0.025em", radius: 4, ground: "paper" },
+  // A briefing: figures in a mono face, a fine grid, charts that draw themselves.
+  data: { display: SANS, text: SANS, mono: MONO, numeral: MONO, weight: 500, leading: 1.06, tracking: "-0.035em", radius: 8, ground: "grid" },
+  // A film title sequence: light, wide, large type over full-frame pictures on a deep ground.
+  cinematic: { display: '"Manrope", "Segoe UI", sans-serif', text: '"Manrope", "Segoe UI", sans-serif', mono: MONO, numeral: '"Manrope", "Segoe UI", sans-serif', weight: 300, leading: 1.1, tracking: "-0.03em", radius: 20, ground: "deep" },
+}
+export const LOOK_NAMES = Object.keys(LOOKS)
+
+/** The look of a film. Indian scripts are set in Nirmala UI whatever the look: the other faces cannot draw them. */
+export function lookOf(name: string | undefined, language: string): Look {
+  const system = fontStack(language)
+  if (!name || !LOOKS[name]) return { name: "", display: system, text: system, mono: system, numeral: system, weight: 800, leading: 1.12, tracking: "-0.02em", radius: 22, ground: "glow" }
+  const look = { name, ...LOOKS[name] }
+  return INDIC.test(language) ? { ...look, display: system, text: system, numeral: system, weight: Math.max(look.weight, 600), tracking: "0", leading: look.leading + 0.22 } : look
+}
+
 /** Indian scripts carry marks above and below the line, so they need more room between lines. */
 export function leading(language: string, latin: number): number {
   return INDIC.test(language) ? latin + 0.22 : latin

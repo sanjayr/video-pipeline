@@ -196,7 +196,7 @@ def test_logo_captions_and_end_card(project):
     from pipeline import ff
     ff.ffmpeg(["-ss", 6, "-i", project / video["file"], "-frames:v", 1, frame])
     with Image.open(frame) as image:
-        assert image.getpixel((20, 20))[:3] < (40, 40, 60)       # end card background, not a clip
+        assert min(image.getpixel((20, 20))[:3]) > 235         # the end card's own light ground, not a clip
     ff.ffmpeg(["-ss", 1, "-i", project / video["file"], "-frames:v", 1, frame])
     with Image.open(frame) as image:
         r, g, b = image.getpixel((1080 - 60, 60))[:3]            # the orange logo, top right
@@ -219,8 +219,9 @@ def test_word_highlight_states():
 def test_highlighted_word_is_drawn_on_the_video(project):
     from PIL import Image
     from pipeline import ff
-    edit(project, lambda d: d.update(formats=["16x9"], whatsapp_formats=[], burned_captions=["16x9"],
-                                     caption_style="highlight"))
+    # on a dark video the spoken word is lit in yellow (on a light one, in the video's accent colour)
+    edit(project, lambda d: d.update(formats=["16x9"], whatsapp_formats=[], burned_captions=["16x9"], caption_style="highlight",
+                                     brand={"background": "#0b0d1a", "accent": "#7c5cff", "text": "#ffffff"}))
     manifest = run(project, say=quiet)
     video = manifest["deliverables"][0]
     assert video["qc"]["passed"]
@@ -866,7 +867,13 @@ def test_full_script_carries_the_plan_and_never_remakes_anything(project, monkey
                               "checklist": ["Brand name spelled FinShield"] + [f"{area}: {standard}" for area, standard in writer.CHECK_AREAS]}
     assert writer.full_checklist(["Audio: voice is clear", "spelling: FinShield"])[2:] == [
         f"{area}: {standard}" for area, standard in writer.CHECK_AREAS if area not in ("Audio", "Spelling")]
-    assert script["transition"] == "dip" and script["colours"]["accent"] == "#EF852F"
+    # Claude chose a dark ground: the video gets one of the light palettes instead, the same one for the same title
+    assert script["transition"] == "dip" and tuple(script["colours"].values()) in writer.LIGHT_PALETTES
+    assert "always LIGHT" in asked[0] and writer.LIGHT_PALETTES[1][0] in asked[0]
+    kept = {"background": "#F5DDE0", "accent": "#9E5A6F", "text": "#3A3347"}
+    assert writer.light_colours(kept, "x") == kept and writer.light_colours({}, "FinShield") == script["colours"]
+    named = writer.storyboard("x", "en-IN", "English (India)", 30, ask=lambda prompt: answer, answers={"Colours": "Navy and orange"})
+    assert named["colours"]["background"] == "#101418"  # colours the owner named themselves stand, dark or not
     assert script["scenes"][0]["plan"]["shot_type"] == "Close-up" and script["scenes"][0]["plan"]["lower_third"] == "Asha, accountant"
     assert "dialogue" not in script["scenes"][0]["plan"] and "plan" not in script["scenes"][1]
     assert writer.readable_colours({"background": "#FFFFFF", "accent": "#EF852F", "text": "#EEEEEE"}) == {}  # unreadable: dropped
@@ -1480,3 +1487,245 @@ def test_the_phone_link_shows_finished_files_and_nothing_else(tmp_path):
         assert phone.post("/r/s3cret-s3cret/my-video").status_code == 405  # watching only
     finally:
         review._STATE.update(secret=None, projects=None)
+
+
+def test_a_finished_video_is_posted_to_youtube_instagram_and_linkedin(tmp_path, monkeypatch):
+    import urllib.parse
+    from pipeline import social, web
+    keys = tmp_path / "keys.env"
+    keys.write_text("YOUTUBE_CLIENT_ID=yt-id\nYOUTUBE_CLIENT_SECRET=yt-secret\nLINKEDIN_CLIENT_ID=li-id\nLINKEDIN_CLIENT_SECRET=li-secret\n", encoding="utf-8")
+    monkeypatch.setenv("VIDPIPE_KEYS", str(keys))
+    monkeypatch.setattr(web, "PROJECTS", tmp_path)
+    monkeypatch.setattr(web.library, "remember_job", lambda record: None)
+    video = tmp_path / "my-video" / "renders"
+    video.mkdir(parents=True)
+    (video / "my_main_v001_16x9_en-IN_1080p.mp4").write_bytes(b"w" * 5000)
+    (video / "my_main_v001_9x16_en-IN_1080p.mp4").write_bytes(b"t" * 3000)
+    (tmp_path / "my-video" / "project.yaml").write_text("title: My video\nlanguage: hi-IN\n", encoding="utf-8")
+    calls = []
+
+    def reply(status, payload=None, **more):
+        return status, more, json.dumps(payload or {}).encode()
+
+    def service(method, url, headers=None, data=None, length=None, timeout=120):
+        body = data.read() if hasattr(data, "read") else (data or b"")
+        calls.append((method, url, dict(headers or {}), body))
+        host, path = urllib.parse.urlparse(url).netloc, urllib.parse.urlparse(url).path
+        if host == "oauth2.googleapis.com":
+            return reply(200, {"access_token": "yt-access", "refresh_token": "yt-refresh", "expires_in": 3600})
+        if path.endswith("/channels"):
+            return reply(200, {"items": [{"snippet": {"title": "Knobly"}}]})
+        if "upload/youtube/v3/videos" in url:
+            return reply(200, location="https://upload.example/session-1")
+        if host == "upload.example":
+            return reply(201, {"id": "VID123"})
+        if "captions" in url or "thumbnails" in url:
+            return reply(200)
+        if path == "/oauth/v2/accessToken":
+            return reply(200, {"access_token": "li-access", "expires_in": 5184000})
+        if path == "/v2/userinfo":
+            return reply(200, {"sub": "abc9", "name": "Asha Rao"})
+        if "action=initializeUpload" in url:
+            return reply(200, {"value": {"video": "urn:li:video:V1", "uploadToken": "tok", "uploadInstructions": [
+                {"uploadUrl": "https://li-upload.example/p1", "firstByte": 0, "lastByte": 2999},
+                {"uploadUrl": "https://li-upload.example/p2", "firstByte": 3000, "lastByte": 4999}]}})
+        if host == "li-upload.example":
+            return reply(200, etag='"etag-' + path[-2:] + '"')
+        if "action=finalizeUpload" in url:
+            return reply(200)
+        if "/rest/videos/" in url:
+            return reply(200, {"status": "AVAILABLE"})
+        if path == "/rest/posts":
+            return reply(201, **{"x-restli-id": "urn:li:share:777"})
+        if host == "graph.instagram.com" and path.endswith("/me"):
+            return reply(200, {"user_id": "1789", "username": "knobly"})
+        if path.endswith("/1789/media"):
+            return reply(200, {"id": "C55", "uri": "https://rupload.facebook.com/ig-api-upload/v27.0/C55"})
+        if host == "rupload.facebook.com":
+            return reply(200, {"success": True})
+        if path.endswith("/C55"):
+            return reply(200, {"status_code": "FINISHED"})
+        if path.endswith("/media_publish"):
+            return reply(200, {"id": "M99"})
+        if path.endswith("/M99"):
+            return reply(200, {"permalink": "https://www.instagram.com/reel/XYZ/"})
+        return reply(404, {"error": {"message": "unexpected " + url}})
+    monkeypatch.setattr(social, "_http", service)
+    site = web.app.test_client()
+
+    # nothing is connected until the owner signs in; Instagram waits for its pasted token
+    assert [(p["id"], p["connected"], p["missing"]) for p in site.get("/api/social").get_json()["platforms"]] == [
+        ("youtube", False, []), ("instagram", False, ["INSTAGRAM_TOKEN"]), ("linkedin", False, [])]
+    assert site.post("/api/social/instagram/connect").status_code == 400
+    for platform, account in (("youtube", "Knobly"), ("linkedin", "Asha Rao")):
+        address = urllib.parse.urlparse(site.post(f"/api/social/{platform}/connect").get_json()["url"])
+        asked = urllib.parse.parse_qs(address.query)
+        assert asked["redirect_uri"][0].endswith(f"/oauth/{platform}") and asked["response_type"] == ["code"]
+        assert b"Not connected" in site.get(f"/oauth/{platform}?code=c1&state=forged").data  # a sign-in the studio did not start
+        assert account.encode() in site.get(f"/oauth/{platform}?code=c1&state={asked['state'][0]}").data
+    saved = json.loads((tmp_path / "social-tokens.json").read_text(encoding="utf-8"))  # kept beside the keys, not in the repository
+    assert saved["youtube"]["refresh_token"] == "yt-refresh" and saved["linkedin"]["person"] == "urn:li:person:abc9"
+    keys.write_text(keys.read_text(encoding="utf-8") + "INSTAGRAM_TOKEN=ig-token\n", encoding="utf-8")
+    assert all(p["connected"] for p in site.get("/api/social").get_json()["platforms"])
+
+    # one post, three platforms, each with the shape chosen for it
+    calls.clear()
+    made = social.post(tmp_path / "my-video", [{"platform": "youtube", "file": "my_main_v001_16x9_en-IN_1080p.mp4"},
+                                               {"platform": "instagram", "file": "my_main_v001_9x16_en-IN_1080p.mp4"},
+                                               {"platform": "linkedin", "file": "my_main_v001_16x9_en-IN_1080p.mp4"}],
+                       "My video", "Watch this. #knobly", "unlisted", say=quiet)
+    assert [p["url"] for p in made] == ["https://youtu.be/VID123", "https://www.instagram.com/reel/XYZ/", "https://www.linkedin.com/feed/update/urn:li:share:777/"]
+    start = next(c for c in calls if "upload/youtube/v3/videos" in c[1])
+    assert json.loads(start[3])["status"]["privacyStatus"] == "unlisted" and json.loads(start[3])["snippet"]["defaultLanguage"] == "hi"
+    assert next(c for c in calls if c[1] == "https://upload.example/session-1")[3] == b"w" * 5000
+    assert next(c for c in calls if "rupload" in c[1])[2]["file_size"] == "3000"
+    assert [len(c[3]) for c in calls if "li-upload.example" in c[1]] == [3000, 2000]
+    assert json.loads(next(c for c in calls if "finalizeUpload" in c[1])[3])["finalizeUploadRequest"]["uploadedPartIds"] == ["etag-p1", "etag-p2"]
+    posted = json.loads(next(c for c in calls if c[1].endswith("/rest/posts"))[3])
+    assert posted["author"] == "urn:li:person:abc9" and posted["content"]["media"]["id"] == "urn:li:video:V1"
+    assert [p["platform"] for p in site.get("/api/projects/my-video/posts").get_json()["posts"]] == ["linkedin", "instagram", "youtube"]
+    assert not any("secret" in line or "ig-token" in line for line in (tmp_path / "my-video" / "posts.jsonl").read_text(encoding="utf-8").splitlines())
+
+    # one platform refusing does not stop the others, and the reason is the platform's own
+    def refusing(method, url, headers=None, data=None, length=None, timeout=120):
+        if "upload/youtube" in url:
+            return reply(403, {"error": {"message": "Quota exceeded"}})
+        return service(method, url, headers, data, length, timeout)
+    monkeypatch.setattr(social, "_http", refusing)
+    with pytest.raises(social.SocialError, match="YouTube: .*Quota exceeded"):
+        social.post(tmp_path / "my-video", [{"platform": "youtube", "file": "my_main_v001_16x9_en-IN_1080p.mp4"},
+                                            {"platform": "instagram", "file": "my_main_v001_9x16_en-IN_1080p.mp4"}], "T", "x", say=quiet)
+    assert len(social.history(tmp_path / "my-video")) == 4  # Instagram still went out
+    with pytest.raises(social.SocialError, match="Build the video first"):
+        social.post(tmp_path / "my-video", [{"platform": "linkedin", "file": "../project.yaml"}], "T", "x", say=quiet)
+    assert site.post("/api/projects/my-video/post", json={"posts": [], "title": "T"}).status_code == 400
+    site.post("/api/social/youtube/disconnect")
+    assert site.get("/api/social").get_json()["platforms"][0]["connected"] is False
+
+
+NEW_SCENE = """import React from "react"
+
+import { Backdrop, Camera, Figure, Label, Rule, Shot, shots, Title, tween, when, type SceneProps } from "../../src/kit"
+
+export default function Scene({ t, seconds, tall, W, H, c, voice }: SceneProps) {
+  const [a, b, end] = shots(seconds, 2)
+  const said = when(voice, "safe", 0.4)
+  return (
+    <>
+      <Backdrop c={c} src="backdrop-s01-1.png" t={t} seconds={seconds} W={W} H={H} />
+      <Shot t={t} from={a} to={b} W={W} H={H}>
+        <Title c={c} t={t} tall={tall} at={said} eyebrow="Checked">Set in the film's <b>look</b></Title>
+      </Shot>
+      <Shot t={t} from={b} to={end} W={W} H={H}>
+        <Camera t={t} seconds={seconds} W={W} H={H} from={b}>
+          <Figure c={c} size={200} style={{ position: "absolute", left: 110, top: 400 }}>12</Figure>
+          <Label c={c} style={{ position: "absolute", left: 110, top: 640 }}>approvals</Label>
+          <Rule c={c} left={110} top={700} width={600} p={tween(t, [b, b + 0.6], [0, 1])} />
+        </Camera>
+      </Shot>
+    </>
+  )
+}
+"""
+
+
+def test_a_film_has_a_look_a_design_review_and_pictures_behind_its_scenes(project, monkeypatch):
+    import io
+    from PIL import Image
+    from pipeline import film, graphics, web
+    from pipeline.settings import ROOT as root
+
+    # a logo saved on white loses its white; on a dark video its black parts turn white and its colours stay
+    logo = Image.new("RGB", (60, 20), "white")
+    logo.paste((0, 0, 0), (5, 5, 25, 15))
+    logo.paste((200, 117, 51), (35, 5, 55, 15))
+    on_dark, on_light = graphics.clean_logo(logo.copy(), True), graphics.clean_logo(logo.copy(), False)
+    assert on_dark.getpixel((1, 1))[3] == 0 and on_dark.getpixel((15, 10)) == (255, 255, 255, 255)
+    assert on_light.getpixel((15, 10)) == (0, 0, 0, 255) and on_dark.getpixel((45, 10))[:3] == (200, 117, 51)
+    made = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
+    assert graphics.clean_logo(made, True).tobytes() == made.tobytes()  # a logo that already has a see-through background is left alone
+    assert graphics.is_dark("#0B1F3A") and not graphics.is_dark("#f5f3ee")
+
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    data = yaml.safe_load((project / "project.yaml").read_text(encoding="utf-8"))
+    assert film.look_of(project, data) == "minimal"  # a video without a choice gets the default look
+    edit(project, lambda d: d.update(look="editorial"))
+
+    # a picture behind a scene: kept in the video's files and named in the scene
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    picture = io.BytesIO()
+    Image.new("RGB", (320, 180), (20, 40, 80)).save(picture, "PNG")
+    sent = site.post("/api/projects/fixture-5s/backdrop", data={"scene": "s01", "file": (io.BytesIO(picture.getvalue()), "factory.png")},
+                     content_type="multipart/form-data").get_json()
+    assert sent == {"ok": True, "file": "assets/backdrop-s01-1.png"} and load(project)["scenes"][0]["visual"]["backdrop"] == sent["file"]
+    assert site.post("/api/projects/fixture-5s/backdrop", data={"scene": "s01", "file": (io.BytesIO(b"x"), "notes.txt")},
+                     content_type="multipart/form-data").status_code == 400
+    assert [look[0] for look in site.get("/api/state").get_json()["options"]["looks"]] == ["minimal", "editorial", "data", "cinematic"]
+
+    if not (root / "designed" / "node_modules").is_dir():
+        pytest.skip("the drawing tools are not installed on this computer")
+    asked, reviews = [], []
+
+    def designer(prompt, cwd, say, model, minutes):
+        asked.append(prompt)
+        brief = (cwd / "BRIEF.md").read_text(encoding="utf-8")
+        assert "**Editorial.**" in brief and "Backdrop picture: `backdrop-s01-1.png`" in brief
+        (cwd / "s01.tsx").write_text(NEW_SCENE, encoding="utf-8")
+        return "A title, then a figure."
+
+    def director(prompt, cwd, say, model, minutes):
+        reviews.append(prompt)
+        assert len(list((cwd / "_check").glob("s01-*.png"))) == 6  # wide and tall; early, middle and end
+        return "PASS" if len(reviews) > 1 else "1. Wide, middle: the figure is small. Make it fill a third of the frame."
+
+    film.animate(project, "s01", say=quiet, agent=designer, reviewer=director)
+    assert len(asked) == 2 and "design director reviewed" in asked[1] and "fill a third of the frame" in asked[1]
+    assert load(project)["scenes"][0]["visual"]["design"]["code"] == "film/s01.tsx"
+    about = json.loads((film.workspace("fixture-5s") / "film.json").read_text(encoding="utf-8"))
+    assert about["look"] == "editorial" and about["voice"] == {}  # the test tone says no words to time
+    film.animate(project, "s01", say=quiet, agent=designer, reviewer=director)  # written again from nothing; this time it passes
+    assert len(asked) == 3 and len(reviews) == 2
+    film.animate(project, "s01", note="Make the figure copper", say=quiet, agent=designer, reviewer=None)
+    assert len(reviews) == 2  # a change the owner asked for is not second-guessed
+
+    # the build draws the scene in its look, and changing the look makes a new clip
+    said = []
+    run(project, say=said.append)
+    assert not any("WARN" in line for line in said)
+    edit(project, lambda d: d.update(look="data"))
+    said.clear()
+    run(project, say=said.append)
+    assert not any("WARN" in line for line in said) and sum(line.startswith("design    MISS s01") for line in said) >= 1
+    shutil.rmtree(film.workspace("fixture-5s"), ignore_errors=True)
+
+
+def test_the_description_is_written_from_the_source_material(monkeypatch):
+    from pipeline import web
+    asked = []
+
+    def claude(prompt):
+        asked.append(prompt)
+        return "```\n**Subject:** FinShield is a cash-control app for small businesses.\n\nAudience: owners of small firms who watch several bank accounts.\n```"
+    monkeypatch.setattr(writer, "_ask_claude", claude)
+    monkeypatch.setattr(writer.describe, "__defaults__", ("", claude))
+    site = web.app.test_client()
+    sent = site.post("/api/describe", json={"sources": [{"name": "FinShield site", "text": "FinShield watches every account. " * 5}],
+                                            "typed": "Mention the free trial."}).get_json()
+    assert sent["ok"] and sent["brief"].startswith("Subject: FinShield is a cash-control app") and "```" not in sent["brief"]
+    assert "FinShield watches every account." in asked[0] and "Mention the free trial." in asked[0] and "Never invent" in asked[0]
+    assert site.post("/api/describe", json={"sources": []}).status_code == 400
+
+
+def test_social_keys_pasted_on_the_settings_page_go_into_the_keys_file(tmp_path, monkeypatch):
+    from pipeline import web
+    keys = tmp_path / "keys.env"
+    keys.write_text("# my keys\nFAL_KEY=keep-me\nYOUTUBE_CLIENT_ID=old\n", encoding="utf-8")
+    monkeypatch.setenv("VIDPIPE_KEYS", str(keys))
+    site = web.app.test_client()
+    sent = site.post("/api/social/youtube/keys", json={"values": {"YOUTUBE_CLIENT_ID": " new-id ", "YOUTUBE_CLIENT_SECRET": "s3cret", "FAL_KEY": "stolen"}})
+    assert sent.status_code == 200 and "s3cret" not in sent.get_data(as_text=True)  # saved, never sent back
+    assert keys.read_text(encoding="utf-8") == "# my keys\nFAL_KEY=keep-me\nYOUTUBE_CLIENT_ID=new-id\nYOUTUBE_CLIENT_SECRET=s3cret\n"
+    assert sent.get_json()["platforms"][0]["missing"] == []
+    assert site.post("/api/social/youtube/keys", json={"values": {"YOUTUBE_CLIENT_ID": "two\nlines"}}).status_code == 400
+    assert site.post("/api/social/instagram/keys", json={"values": {"YOUTUBE_CLIENT_ID": "x"}}).status_code == 400  # not that platform's key

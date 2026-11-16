@@ -84,7 +84,7 @@ const SETTINGS: NavItem = { hash: "settings", label: "Settings", icon: SettingsI
 const GUIDE: NavItem = { hash: "guide", label: "User Guide", icon: BookOpen }
 const ALL = [...WORK, ...STUDIOS, ...LIBRARY, ...MANAGE, GUIDE, SETTINGS]
 
-const JOB_WORDS = { build: "Building", animate: "Animating a scene of", footage: "Making footage for", clips: "Making clips for", images: "Making images for", characters: "Making characters for", voice: "Recording voice for", backup: "Backing up", "backup-check": "Checking the backup of", sync: "Saving to GitHub:", publish: "Publishing", verify: "Checking" }
+const JOB_WORDS = { social: "Posting", build: "Building", animate: "Animating a scene of", footage: "Making footage for", clips: "Making clips for", images: "Making images for", characters: "Making characters for", voice: "Recording voice for", backup: "Backing up", "backup-check": "Checking the backup of", sync: "Saving to GitHub:", publish: "Publishing", verify: "Checking" }
 
 /** Which menu line is lit for a page. */
 function activeHash(route: Route): string {

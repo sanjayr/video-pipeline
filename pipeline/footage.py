@@ -164,3 +164,28 @@ def remove_own(project_dir: Path, scene_id: str, back: str = "") -> None:
             if "design" in scene["visual"] or scene["visual"].get("prompt"):
                 scene["visual"].pop("file", None)
     _write(file, data)
+
+
+def set_backdrop(project_dir: Path, scene_id: str, name: str = "", content: bytes = b"") -> str | None:
+    """Give a scene a picture that fills the frame behind its animation, or (no file) take it away. The scene's
+    animation is written around it the next time it is animated. Returns the picture's path inside the project."""
+    project_dir = Path(project_dir)
+    file = project_dir / "project.yaml"
+    data = yaml.safe_load(file.read_text(encoding="utf-8"))
+    scene = next((s for s in data["scenes"] if s["id"] == scene_id), None)
+    if not scene:
+        raise WriterError("That scene is not in this video.")
+    saved = None
+    if content:
+        ext = Path(name).suffix.lower()
+        if ext not in IMAGE_TYPES:
+            raise WriterError("Please choose a picture: PNG, JPG or WebP.")
+        assets = project_dir / "assets"
+        assets.mkdir(exist_ok=True)
+        saved = f"assets/backdrop-{scene_id}-{len(list(assets.glob(f'backdrop-{scene_id}-*'))) + 1}{ext}"
+        (project_dir / saved).write_bytes(content)
+        scene["visual"]["backdrop"] = saved
+    else:
+        scene["visual"].pop("backdrop", None)
+    _write(file, data)
+    return saved

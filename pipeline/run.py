@@ -19,7 +19,7 @@ STAGES = ["validate", "voice", "timing", "captions", "mix", "estimate", "picture
 # Bump a recipe when its ffmpeg command changes, so old cached results are not reused.
 MIX_RECIPE = 1
 ASSEMBLE_RECIPE = 2
-GRAPHICS_RECIPE = 2
+GRAPHICS_RECIPE = 3
 OWN_MEDIA_RECIPE = 1
 DESIGNED_RECIPE = 1
 WHATSAPP_RECIPE = 1
@@ -496,6 +496,8 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
 
     scene_sets = {}
     film_sha = film.fingerprint(pdir)
+    film_look = film.look_of(pdir, project)
+    voice_keys = {v["scene"]: v["key"] for v in manifest["voice"]}
 
     def scenes_for(width: int, height: int) -> tuple:
         """Each scene's clip for one format: (list for ffmpeg, list of cache keys). Worked out once per canvas."""
@@ -520,7 +522,8 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                 path = None
                 if designed.coded(design, pdir):  # the scene's own animation, written by Claude Code
                     try:  # straight from the cache, so a scene that cannot be drawn does not end the run
-                        path, sidecar, cached = cache.fetch("clip", {**request, "film": film_sha, "scene": scene_id}, "mp4",
+                        styled = {"look": film_look, "voice": voice_keys.get(scene_id)} if film_look else {}
+                        path, sidecar, cached = cache.fetch("clip", {**request, **styled, "film": film_sha, "scene": scene_id}, "mp4",
                                                             lambda tmp, d=design: draw(tmp, d), None)
                         counts["hits" if cached else "misses"] += 1
                     except RuntimeError as error:  # never lose the video over one scene: draw its plain layout
@@ -628,21 +631,23 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
             keys["opening"] = [sidecar["key"], head]
         if logo_source:
             size = round(unit * gfx["logo"]["width"])
-            request = {"recipe": GRAPHICS_RECIPE, "logo": logo_sha, "width": size}
+            on_dark = graphics.is_dark(brand["background"]) if gfx["logo"].get("clean") else None
+            request = {"recipe": GRAPHICS_RECIPE, "logo": logo_sha, "width": size, "on_dark": on_dark}
             path, sidecar, _ = fetch("overlay", request, "png",
-                                     lambda tmp: graphics.render_logo(logo_source, tmp, size))
+                                     lambda tmp: graphics.render_logo(logo_source, tmp, size, on_dark))
             made["logo"] = {"path": path, "margin": round(unit * gfx["logo"]["margin"])}
             keys["logo"] = sidecar["key"]
         if aspect in project.get("burned_captions", []):
             states = captions.states(cues, project.get("caption_style", "plain"))
             items = list(dict.fromkeys(item for _, _, item in states))
+            tone = graphics.caption_tone(brand)
             requests = {item: {"recipe": GRAPHICS_RECIPE, "caption": item[0], "highlight": item[1],
-                               "canvas": [width, height], "style": gfx["caption"]} for item in items}
+                               "canvas": [width, height], "style": gfx["caption"], **({"tone": tone} if tone else {})} for item in items}
             missing = [i for i in items
                        if not cache.path("overlay", request_key("overlay", requests[i]), "png").is_file()]
             work = cache_dir() / f"captions-{aspect}.tmp"
             try:
-                drawn = graphics.render_captions(missing, width, height, settings, work) if missing else {}
+                drawn = graphics.render_captions(missing, width, height, settings, work, tone) if missing else {}
                 paths = {i: fetch("overlay", requests[i], "png",
                                   lambda tmp, i=i: shutil.copyfile(drawn[i], tmp)) for i in items}
             finally:

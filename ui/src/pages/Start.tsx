@@ -51,7 +51,9 @@ export function Start({ own = false }: { own?: boolean }) {
   /** Suggested until the owner chooses: word-by-word captions when a phone format is made, none otherwise. */
   const [captions, setCaptions] = useState<string | null>(null)
   const [gender, setGender] = useState("")
-  const [kitId, setKitId] = useState("")
+  /** The brand kit chosen by hand ("" is None); until then the studio's only kit, when there is exactly one, is used. */
+  const [kitChoice, setKitId] = useState<string | null>(null)
+  const kitId = kitChoice ?? (state!.brands.length === 1 ? state!.brands[0].id : "")
   const [pace, setPace] = useState("1")
   const [working, setWorking] = useState<string | null>(null)
   const [problems, setProblems] = useState<string[]>([])
@@ -66,6 +68,9 @@ export function Start({ own = false }: { own?: boolean }) {
   /** Suggesting answers from section 01: what is happening, and what the last suggestions were made from. */
   const [suggesting, setSuggesting] = useState(false)
   const [suggested, setSuggested] = useState<{ from: string; count: number; problem?: string } | null>(null)
+  /** Writing the description from the source material: whether it is happening, and the last one written. */
+  const [describing, setDescribing] = useState(false)
+  const written = useRef("")
   /** The optional questions stay folded away until asked for: the brief alone is enough to write a script. */
   const [more, setMore] = useState(false)
 
@@ -113,6 +118,26 @@ export function Start({ own = false }: { own?: boolean }) {
     setSuggested({ from, count: fresh.length })
   }
 
+  /**
+   * Fills "What is the video about?" from the source material. It happens by itself when the box is empty or still
+   * holds the last description written this way; words the owner typed are only replaced when they ask (`asked`),
+   * and are then handed over so nothing they said is lost.
+   */
+  async function describe(given: Source[], asked = false) {
+    if (!given.length || describing) return
+    const own = brief.trim() && brief !== written.current
+    if (own && !asked) return
+    setDescribing(true)
+    const result = await api.describe(given.map(({ name, text }) => ({ name, text })), own ? brief : "")
+    setDescribing(false)
+    if (!result.ok) {
+      setSourceProblem("The description could not be written from the source: " + result.problems.join(" "))
+      return
+    }
+    written.current = result.brief
+    setBrief(result.brief)
+  }
+
   async function addSources(items: (File | string)[]) {
     setSourceProblem(null)
     const failed: string[] = []
@@ -128,7 +153,10 @@ export function Start({ own = false }: { own?: boolean }) {
     }
     setReading(null)
     if (failed.length) setSourceProblem(failed.join("\n"))
-    if (added.length) void suggest([...sources, ...added])
+    if (added.length) {
+      if (!own) void describe([...sources, ...added])
+      void suggest([...sources, ...added])
+    }
   }
   async function addLinks() {
     const links = link.split(/[\s,]+/).filter(Boolean)
@@ -161,6 +189,15 @@ export function Start({ own = false }: { own?: boolean }) {
     if (script.transition === "dip") project.transition = "dip"
     // The script's sound notes are played as effects; its music direction picks one of the studio's own loops.
     if (script.plan) project.sound_effects = true
+    // The look of the animated scenes, from the visual style that was chosen or that the script settled on.
+    const styled = `${answer("style")} ${(script.plan?.style as Record<string, string> | undefined)?.video_style ?? ""}`.toLowerCase()
+    project.look = /editorial|magazine|print/.test(styled)
+      ? "editorial"
+      : /cinematic|photoreal|documentary|film/.test(styled)
+        ? "cinematic"
+        : /data|infographic|chart|dashboard/.test(styled)
+          ? "data"
+          : "minimal"
     project.pronunciation = script.pronunciation ?? {}
     // A real voice straight away where the built-in one speaks the language; otherwise the test tone until one is chosen.
     if (voices.length) {
@@ -293,16 +330,33 @@ export function Start({ own = false }: { own?: boolean }) {
           <Field
             label="What is the video about?"
             htmlFor="start-brief"
-            hint="The topic, and any names or numbers that must appear."
+            hint={
+              describing
+                ? undefined
+                : sources.length
+                  ? "Written from your source material. Change anything: the script follows what is written here."
+                  : "The topic, and any names or numbers that must appear. Add source material below and this is written for you."
+            }
           >
             <Textarea
               id="start-brief"
-              className="min-h-32"
+              className={brief.length > 400 ? "min-h-80" : "min-h-32"}
+              disabled={describing}
               value={brief}
               placeholder="A promo for FinShield, an app that warns you about suspicious payments. It watches every account, alerts within seconds, and freezes a card with one tap."
               onChange={(event) => setBrief(event.target.value)}
               onBlur={() => void suggest()}
             />
+            {describing && (
+              <p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                <LoaderCircle className="size-4 animate-spin" /> Claude is writing the description from your source material… about 30 seconds
+              </p>
+            )}
+            {!describing && sources.length > 0 && (
+              <Button variant="ghost" size="sm" className="mt-1 -ml-2 text-primary-soft" onClick={() => void describe(sources, true)}>
+                <Sparkles /> {brief.trim() ? "Write it again from the source material" : "Write it from the source material"}
+              </Button>
+            )}
           </Field>
 
           <Field
@@ -402,6 +456,14 @@ export function Start({ own = false }: { own?: boolean }) {
               <Pick id="start-language" value={language} onChange={setLanguage} options={Object.entries(options.languages)} />
             </Field>
           </div>
+          {kit && !more && (
+            <p className="text-sm text-muted-foreground">
+              Brand: <span className="font-medium text-foreground">{kit.name}</span>. Its logo and colours are used.{" "}
+              <button type="button" className="rounded text-primary-soft underline underline-offset-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50" onClick={() => (own ? setKitId("") : setMore(true))}>
+                {own ? "Do not use it" : "Change"}
+              </button>
+            </p>
+          )}
           <Field label="Which shapes do you need?" hint="16:9 for YouTube; 9:16 for Reels, Shorts and WhatsApp status; 4:5 and 1:1 for feeds.">
             <FormatChecks formats={options.formats} chosen={formats} onToggle={(format, on) => setFormats((old) => (on ? [...old, format] : old.filter((item) => item !== format)))} />
           </Field>
@@ -600,7 +662,7 @@ export function Start({ own = false }: { own?: boolean }) {
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5">
           <Button
             size="lg"
-            disabled={(!brief.trim() && (own || !sources.length)) || !formats.length || working !== null || reading !== null || suggesting}
+            disabled={(!brief.trim() && (own || !sources.length)) || !formats.length || working !== null || reading !== null || suggesting || describing}
             onClick={() => void (own ? useOwn() : begin())}
           >
             {working ? <LoaderCircle className="animate-spin" /> : own ? <Check /> : <Sparkles />} {working ?? (own ? "Use this script" : "Write the script")}

@@ -69,7 +69,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             or text files, or paste a link and press <b>Add link</b>: a YouTube video (its captions are read), a Google Docs, Slides, Sheets or Drive file, or
             any web page. Add as many as you like. A Google file shared as "Anyone with the link" is read straight away. A private one is read through your own Claude account's Google Drive
             connection (claude.ai, Settings, Connectors), which takes a minute or two; if that is not connected, download the file and add it. With sources
-            added, you can leave the description empty.
+            added, <b>What is the video about?</b> is written for you as a full professional brief (subject, audience, the problem, what to show, proof, tone
+            and call to action), using only facts from the material. It takes about 30 seconds. Change anything in it: the script follows what the
+            box says. If you had already typed your own description it is left alone; press <b>Write it again from the source material</b> to have
+            your points and the material combined.
           </li>
           <li>
             You land on <To hash="make">Make a video</To>, a short row of steps: <b>Script</b>, <b>Voice</b>, <b>Build</b>, <b>Publish</b>. A tick shows what is
@@ -94,6 +97,33 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             minutes a scene. Watch the clip; use <b>Wide</b> and <b>Tall</b> to see both shapes. To correct it, press <b>Ask for a change</b>, say what to
             change in your own words, and only that scene is redone. When it is right, press <b>Approve as final</b>. Working one scene at a time keeps
             corrections quick and uses less of your Claude allowance; <b>Animate all remaining</b> does the rest in one go if you prefer.
+          </li>
+          <li>
+            <b>Brand:</b> when you have exactly one <To hash="brands">brand kit</To>, every new video uses it by itself: its logo, colours and end
+            card. New video shows which brand is in use, with <b>Change</b> to pick another or none. With no brand kit and no colours given, the video gets a light, soft
+            background: Claude picks the one of eight pale palettes (white, cream, blush, soft yellow, pale blue, warm grey, stone, pink) that suits
+            the subject, each with its own accent and dark text. A video is never given a dark background unless you name dark colours yourself or
+            your brand kit has them. Captions follow: a pale box with dark text on a light video, a dark box with white text on a dark one.
+          </li>
+          <li>
+            <b>The look:</b> at the top of the Scenes step, <b>Look</b> sets the style of every animated scene: <b>Minimal</b> (quiet, exact, lots of
+            space), <b>Editorial</b> (serif headlines, like a magazine feature), <b>Data</b> (figures and charts, like a briefing) or <b>Cinematic</b>{" "}
+            (large light type over full-frame pictures). A new video starts with the look its script's style asks for. Scenes already animated keep
+            the look they were made in until you press <b>Redo</b> on a scene, or <b>Redo scenes in this look</b> for all that are not final.
+          </li>
+          <li>
+            <b>How scenes are made:</b> each scene is written as two or three shots with a slow camera, its words arrive as the narrator says them
+            (once the voice has been recorded and the video built once), and a second pass reviews the pictures as a design director would and asks
+            for changes before you see the scene. That is why a scene takes about five minutes.
+          </li>
+          <li>
+            <b>Background pictures:</b> under a scene, <b>Add a picture</b> puts a photograph behind its animation, filling the frame. Use a real
+            photograph or one made in Google Flow or any image tool; then press <b>Redo</b> so the scene is composed around it. A scene with a good
+            photograph behind it looks filmed rather than drawn.
+          </li>
+          <li>
+            <b>Your logo:</b> a logo saved on a white rectangle is cleaned automatically: the white goes, and on a dark video its black parts turn
+            white. A logo that already has a see-through background is used exactly as it is. Upload the largest version you have; a small one looks soft.
           </li>
           <li>
             <b>Your own script:</b> if the script was written somewhere else, open <b>New video</b> and choose <b>Use your own script</b> at the bottom.
@@ -596,6 +626,55 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           </li>
         </ul>
         <p>Until a backup folder is chosen, the only copies outside this computer are what is on GitHub.</p>
+      </>
+    ),
+  },
+  {
+    id: "social",
+    title: "Posting to YouTube, Instagram and LinkedIn",
+    body: (
+      <>
+        <p>
+          Once a video is built, the last step has <b>Post to social media</b>. Tick the accounts, check the title and text, choose the shape for each
+          (16:9 for YouTube, 9:16 for an Instagram Reel or a YouTube Short, 4:5 for LinkedIn) and press <b>Post</b>. Nothing goes out until you confirm.
+          Each platform is tried on its own, so if one refuses the others still post. <b>Already posted</b> keeps the link to every post.
+        </p>
+        <p>
+          On YouTube the video goes up as <b>Only me</b> unless you choose otherwise, so you can check it in YouTube Studio first; the caption file and
+          the chosen thumbnail are added too. Instagram and LinkedIn posts are public the moment they are posted. To take a post back, delete it on
+          the platform itself.
+        </p>
+        <p>
+          Each platform asks for a one-time setup with your own free developer app. The keys go into the keys file (
+          <Code>D:\_cache\ai-keys.env</Code>), one per line as <Code>NAME=value</Code>; restart the studio afterwards. <To hash="settings">Settings</To>{" "}
+          shows what is connected and what is missing.
+        </p>
+        <ol>
+          <li>
+            <b>YouTube:</b> in Google Cloud Console create a project, enable <b>YouTube Data API v3</b>, set up the consent screen (add yourself as a
+            test user), then create an <b>OAuth client ID</b> of type <b>Desktop app</b>. Put its two values in the keys file as{" "}
+            <Code>YOUTUBE_CLIENT_ID</Code> and <Code>YOUTUBE_CLIENT_SECRET</Code>. In Settings press <b>Connect</b> and sign in to the Google account
+            that owns the channel. You stay connected until you disconnect.
+          </li>
+          <li>
+            <b>LinkedIn:</b> at linkedin.com/developers create an app, and on its Products tab add <b>Share on LinkedIn</b> and{" "}
+            <b>Sign In with LinkedIn using OpenID Connect</b>. On the Auth tab add the redirect URL <Code>http://localhost:8765/oauth/linkedin</Code>.
+            Put the Client ID and Client Secret in the keys file as <Code>LINKEDIN_CLIENT_ID</Code> and <Code>LINKEDIN_CLIENT_SECRET</Code>, then
+            press <b>Connect</b> in Settings. The sign-in lasts 60 days. If LinkedIn will not accept that redirect URL, use the token generator on the
+            app's Auth tab instead and put the token in the keys file as <Code>LINKEDIN_TOKEN</Code>. Posts go to your own profile, not a company page.
+          </li>
+          <li>
+            <b>Instagram:</b> the account must be a Business or Creator account. At developers.facebook.com create an app with the Instagram product,
+            add your Instagram account to it, and press <b>Generate token</b>. Put the token in the keys file as <Code>INSTAGRAM_TOKEN</Code>. It lasts
+            60 days. Instagram's documentation says sending a video file from a computer needs a token made through <b>Facebook Login for Business</b>{" "}
+            (an Instagram account linked to a Facebook Page); if the first post is refused for that reason, make the token that way instead. The same
+            key name is used for both.
+          </li>
+        </ol>
+        <p>
+          The studio only ever receives permission to post. Your passwords are typed on the platform's own page, never in the studio, and the sign-in
+          details are kept beside the keys file, not in the video projects or on GitHub.
+        </p>
       </>
     ),
   },

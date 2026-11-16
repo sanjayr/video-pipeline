@@ -11,6 +11,7 @@ import { useStudio } from "@/lib/studio"
 import { cn } from "@/lib/utils"
 
 const ACTION: Record<JobAction, string> = {
+  social: "Post to social media",
   build: "Build",
   animate: "Animate a scene",
   footage: "Make footage",

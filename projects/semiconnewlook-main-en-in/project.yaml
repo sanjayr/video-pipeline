@@ -1,7 +1,7 @@
 brand:
-  accent: '#C87533'
-  background: '#0B1F3A'
-  text: '#FFFFFF'
+  background: '#F4E8C1'
+  accent: '#4F6A93'
+  text: '#2E3548'
 budget:
   inr: 0
   usd: 0
@@ -10,7 +10,6 @@ burned_captions:
 caption_style: highlight
 cut: main
 formats:
-- 16x9
 - 9x16
 language: en-IN
 picture:
@@ -62,85 +61,8 @@ scenes:
       - Chip factories need steady supply
       - Materials must arrive on time
       - Gaps can stall production
+      code: film/s02.tsx
     prompt: 'Show the heading ''The weak link'' and then three points one by one: ''Chip factories need steady supply'', ''Materials must arrive on time'', ''Gaps can stall production''. Emphasise ''on time'' in copper, and keep the voice measured and serious.'
-- id: s03
-  narration: Here is the change. Semicon 2.0 now accepts chemical supply companies. They join fabs and packaging and assembly firms in one programme.
-  plan:
-    title: The Solution
-    purpose: 'Present the solution: chemical suppliers join the programme.'
-    progression: The headline lands, then the subline fades in below it.
-    camera_angle: Eye level
-    shot_type: Medium
-    composition: 'Three connected process stations side by side: chemicals, fabrication and packaging, joined by a copper line.'
-    movement: Slow dolly right along the line
-    prompt: Medium eye-level shot of three connected industrial stations in a clean facility, a chemical supply station, a fabrication station and a packaging station, linked by a glowing copper pipe line, deep navy environment, soft cool light, editorial style, no people, no text, no logos.
-    sound: Gentle connecting click and a warm rising pad.
-    transition: Straight cut to the proof.
-  visual:
-    design:
-      template: title
-      headline: Chemical suppliers are in
-      subline: Joining fabs and packaging firms
-    prompt: Show the headline 'Chemical suppliers are in' with 'in' in copper, then the subline 'Joining fabs and packaging firms'. Keep the pace steady and the voice assured.
-- id: s04
-  narration: The response has already begun. Twelve new approvals are secured, and the programme is moving from announcement to action.
-  plan:
-    title: Approvals Secured
-    purpose: Give proof that the move is already working.
-    progression: The number counts up to 12, then the label and note fade in.
-    camera_angle: Low angle
-    shot_type: Medium
-    composition: Twelve identical green-lit panels in a grid on a navy wall, lit from below.
-    movement: Slow upward tilt
-    prompt: Low-angle medium shot of a navy wall of twelve evenly spaced panels lighting up one after another with warm copper light, clean editorial style, soft cool ambient light, no people, no text, no logos.
-    sound: Soft ticks as each approval lights up, then a gentle chime.
-    transition: Straight cut to the scale.
-  visual:
-    design:
-      template: stat
-      value: '12'
-      label: New approvals secured
-      note: Already in place
-    prompt: Count up to the number 12 in copper, then show the label 'New approvals secured' and the note 'Already in place'. The voice lifts with quiet optimism.
-- id: s05
-  narration: The projected investment is 7,503 crore rupees, with over 7,000 direct jobs expected. That is a stronger local ecosystem for chip makers.
-  plan:
-    title: The Scale
-    purpose: Show the scale of investment and jobs.
-    progression: The big number counts up, then the label and the jobs note appear.
-    camera_angle: Top down
-    shot_type: Wide
-    composition: Wide view of a bustling semiconductor campus with workstations and process lines in orderly rows.
-    movement: Slow upward crane lift
-    prompt: Wide top-down view of a modern semiconductor manufacturing campus at dusk, orderly rows of production halls, deep navy shadows with warm copper light spilling from windows, editorial style, no readable text, no logos.
-    sound: Building music with a light riser and a subtle ambient hum.
-    transition: Straight cut to the closing scene.
-  visual:
-    design:
-      template: stat
-      value: 7,503 crore
-      label: Projected investment
-      note: Over 7,000 direct jobs expected
-    prompt: Count up to '7,503 crore' in copper, then show the label 'Projected investment' and the note 'Over 7,000 direct jobs expected'. The voice is confident, with a short pause before the jobs figure.
-- id: s06
-  narration: This brings India closer to self-reliance in tech hardware. Comment which component you would most like to source in India.
-  plan:
-    title: Your Turn
-    purpose: Close the story and drive comments.
-    progression: The headline appears, then the call to action fades in beneath it.
-    camera_angle: Eye level
-    shot_type: Close-up
-    composition: A single polished chip on a navy surface, centred, with copper light on one edge.
-    movement: Slow push in
-    prompt: Close-up eye-level shot of a single polished generic semiconductor chip on a deep navy surface, a thin copper rim light along one edge, shallow depth of field, calm optimistic editorial style, no text, no logos.
-    sound: Warm music resolves to a gentle final chord.
-    transition: Fade to navy and end on the closing chord.
-  visual:
-    design:
-      template: title
-      headline: Which component should India make?
-      subline: Tell us in the comments
-    prompt: Show the headline 'Which component should India make?' with 'component' in copper, then the subline 'Tell us in the comments'. The voice is warm, confident and inviting.
 schema_version: 1
 script:
   overview:
@@ -209,7 +131,7 @@ script:
   - 'Spelling: Check the exact words Semicon 2.0, crore, 7,503, 7,000 and 12.'
   - 'Spelling: Check chemical, fabs, packaging and assembly in captions and on screen.'
   - 'Resolution: 16:9 is 1920x1080 and 9:16 is 1080x1920, with text inside safe margins.'
-title: Semicon 2.0 (new look)
+title: Semicon 2.0 (new look, light)
 version: 1
 voice:
   model: kokoro-v1
@@ -220,3 +142,5 @@ transition: dip
 logo: assets/logo-954ec8b446.png
 look: editorial
 sound_effects: true
+music:
+  file: assets/music-studio-cinematic.wav

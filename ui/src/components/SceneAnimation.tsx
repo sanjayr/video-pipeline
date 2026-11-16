@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, ChevronLeft, ChevronRight, Clapperboard, LoaderCircle, Lock, PencilLine, Sparkles, Upload } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, Clapperboard, ImagePlus, LoaderCircle, Lock, PencilLine, RotateCcw, Sparkles, Upload } from "lucide-react"
 
 import { Field, Pick } from "@/components/fields"
 import { tone } from "@/components/shared"
@@ -52,6 +52,9 @@ export function SceneAnimation({
   onMaker,
   onFinal,
   onOwn,
+  looks,
+  onLook,
+  onBackdrop,
 }: {
   name: string
   project: Project
@@ -64,6 +67,11 @@ export function SceneAnimation({
   /** The one choice for the whole video: what makes every scene's picture. */
   onMaker: (maker: Maker) => void
   onFinal: (id: string, final: boolean) => void
+  /** The looks a film can have ([look, name, what it is like]) and choosing one for this video. */
+  looks: [string, string, string][]
+  onLook: (look: string) => void
+  /** A picture to fill the frame behind one scene's animation; null takes it away. */
+  onBackdrop: (scene: string, file: File | null) => Promise<void>
   /** The owner's own clip for a scene (several files fill the scenes after it too); null takes it off again. */
   onOwn: (scene: string, files: File[] | null, back?: string) => Promise<void>
 }) {
@@ -87,10 +95,16 @@ export function SceneAnimation({
   /** The video's one maker is read from the scenes that are not the owner's own clips. */
   const videoMaker: Maker = scenes.map(makerOf).find((maker): maker is Maker => maker !== "own") ?? "claude"
   const waiting = scenes.filter((scene) => makerOf(scene) === "claude" && !scene.visual.design?.code)
+  /** Animated scenes that are not final: they can be written again from nothing, in the look now chosen. */
+  const redoable = scenes.filter((scene) => makerOf(scene) === "claude" && scene.visual.design?.code && !scene.final)
   const animating = job.running && job.project === name && (job.action === "animate" || job.action === "footage")
   const logged = /^(?:animate|footage)\s+(s\d+)/.exec([...job.log].reverse().find((line) => /^(animate|footage)\s+s\d+/.test(line)) ?? "")?.[1]
   const current = animating ? (logged ?? working) : null
-  const liveOf = (scene: Scene) => animating && (current === scene.id || (current === "all" && makerOf(scene) === "claude" && !clipOf(scene)))
+  const liveOf = (scene: Scene) =>
+    animating &&
+    (current === scene.id ||
+      (current === "all" && makerOf(scene) === "claude" && !clipOf(scene)) ||
+      (current === "redo" && redoable.includes(scene) && !logged))
   const hasTall = project.formats.some((format) => format !== "16x9" && format !== "1x1")
   /** A still picture of a scene's clip: shown in the film strip and before the player starts. */
   const posterOf = (scene: Scene, shape: "wide" | "tall") => `/poster/${name}/${scene.id}-${makerOf(scene) === "claude" ? shape : "footage"}.jpg?v=${stamp}`
@@ -165,14 +179,32 @@ export function SceneAnimation({
             <Pick id="scene-maker" value={videoMaker} disabled={busy} onChange={(value) => onMaker(value as Maker)} options={MAKERS} />
           </Field>
         </div>
+        {videoMaker === "claude" && (
+          <div className="w-56 max-w-full">
+            <Field label="Look" htmlFor="scene-look">
+              <Pick
+                id="scene-look"
+                value={project.look ?? (redoable.length ? "earlier" : "minimal")}
+                disabled={busy}
+                onChange={(value) => value !== "earlier" && onLook(value)}
+                options={[...(project.look || !redoable.length ? [] : ([["earlier", "Earlier style"]] as [string, string][])), ...looks.map(([look, label]) => [look, label] as [string, string])]}
+              />
+            </Field>
+          </div>
+        )}
         <p className="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
           {videoMaker === "claude"
-            ? "Claude Code writes an animation for each scene, about three minutes each."
+            ? (looks.find(([look]) => look === project.look)?.[2] ?? "Claude Code writes an animation for each scene.") + " About five minutes a scene, with a design review."
             : `${NAMES[videoMaker]} makes footage for each scene in your own Chrome. Keep the Flow tab visible while a scene is being made.`}
         </p>
         {waiting.length > 1 && (
           <Button variant="outline" disabled={busy} onClick={() => start("all", "")}>
             <Sparkles /> Animate all {waiting.length} remaining
+          </Button>
+        )}
+        {videoMaker === "claude" && project.look && redoable.length > 1 && (
+          <Button variant="outline" disabled={busy} onClick={() => start("redo", "")}>
+            <RotateCcw /> Redo {redoable.length} scenes in this look
           </Button>
         )}
       </div>
@@ -400,8 +432,44 @@ export function SceneAnimation({
                   >
                     <PencilLine /> Ask for a change
                   </Button>
+                  <Button variant="ghost" disabled={busy} title="Write this scene again from nothing, in the look chosen above" onClick={() => start(scene.id, "")}>
+                    <RotateCcw /> Redo
+                  </Button>
                   {ownButton("Use my own clip")}
                 </>
+              )}
+            </div>
+          )}
+
+          {!footage && !scene.final && !changing && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-dashed p-2.5">
+              {scene.visual.backdrop ? (
+                <img src={`/asset/${name}/${scene.visual.backdrop.replace(/^assets\//, "")}`} alt="" className="h-12 w-20 rounded object-cover" />
+              ) : (
+                <ImagePlus className="size-5 shrink-0 text-muted-foreground" />
+              )}
+              <p className="min-w-0 flex-1 basis-40 text-sm text-muted-foreground">
+                {scene.visual.backdrop ? "Background picture. Redo the scene to see it used." : "A photograph behind this scene makes it look filmed, not drawn."}
+              </p>
+              <Button variant="outline" size="sm" disabled={busy || adding !== null} asChild>
+                <label className={cn("cursor-pointer", (busy || adding !== null) && "pointer-events-none opacity-50")}>
+                  {scene.visual.backdrop ? "Replace" : "Add a picture"}
+                  <input
+                    type="file"
+                    className="sr-only"
+                    accept=".png,.jpg,.jpeg,.webp"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      event.target.value = ""
+                      if (file) void onBackdrop(scene.id, file)
+                    }}
+                  />
+                </label>
+              </Button>
+              {scene.visual.backdrop && (
+                <Button variant="ghost" size="sm" disabled={busy} onClick={() => void onBackdrop(scene.id, null)}>
+                  Remove
+                </Button>
               )}
             </div>
           )}

@@ -1,57 +1,19 @@
 1
-00:00:00,000 --> 00:00:06,104
+00:00:00,000 --> 00:00:06,640
 India's chip push just opened its doors to
 chemical suppliers. Under Semicon 2.0, the
 
 2
-00:00:06,104 --> 00:00:09,301
+00:00:06,640 --> 00:00:09,301
 firms that feed chip factories can now
 apply.
 
 3
-00:00:09,633 --> 00:00:14,824
+00:00:09,633 --> 00:00:14,593
 A chip factory is only as strong as its
 suppliers. Machines and materials must
 
 4
-00:00:14,824 --> 00:00:18,060
+00:00:14,593 --> 00:00:18,060
 arrive on time, every time, or production
 stalls.
-
-5
-00:00:18,367 --> 00:00:23,827
-Here is the change. Semicon 2.0 now
-accepts chemical supply companies. They
-
-6
-00:00:23,827 --> 00:00:28,180
-join fabs and packaging and assembly firms
-in one programme.
-
-7
-00:00:28,500 --> 00:00:33,267
-The response has already begun. Twelve new
-approvals are secured, and the programme
-
-8
-00:00:33,267 --> 00:00:35,476
-is moving from announcement to action.
-
-9
-00:00:35,800 --> 00:00:42,527
-The projected investment is 7,503 crore
-rupees, with over 7,000 direct jobs
-
-10
-00:00:42,527 --> 00:00:47,981
-expected. That is a stronger local
-ecosystem for chip makers.
-
-11
-00:00:48,300 --> 00:00:53,215
-This brings India closer to self-reliance
-in tech hardware. Comment which component
-
-12
-00:00:53,215 --> 00:00:55,553
-you would most like to source in India.

@@ -32,6 +32,7 @@ from . import media as media_module
 from . import providers as providers_module
 from . import resolve as resolve_module
 from . import review as review_module
+from . import social
 from . import sound
 from . import sources as sources_module
 from . import writer
@@ -111,6 +112,7 @@ def _summary(folder: Path) -> dict | None:
         status = "Released" if released else "Built" if built else "Draft"
         return {"next": _next_step(folder, data, status), "name": folder.name, "title": data["title"], "language": data["language"],
                 "version": data["version"], "formats": len(deliverables) or len(data["formats"]),
+                "shapes": list(data["formats"]),  # 16x9, 9x16...: the list shows each video in its own shape
                 "duration": timeline.get("duration"), "scenes": len(data["scenes"]),
                 "status": status, "archived": bool(data.get("archived")),
                 "modified": (folder / "project.yaml").stat().st_mtime}
@@ -218,6 +220,8 @@ def state():
                        "music_db": settings["music"]["volume_db"]},
             # The music the studio can make by itself: [style, name], in the order shown.
             "music_styles": [[style, label] for style, (label, _) in sound.MUSIC.items()],
+            # The looks a film's animated scenes can have: [look, name, what it is like].
+            "looks": [[look, label, about.split(". Think of")[0] + "."] for look, (label, about) in film.LOOKS.items()],
             "sizes": {**settings["aspects"], "whatsapp_short_side": settings["whatsapp"]["short_side"]},
             "speakers": settings["providers"]["sarvam"]["speakers"],
             # The built-in voice's speakers for each language it can speak; empty when it is not installed here.
@@ -549,6 +553,17 @@ def suggest_answers():
     except writer.WriterError as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
     return jsonify({"ok": True, "answers": answers})
+
+
+@app.post("/api/describe")
+def describe_video():
+    """What the video is about, written from the source material as a professional brief. Nothing is saved."""
+    body = request.get_json() or {}
+    try:
+        text = writer.describe(sources_module.for_prompt(body.get("sources") or [], limit=40_000), str(body.get("typed", "")))
+    except writer.WriterError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    return jsonify({"ok": True, "brief": text})
 
 
 @app.post("/api/source")
@@ -965,7 +980,7 @@ def animate_scene(name):
         abort(404)
     body = request.get_json(silent=True) or {}
     scene, note = str(body.get("scene", "")), str(body.get("note", ""))[:2000]
-    if not re.fullmatch(r"s\d{2,3}|all", scene):
+    if not re.fullmatch(r"s\d{2,3}|all|redo", scene):
         abort(400)
 
     def work(say) -> None:
@@ -974,9 +989,13 @@ def animate_scene(name):
             saved = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
             todo = [s["id"] for s in saved if isinstance(s["visual"].get("design"), dict) and not s["visual"]["design"].get("code")
                     and s.get("made_with") not in footage.CLIPS]
+        if scene == "redo":  # every animated scene that is not final, written again from nothing in the film's look
+            saved = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
+            todo = [s["id"] for s in saved if isinstance(s["visual"].get("design"), dict) and s["visual"]["design"].get("code")
+                    and not s.get("final") and s.get("made_with") not in footage.CLIPS]
         try:
             for one in todo:
-                film.animate(folder, one, note if scene != "all" else "", say)
+                film.animate(folder, one, note if scene not in ("all", "redo") else "", say)
         except writer.WriterError as error:
             raise Stop(str(error), 1) from None
     return _start("animate", name, work)
@@ -1020,6 +1039,25 @@ def own_clip(name):
         return jsonify({"ok": True, **footage.add_own(folder, scene, upload.filename or "", upload.read())})
     except writer.WriterError as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
+
+
+@app.post("/api/projects/<name>/backdrop")
+def scene_backdrop(name):
+    """Give one scene a picture to fill the frame behind its animation, or take it away (no file sent)."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    scene = str(request.form.get("scene", ""))
+    if not re.fullmatch(r"s\d{2,3}", scene):
+        abort(400)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["This video is being worked on. Wait until it has finished."]}), 409
+    upload = request.files.get("file")
+    try:
+        saved = footage.set_backdrop(folder, scene, upload.filename or "", upload.read()) if upload else footage.set_backdrop(folder, scene)
+    except writer.WriterError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    return jsonify({"ok": True, "file": saved})
 
 
 @app.get("/film/<name>/<scene>-<shape>.mp4")
@@ -1322,6 +1360,78 @@ def delete_edited(name, filename):
 @app.get("/edited/<name>/<path:filename>")
 def edited_file(name, filename):
     return send_from_directory(resolve_module.edited_dir(_project_dir(name)), filename, conditional=True)
+
+
+@app.get("/api/social")
+def social_accounts():
+    """Which social accounts can be posted to, and what the others still need."""
+    return jsonify({"ok": True, "platforms": social.status()})
+
+
+@app.post("/api/social/<platform>/connect")
+def social_connect(platform):
+    """The address of the platform's own sign-in page, for the owner's browser to open."""
+    try:
+        return jsonify({"ok": True, "url": social.connect_url(platform, int(request.host.rsplit(":", 1)[-1]) if ":" in request.host else 8765)})
+    except social.SocialError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+
+
+@app.post("/api/social/<platform>/keys")
+def social_keys(platform):
+    """Save the keys the owner pasted for one platform into the keys file. They are never sent back."""
+    try:
+        social.set_keys(platform, (request.get_json(silent=True) or {}).get("values") or {})
+    except social.SocialError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    return jsonify({"ok": True, "platforms": social.status()})
+
+
+@app.post("/api/social/<platform>/disconnect")
+def social_disconnect(platform):
+    social.disconnect(platform)
+    return jsonify({"ok": True})
+
+
+@app.get("/oauth/<platform>")
+def social_return(platform):
+    """Where the platform sends the owner back after they sign in."""
+    import html
+    refused = request.args.get("error_description") or request.args.get("error")
+    try:
+        if refused:
+            raise social.SocialError(f"The sign-in was not completed: {refused}")
+        account = social.finish(platform, request.args.get("code", ""), request.args.get("state", ""))
+        heading, words = "Connected", f"Knobly Studio can now post to {account}. You can close this tab and go back to the studio."
+    except social.SocialError as error:
+        heading, words = "Not connected", str(error)
+    return (f'<!doctype html><meta charset="utf-8"><title>{heading}</title><body style="font:16px system-ui;margin:15vh auto;max-width:32rem;'
+            f'padding:0 1rem;color:#1c1917"><h1 style="font-size:1.4rem">{heading}</h1><p>{html.escape(words)}</p></body>')
+
+
+@app.get("/api/projects/<name>/posts")
+def social_posts(name):
+    return jsonify({"ok": True, "posts": social.history(_project_dir(name))})
+
+
+@app.post("/api/projects/<name>/post")
+def social_post(name):
+    """Post this video's finished files to the social accounts asked for. Each one is tried; a few minutes."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    body = request.get_json(silent=True) or {}
+    wanted = [{"platform": str(item.get("platform")), "file": str(item.get("file"))} for item in body.get("posts") or [] if isinstance(item, dict)]
+    title, text, privacy = str(body.get("title", "")).strip(), str(body.get("text", "")).strip(), str(body.get("privacy", "private"))
+    if not wanted or not title:
+        return jsonify({"ok": False, "problems": ["Choose at least one account and give the post a title."]}), 400
+
+    def work(say) -> None:
+        try:
+            social.post(folder, wanted, title, text, privacy, say)
+        except social.SocialError as error:
+            raise Stop(str(error), 1) from None
+    return _start("social", name, work)
 
 
 @app.get("/api/projects/<name>/review")

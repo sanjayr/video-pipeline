@@ -1,12 +1,35 @@
 import React from "react"
-import { AbsoluteFill, Composition, useCurrentFrame, useVideoConfig, type CalculateMetadataFunction } from "remotion"
+import { AbsoluteFill, Composition, continueRender, delayRender, useCurrentFrame, useVideoConfig, type CalculateMetadataFunction } from "remotion"
 
 import { Background } from "./Background"
 import { colours, type SceneProps } from "./kit"
-import { fontStack, type Job } from "./lib"
+import { FACES } from "./fontdata"
+import { lookOf, type Job } from "./lib"
 
-/** One video's coded scenes, by scene id, and the length each was written for (seconds). */
-export type Film = { scenes: Record<string, React.FC<SceneProps>>; planned: Record<string, number> }
+/** One video's coded scenes, by scene id, the length each was written for (seconds), its look and its voice timings. */
+export type Film = {
+  scenes: Record<string, React.FC<SceneProps>>
+  planned: Record<string, number>
+  look?: string
+  voice?: Record<string, { w: string; s: number; e: number }[]>
+}
+
+/** The film's own fonts, loaded once before the first frame is drawn, so no frame is set in a stand-in face. */
+let fontsAsked = false
+function loadFonts(): void {
+  if (fontsAsked || typeof document === "undefined") return
+  fontsAsked = true
+  const wait = delayRender("loading the film's fonts")
+  Promise.all(
+    FACES.map((face) => {
+      const font = new FontFace(face.family, `url(data:font/woff2;base64,${face.data}) format("woff2")`, { weight: face.weight, style: "normal" })
+      document.fonts.add(font)
+      return font.load()
+    }),
+  )
+    .catch(() => undefined) // a face that will not load falls back to the system's; the film is still drawn
+    .then(() => continueRender(wait))
+}
 
 const SAMPLE: Job = {
   template: "coded",
@@ -47,9 +70,11 @@ function stage(film: Film): React.FC<Job> {
     const actual = durationInFrames / fps
     const planned = film.planned[id] > 0 ? film.planned[id] : actual
     const t = (frame / fps) * (planned / actual)
+    const look = lookOf(film.look, job.language)
+    if (look.name) loadFonts()
     return (
-      <AbsoluteFill lang={job.language} style={{ fontFamily: fontStack(job.language), overflow: "hidden", textRendering: "geometricPrecision" }}>
-        <Background brand={job.brand} t={frame / fps} width={width} height={height} />
+      <AbsoluteFill lang={job.language} style={{ fontFamily: look.text, overflow: "hidden", textRendering: "geometricPrecision", WebkitFontSmoothing: "antialiased" }}>
+        <Background brand={job.brand} t={frame / fps} width={width} height={height} ground={look.ground} />
         <div
           style={{
             position: "absolute",
@@ -62,7 +87,7 @@ function stage(film: Film): React.FC<Job> {
             color: job.brand.text,
           }}
         >
-          <Scene t={t} seconds={planned} tall={tall} W={W} H={H} c={colours(job.brand)} language={job.language} />
+          <Scene t={t} seconds={planned} tall={tall} W={W} H={H} c={colours(job.brand, look)} language={job.language} voice={film.voice?.[id] ?? []} />
         </div>
       </AbsoluteFill>
     )

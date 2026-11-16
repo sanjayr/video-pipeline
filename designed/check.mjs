@@ -1,8 +1,8 @@
 // Draws still pictures of coded scenes, to look at before the video is made.
 //   node check.mjs <film folder> <scene> [more scenes...]
-// For each scene it writes four pictures into <film folder>/_check/:
-//   s01-wide-mid.png, s01-wide-end.png, s01-tall-mid.png, s01-tall-end.png
-// "mid" is 45% of the way through the scene, "end" is 92%. A scene that cannot be drawn is reported with the
+// For each scene it writes six pictures into <film folder>/_check/:
+//   s01-wide-early.png, s01-wide-mid.png, s01-wide-end.png and the same three for the tall stage
+// "early" is 20% of the way through the scene, "mid" 52%, "end" 92%. A scene that cannot be drawn is reported with the
 // reason; the others are still drawn. Exit code 0 when every scene was drawn, 1 otherwise.
 
 import fs from "node:fs"
@@ -13,7 +13,7 @@ import { bundleFolder, checked, oneLine } from "./render.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const CANVASES = { wide: [960, 540], tall: [540, 960] }
-const MOMENTS = { mid: 0.45, end: 0.92 }
+const MOMENTS = { early: 0.2, mid: 0.52, end: 0.92 }
 
 async function main() {
   const film = path.resolve(process.argv[2] ?? "")

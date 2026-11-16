@@ -24,6 +24,7 @@ import { DesignedScene } from "@/components/DesignedScene"
 import { Field, FormatChecks, Pick } from "@/components/fields"
 import { FinishedFiles } from "@/components/FinishedFiles"
 import { PhoneReview } from "@/components/PhoneReview"
+import { SocialPost } from "@/components/SocialPost"
 import { JobPanel } from "@/components/JobPanel"
 import { QuickPreview } from "@/components/QuickPreview"
 import { SceneAnimation } from "@/components/SceneAnimation"
@@ -261,6 +262,11 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     if (files && added > 1) toast.success(`${added} clips added, one to each scene in file-name order.`)
     if (files && tooMany > 0) toast.message(`${tooMany} ${tooMany === 1 ? "file was" : "files were"} left over: there are no more scenes after this one.`)
   }
+  async function postSocial(posts: { platform: string; file: string }[], title: string, text: string, privacy: string) {
+    const result = await api.postSocial(name, posts, title, text, privacy)
+    if (!result.ok) toast.error(result.problems.join(" "))
+    else watch(name, "social")
+  }
   async function chooseMusic(style: string) {
     if (style === "own") return
     if (style === "none") return setProject({ music: undefined })
@@ -481,6 +487,14 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         }
         onFinal={(id, final) => void save(withScene(id, { final }))}
         onOwn={(scene, files, back) => ownClips(scene, files, back)}
+        looks={options.looks}
+        onLook={(look) => void save({ ...draft, look })}
+        onBackdrop={async (scene, file) => {
+          if (unsaved && !(await save())) return
+          const result = await api.backdrop(name, scene, file)
+          if (!result.ok) toast.error(result.problems.join(" "))
+          await reopen()
+        }}
       />
     )
   else if (current.id === "characters")
@@ -840,6 +854,20 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     panel = details.files.length ? (
       <>
         <FinishedFiles details={details} busy={busy} unsaved={unsaved} onPublish={() => void start("publish")} onVerify={() => void start("verify")} />
+        {status !== "Draft" && (
+          <SocialPost
+            name={name}
+            files={details.files}
+            title={draft.title}
+            suggestion={(["key_message", "cta"] as const)
+              .map((field) => (draft.script?.messaging as Record<string, string> | undefined)?.[field])
+              .filter(Boolean)
+              .join("\n\n")}
+            busy={busy}
+            stamp={finished}
+            onPost={(posts, title, text, privacy) => void postSocial(posts, title, text, privacy)}
+          />
+        )}
         {status !== "Draft" && <PhoneReview name={name} />}
         <p className="mt-3 text-sm text-muted-foreground">
           Want to finish it by hand?{" "}
@@ -928,7 +956,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
           <JobPanel job={job} name={name} estimate={details.estimate?.total} busy={busy} onApprove={() => void start(job.action === "clips" ? "clips" : "build", true)} />
         </section>
       )}
-      {mine && current.id === "publish" && (job.action === "publish" || job.action === "verify") && (
+      {mine && current.id === "publish" && (job.action === "publish" || job.action === "verify" || job.action === "social") && (
         <section className="mt-5 rounded-xl border bg-card p-4">
           <JobPanel job={job} name={name} estimate={details.estimate?.total} busy={busy} onApprove={() => undefined} />
         </section>

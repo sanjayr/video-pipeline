@@ -165,30 +165,32 @@ providers:
 graphics:
   browser: C:/Program Files/Google/Chrome/Application/chrome.exe   # draws the text (shapes Indian scripts)
   caption:
-    size: 0.046
-    max_width: 0.86         # of the canvas width
-    box_opacity: 0.62
+    size: 0.042
+    max_width: 0.84         # of the canvas width
+    box_opacity: 0.46
     highlight: "#ffd84a"    # colour of the word being spoken
     bottom:                 # gap below the captions, as a fraction of canvas height
       16x9: 0.08
-      9x16: 0.22            # clear of the buttons that Reels and Shorts draw over the video
+      9x16: 0.18            # clear of the buttons that Reels and Shorts draw over the video
       4x5: 0.10
       1x1: 0.10
   logo:
-    width: 0.16
-    margin: 0.04
+    width: 0.13
+    margin: 0.045
+    clean: true             # a logo saved on white loses its white box; on a dark video its black parts turn white
   end_card:
     seconds: 3
     fade: 0.4
   transition_seconds: 0.2   # each half of a "dip" transition: fade out of one scene, fade into the next
-  brand:                    # default end card colours; a project can override them
-    background: "#0b0d1a"
-    accent: "#7c5cff"
-    text: "#ffffff"
+  brand:                    # the colours of a video that names none; a project can override them
+    background: "#FDFDFD"
+    accent: "#4F6A93"
+    text: "#2E3548"
 
 # Sample thumbnails, drawn on every build in the video's first shape (16:9 when the video has it).
 film:                               # coded scenes: Claude Code writes each scene's animation (pipeline/film.py)
   model: opus                       # the Claude model that writes scenes; "sonnet" is cheaper and plainer
+  review: true                      # a second pass judges each new scene's pictures as a design director and asks for changes
   minutes: 25                       # the longest one scene may take before it is stopped
 
 thumbnails:
@@ -209,6 +211,12 @@ align:
 sound:
   python: C:/Python314/python.exe
   effects_db: -14         # how loud a sound effect plays before the whole mix is normalised
+
+# Posting to social media (pipeline/social.py). The versions are the ones the platforms' documentation showed in
+# November 2026; LinkedIn retires a version about a year after its month, so raise it when posts start to fail.
+social:
+  linkedin_version: "202610"
+  instagram_version: v27.0
 
 # Background music under the narration.
 music:

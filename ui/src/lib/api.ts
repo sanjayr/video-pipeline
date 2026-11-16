@@ -4,7 +4,7 @@ import type { ScenePlan, ScriptPlan } from "./script"
 export type Status = "Draft" | "Built" | "Released"
 /** "clips" is Scene Studio's run (up to and including the pictures); "voice" is Voice Studio's (the voice lines only). Neither makes finished files. */
 /** "backup", "backup-check" and "sync" are about the whole studio, not one video: their job's project is STUDIO. */
-export type JobAction = "build" | "animate" | "footage" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
+export type JobAction = "social" | "build" | "animate" | "footage" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
 export const STUDIO = "studio"
 
 export interface ProjectSummary {
@@ -13,6 +13,8 @@ export interface ProjectSummary {
   language: string
   version: number
   formats: number
+  /** The shapes the video is made in, such as "16x9" and "9x16". Its preview picture is the wide one when there is one. */
+  shapes?: string[]
   duration: number | null
   scenes: number
   status: Status
@@ -43,6 +45,29 @@ export interface Release {
 export interface ProviderOption {
   label: string
   models: string[]
+}
+
+/** One social platform: whether the studio can post to it, as whom, and which keys are still missing. */
+export interface SocialAccount {
+  id: string
+  name: string
+  connected: boolean
+  account: string | null
+  missing: string[]
+  /** Connected by signing in on the platform's page (YouTube, LinkedIn) rather than by a pasted token. */
+  signs_in: boolean
+  /** The day a sign-in runs out, when it does. */
+  expires: string | null
+}
+/** A post made from a video. */
+export interface SocialPostRecord {
+  platform: string
+  url: string
+  id: string
+  file: string
+  title: string
+  privacy?: string
+  posted: string
 }
 
 /** The phone review link: whether it is on, this video's address on it, and whether this computer is on a network. */
@@ -88,6 +113,8 @@ export interface AppState {
     timing: { fps: number; voice_pad: number; end_card_seconds: number; opening_seconds: number; music_db: number }
     /** The music the studio can make by itself: [style, name]. */
     music_styles: [string, string][]
+    /** The looks a film's animated scenes can have: [look, name, what it is like]. */
+    looks: [string, string, string][]
     /** Pixel size of each format, as [width, height]. */
     sizes: Record<string, [number, number]> & { whatsapp_short_side: number }
     /** The built-in voice's speakers for each language it can speak; empty when it is not installed on this computer. */
@@ -137,7 +164,7 @@ export interface Scene {
   narration: string
   /** Words for an AI or test clip, the owner's own file, or a designed scene; the words may sit beside either of the others. */
   /** `still` is the approved image an AI clip is made from, when the AI video option works that way (Google Flow). */
-  visual: { prompt?: string; file?: string; design?: Design; still?: string }
+  visual: { prompt?: string; file?: string; design?: Design; still?: string; backdrop?: string }
   min_duration?: number
   /** Names of the video's characters who appear in this scene. */
   cast?: string[]
@@ -380,6 +407,8 @@ export interface Project {
   music?: { file: string; volume_db?: number }
   /** Play the sound effects the script's scene notes ask for. */
   sound_effects?: boolean
+  /** The look of the animated scenes: typography, surfaces and ground. */
+  look?: string
 }
 
 /** A recurring person: a short name and what they look like. */
@@ -618,6 +647,16 @@ export const api = {
   state: () => call<AppState>("/api/state"),
   project: (name: string) => call<ProjectDetails>(`/api/projects/${encodeURIComponent(name)}`),
   job: () => call<Job>("/api/job"),
+  social: () => call<{ platforms: SocialAccount[] }>("/api/social"),
+  socialConnect: (platform: string) => post<{ ok: true; url: string }>(`/api/social/${platform}/connect`, {}),
+  /** Saves the keys pasted for one platform into the keys file; the answer lists the accounts again. */
+  socialKeys: (platform: string, values: Record<string, string>) =>
+    post<{ ok: true; platforms: SocialAccount[] }>(`/api/social/${platform}/keys`, { values }),
+  socialDisconnect: (platform: string) => post(`/api/social/${platform}/disconnect`, {}),
+  posts: (name: string) => call<{ posts: SocialPostRecord[] }>(`/api/projects/${encodeURIComponent(name)}/posts`),
+  /** Posts finished files to the chosen social accounts, as a job. */
+  postSocial: (name: string, posts: { platform: string; file: string }[], title: string, text: string, privacy: string) =>
+    post(`/api/projects/${encodeURIComponent(name)}/post`, { posts, title, text, privacy }),
   review: (name: string) => call<ReviewLink>(`/api/projects/${encodeURIComponent(name)}/review`),
   setReview: (name: string, on: boolean) => post<{ ok: true } & ReviewLink>(`/api/projects/${encodeURIComponent(name)}/review`, { on }),
   /** Stops the running job; what it has finished so far is kept. Publishing and backups cannot be stopped. */
@@ -661,6 +700,19 @@ export const api = {
   /** Makes one scene's clip with Google Flow or Google Veo; `prompt` replaces the scene's description first. */
   footage: (name: string, scene: string, maker: "flow" | "veo", prompt: string) =>
     post(`/api/projects/${encodeURIComponent(name)}/footage`, { scene, maker, prompt }),
+  /** Gives one scene a picture that fills the frame behind its animation; `file` null takes it away. */
+  backdrop: async (name: string, scene: string, file: File | null): Promise<Result> => {
+    try {
+      const form = new FormData()
+      form.append("scene", scene)
+      if (file) form.append("file", file)
+      const response = await fetch(`/api/projects/${encodeURIComponent(name)}/backdrop`, { method: "POST", body: form })
+      const result = (await response.json()) as Result
+      return typeof result?.ok === "boolean" ? result : { ok: false, problems: [NOT_UNDERSTOOD] }
+    } catch {
+      return { ok: false, problems: ["Cannot reach the studio. Is the Knobly Studio window still open?"] }
+    }
+  },
   /** Puts one of the studio's own music loops into the video's files; `apply` also makes it the video's music. */
   studioMusic: (name: string, style: string, apply = false) =>
     post<{ ok: true; file: string }>(`/api/projects/${encodeURIComponent(name)}/studio-music`, { style, apply }),
@@ -719,6 +771,8 @@ export const api = {
   upload,
   /** Asks Claude Code on this computer for a script. Takes 10 to 60 seconds; saves and spends nothing. */
   /** `designed` asks for a detailed script: instructions and an on-screen design for every scene, with no footage needed. */
+  /** Writes what the video is about from the source material, as a professional brief. Saves nothing. */
+  describe: (sources: { name: string; text: string }[], typed: string) => post<{ ok: true; brief: string }>("/api/describe", { sources, typed }),
   /** Asks Claude Code to suggest answers to the New video questions from what the video is about. Saves nothing. */
   suggest: (brief: string, sources: { name: string; text: string }[], choices: Record<string, string[]>) =>
     post<{ ok: true; answers: Record<string, string> }>("/api/suggest", { brief, sources, choices }),

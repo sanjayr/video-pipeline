@@ -53,3 +53,18 @@ def load_keys(settings: dict) -> dict:
 
 def brands_dir() -> Path:
     return Path(os.environ.get("VIDPIPE_BRANDS") or ROOT / "brands")
+
+
+def save_keys(settings: dict, values: dict) -> None:
+    """Put keys into the key file: a line that already names a key is replaced, the others are added at the end.
+    Every other line is left exactly as it is. Values are never printed or returned."""
+    path = Path(os.environ.get("VIDPIPE_KEYS") or settings["keys_file"])
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    left = dict(values)
+    for index, line in enumerate(lines):
+        name = line.split("=", 1)[0].strip() if "=" in line and not line.lstrip().startswith("#") else None
+        if name in left:
+            lines[index] = f"{name}={left.pop(name)}"
+    lines += [f"{name}={value}" for name, value in left.items()]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")

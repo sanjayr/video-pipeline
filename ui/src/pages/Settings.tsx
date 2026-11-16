@@ -1,6 +1,7 @@
-import { Link2, Wallet } from "lucide-react"
+import { Link2, Send, Wallet } from "lucide-react"
 
 import { Integrations, PageHeader, Panel } from "@/components/shared"
+import { SocialAccounts } from "@/components/SocialAccounts"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useStudio } from "@/lib/studio"
 
@@ -17,6 +18,22 @@ export function Settings() {
       <div className="space-y-5">
         <Panel icon={Link2} title="Integrations" hint="Restart the studio after adding a key.">
           <Integrations state={state} detailed />
+        </Panel>
+
+        <Panel
+          icon={Send}
+          title="Social accounts"
+          hint={
+            <>
+              For posting finished videos from the Publish step. Each needs a one-time setup, described step by step in the{" "}
+              <a href="#guide" className="text-primary-soft underline underline-offset-2">
+                User Guide
+              </a>
+              .
+            </>
+          }
+        >
+          <SocialAccounts />
         </Panel>
 
         <Panel icon={Wallet} title="Prices used for cost estimates">

@@ -1,6 +1,6 @@
 {
   "fps": 30,
-  "duration": 55.8667,
+  "duration": 18.3667,
   "scenes": [
     {
       "scene": "s01",
@@ -14,34 +14,6 @@
       "start": 9.6333,
       "duration": 8.7333,
       "narration": "A chip factory is only as strong as its suppliers. Machines and materials must arrive on time, every time, or production stalls.",
-      "on_screen_text": ""
-    },
-    {
-      "scene": "s03",
-      "start": 18.3667,
-      "duration": 10.1333,
-      "narration": "Here is the change. Semicon 2.0 now accepts chemical supply companies. They join fabs and packaging and assembly firms in one programme.",
-      "on_screen_text": ""
-    },
-    {
-      "scene": "s04",
-      "start": 28.5,
-      "duration": 7.3,
-      "narration": "The response has already begun. Twelve new approvals are secured, and the programme is moving from announcement to action.",
-      "on_screen_text": ""
-    },
-    {
-      "scene": "s05",
-      "start": 35.8,
-      "duration": 12.5,
-      "narration": "The projected investment is 7,503 crore rupees, with over 7,000 direct jobs expected. That is a stronger local ecosystem for chip makers.",
-      "on_screen_text": ""
-    },
-    {
-      "scene": "s06",
-      "start": 48.3,
-      "duration": 7.5667,
-      "narration": "This brings India closer to self-reliance in tech hardware. Comment which component you would most like to source in India.",
       "on_screen_text": ""
     }
   ]

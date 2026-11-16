@@ -3,7 +3,7 @@ import { CircleCheck, CircleDashed, Clapperboard, FolderGit2, Image as ImageIcon
 
 import { Badge } from "@/components/ui/badge"
 import type { AppState, ProjectSummary, Status } from "@/lib/api"
-import { day, duration } from "@/lib/format"
+import { day, duration, shape } from "@/lib/format"
 import { go } from "@/lib/studio"
 import { cn } from "@/lib/utils"
 
@@ -106,6 +106,18 @@ export function EmptyState({
   )
 }
 
+/** Width over height of the video's preview picture: the wide shape when the video has one, else its first shape. */
+function frameRatio(project: ProjectSummary): number {
+  const shapes = project.shapes ?? []
+  const [w, h] = (shapes.includes("16x9") || !shapes.length ? "16x9" : shapes[0]).split("x").map(Number)
+  return w > 0 && h > 0 ? w / h : 16 / 9
+}
+
+/** The shapes a video is made in, as people say them: "16:9 · 9:16". */
+function shapesOf(project: ProjectSummary): string {
+  return project.shapes?.length ? project.shapes.map(shape).join(" · ") : `${project.formats} ${project.formats === 1 ? "format" : "formats"}`
+}
+
 function useThumb(project: ProjectSummary) {
   const [broken, setBroken] = useState(false)
   return {
@@ -116,6 +128,7 @@ function useThumb(project: ProjectSummary) {
 
 export function ProjectCard({ project, languages, menu }: { project: ProjectSummary; languages: Record<string, string>; menu?: ReactNode }) {
   const thumb = useThumb(project)
+  const ratio = frameRatio(project)
   return (
     <div className="relative">
     <button
@@ -123,9 +136,13 @@ export function ProjectCard({ project, languages, menu }: { project: ProjectSumm
       onClick={() => go("make/" + project.name)}
       className="group block w-full overflow-hidden rounded-xl border bg-card text-left transition hover:border-primary/70 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
-      <div className="relative grid aspect-video place-items-center overflow-hidden bg-media">
-        {thumb.src ? (
-          <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="size-full object-cover" />
+      <div className={cn("relative grid aspect-video place-items-center overflow-hidden", thumb.src && ratio < 1.7 ? "bg-muted py-2.5" : "bg-media")}>
+        {thumb.src && ratio < 1.7 ? (
+          <span className="relative h-full overflow-hidden rounded-md bg-media shadow-md ring-1 ring-black/10" style={{ aspectRatio: String(ratio) }}>
+            <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="absolute inset-0 size-full object-cover" />
+          </span>
+        ) : thumb.src ? (
+          <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="absolute inset-0 size-full object-cover" />
         ) : (
           <span className="flex flex-col items-center gap-1.5 text-sm text-media-foreground">
             {project.status === "Draft" ? <Clapperboard className="size-7 opacity-60" /> : <ImageOff className="size-7 opacity-60" />}
@@ -144,8 +161,7 @@ export function ProjectCard({ project, languages, menu }: { project: ProjectSumm
         </p>
         <StatusBadge status={project.status} />
         <p className="truncate text-sm text-muted-foreground">
-          {languages[project.language] || project.language} · {project.formats}{" "}
-          {project.formats === 1 ? "format" : "formats"} · {day(new Date(project.modified * 1000).toISOString())}
+          {languages[project.language] || project.language} · {shapesOf(project)} · {day(new Date(project.modified * 1000).toISOString())}
         </p>
       </div>
     </button>
@@ -169,6 +185,7 @@ export function ProjectRow({
   note?: string
 }) {
   const thumb = useThumb(project)
+  const ratio = frameRatio(project)
   return (
     <li>
       <button
@@ -176,9 +193,13 @@ export function ProjectRow({
         onClick={() => go(hash ?? "make/" + project.name)}
         className="flex w-full items-center gap-3.5 rounded-lg px-2 py-2 text-left transition outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="grid aspect-video w-32 shrink-0 place-items-center overflow-hidden rounded-md bg-media text-media-foreground">
-          {thumb.src ? (
-            <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="size-full object-cover" />
+        <span className={cn("relative grid aspect-video w-32 shrink-0 place-items-center overflow-hidden rounded-md text-media-foreground", thumb.src && ratio < 1.7 ? "bg-muted py-1" : "bg-media")}>
+          {thumb.src && ratio < 1.7 ? (
+            <span className="relative h-full overflow-hidden rounded bg-media shadow ring-1 ring-black/10" style={{ aspectRatio: String(ratio) }}>
+              <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="absolute inset-0 size-full object-cover" />
+            </span>
+          ) : thumb.src ? (
+            <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="absolute inset-0 size-full object-cover" />
           ) : (
             <Clapperboard className="size-5 opacity-60" />
           )}
@@ -190,7 +211,7 @@ export function ProjectRow({
           {note && <span className="mt-0.5 block truncate text-sm text-primary-soft">{note}</span>}
           <span className={cn("mt-0.5 block truncate text-sm text-muted-foreground", note && "max-sm:hidden")}>
             {project.duration != null ? duration(project.duration) + " · " : ""}{languages[project.language] || project.language} ·{" "}
-            {project.scenes} {project.scenes === 1 ? "scene" : "scenes"} · {project.formats} {project.formats === 1 ? "format" : "formats"}
+            {project.scenes} {project.scenes === 1 ? "scene" : "scenes"} · {shapesOf(project)}
           </span>
         </span>
         <StatusBadge status={project.status} className="max-sm:hidden" />
