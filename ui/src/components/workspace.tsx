@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { ArrowLeft, Clapperboard, FileQuestion, Lock, LayoutTemplate, LoaderCircle, Redo2, Save, Undo2, type LucideIcon } from "lucide-react"
+import { ArrowLeft, Clapperboard, FileQuestion, LayoutTemplate, LoaderCircle, Lock, type LucideIcon, Plus, Redo2, Save, Undo2 } from "lucide-react"
 
 import { Pick } from "@/components/fields"
 import { EmptyState, PageHeader, ProjectRow } from "@/components/shared"
@@ -29,7 +29,7 @@ export function PickProject({ page, title, hint }: { page: Workspace; title: str
           </ul>
         </section>
       ) : (
-        <EmptyState icon={Clapperboard} title="No videos yet" action={<Button onClick={() => go("new")}>Create your first video</Button>}>
+        <EmptyState icon={Clapperboard} title="No videos yet" action={<Button onClick={() => go("new")}><Plus /> Create your first video</Button>}>
           This workspace works on the scenes of a saved video.
         </EmptyState>
       )}

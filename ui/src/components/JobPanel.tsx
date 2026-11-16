@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { CircleAlert, CircleCheck, LoaderCircle, Square, Wallet } from "lucide-react"
+import { Check, CircleAlert, CircleCheck, LoaderCircle, Square, Wallet } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -142,7 +142,7 @@ export function JobPanel({
             charged again. Nothing has been spent yet.
           </p>
           <Button className="mt-3" disabled={busy} onClick={onApprove}>
-            {job.action === "clips" ? "Approve and make the clips" : "Approve and build"}
+            <Check /> {job.action === "clips" ? "Approve and make the clips" : "Approve and build"}
           </Button>
         </Note>
       ) : (

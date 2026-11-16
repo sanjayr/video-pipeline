@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react"
-import { Check, ChevronDown, FileText, Link2, LoaderCircle, Sparkles, Upload, X } from "lucide-react"
+import { Check, ChevronDown, FileText, Link2, LoaderCircle, Palette, PencilLine, RotateCcw, Sparkles, Upload, X } from "lucide-react"
 
 import { Field, FormatChecks, Pick } from "@/components/fields"
 import { PageHeader } from "@/components/shared"
@@ -522,8 +522,8 @@ export function Start({ own = false }: { own?: boolean }) {
               hint={
                 <>
                   Its logo and colours are used.{" "}
-                  <a href="#brands/new" className="text-primary-soft underline underline-offset-2">
-                    Make one from a website
+                  <a href="#brands/new" className="inline-flex items-center gap-1 text-primary-soft underline underline-offset-2">
+                    <Palette className="text-brand size-3.5" /> Make one from a website
                   </a>
                 </>
               }
@@ -543,7 +543,7 @@ export function Start({ own = false }: { own?: boolean }) {
             <>
               <span className="min-w-0 flex-1 text-destructive">Suggestions did not arrive: {suggested.problem}</span>
               <Button variant="outline" size="sm" onClick={() => void suggest(sources, true)}>
-                Try again
+                <RotateCcw /> Try again
               </Button>
             </>
           ) : suggested ? (
@@ -563,7 +563,7 @@ export function Start({ own = false }: { own?: boolean }) {
                 Describe the video above and Claude suggests answers to these questions.
               </span>
               <Button variant="outline" size="sm" disabled={!brief.trim() && !sources.length} onClick={() => void suggest(sources, true)}>
-                Suggest answers
+                <Sparkles /> Suggest answers
               </Button>
             </>
           )}
@@ -703,19 +703,19 @@ export function Start({ own = false }: { own?: boolean }) {
         {own ? (
           <>
             No script yet?{" "}
-            <a href="#new" className="font-medium text-primary-soft underline underline-offset-2">
-              Let Claude write one
+            <a href="#new" className="inline-flex items-center gap-1 font-medium text-primary-soft underline underline-offset-2">
+              <Sparkles className="text-brand size-3.5" /> Let Claude write one
             </a>
           </>
         ) : (
           <>
             Already have a script?{" "}
-            <a href="#new/script" className="font-medium text-primary-soft underline underline-offset-2">
-              Use your own script
+            <a href="#new/script" className="inline-flex items-center gap-1 font-medium text-primary-soft underline underline-offset-2">
+              <FileText className="text-brand size-3.5" /> Use your own script
             </a>
             {" · "}
-            <a href="#new/blank" className="font-medium text-primary-soft underline underline-offset-2">
-              Start with an empty form
+            <a href="#new/blank" className="inline-flex items-center gap-1 font-medium text-primary-soft underline underline-offset-2">
+              <PencilLine className="text-brand size-3.5" /> Start with an empty form
             </a>
           </>
         )}

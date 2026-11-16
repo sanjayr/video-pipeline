@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "Getting paid should take one click. Open the invoice, press send, and the money is on its way. Sent, seen, paid.",
+      "on_screen_text": ""
+    }
+  ]
+}

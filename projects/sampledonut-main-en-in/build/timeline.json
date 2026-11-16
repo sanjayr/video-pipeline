@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "Where does a salary go? Rent, food, travel and everything else. Keep one fifth, and it adds up over a year.",
+      "on_screen_text": ""
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "project": "sampleyeargrid-main-en-in",
+  "title": "Sample: Twenty minutes a day (dot grid)",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "5d14b197d4a70d5074130e3293e5e7aa41ea4e4b3f0d9d3d08a5997a37bfb564",
+      "sha256": "2e4530d5490544ca635a48fe26dd044e246a5a0506c5e964500043279d43762f",
+      "seconds": 6.912,
+      "cached": true,
+      "text": "Twenty minutes a day does not sound like much. Over a year it is one hundred and twenty one hours: three full work weeks."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/sampleyeargrid_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "06c9fa74c3be41244bed480f2e0bdc710985065bda191536788575b0f32d74de",
+      "sha256": "7cca8b72f733b96a33752580968b49956aa2cdb9bcf55151ba905cd67c7d6f7d",
+      "bytes": 12638318,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/sampleyeargrid_main_v001_en-IN.srt",
+      "renders/sampleyeargrid_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "7cfbfe8ab7a4559fb97b3d0afad02c41f73ab8ab0891baf96c5ba067a6e7419b",
+    "sha256": "8a296fc3e10bb8c2e3779b30288f22c352f979c44f50e3e3c96d1c5358fe39b3",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/sampleyeargrid_main_v001_en-IN_thumb1.jpg",
+      "key": "11fca491e8f185b3f54448eac4cbb822cb4d587b145119d72af26fc89eadb565",
+      "sha256": "43e93a7204f808779d4866c4a87c003db519e19a90b4c0ae6087c632ada7ca0c",
+      "bytes": 133229,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Twenty minutes a day (dot grid)",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/sampleyeargrid_main_v001_en-IN_thumb2.jpg",
+      "key": "7c93803eae5a530701d8b07e51147f5899fd17af2960cf42578351c590e68adc",
+      "sha256": "f7d8fac922c9c34c891e69618321a36c0c74b7c5323bd821ee497cf8bb745a7b",
+      "bytes": 131039,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Twenty minutes a day does not sound like much",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/sampleyeargrid_main_v001_en-IN_thumb3.jpg",
+      "key": "013840bdddd164c90cf6c4e3e0864642a91933e933ae064d0d8bca3dd4625628",
+      "sha256": "490b43ffa39c1be953a6d3cce1c1bd2238777068c1dc97018d53e00fa40a954d",
+      "bytes": 124365,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Twenty minutes a day (dot grid)",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/sampleyeargrid_main_v001_en-IN_thumb4.jpg",
+      "key": "ce639235f62e7eb0aa3f05a72ad0e1535c844ccfa928aabe1d07390aff737f97",
+      "sha256": "6c4bed8b23a7077a75bb7d24e5b61f5b8562c249952c6c1e750b3ace0c1ef0e4",
+      "bytes": 33905,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Twenty minutes a day does not sound like much",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/sampleyeargrid_main_v001_en-IN_thumb5.jpg",
+      "key": "5cb810a64d69d50f1466a0c4951a8e5266c7d074e81720ee8b23c104c2aa5b3c",
+      "sha256": "0a4540171cd202fa7f06aee34be8c1541d23bfb871c60fa6a7eeba7876f4638c",
+      "bytes": 169469,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Twenty minutes a day (dot grid)",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:08:07+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 8,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

@@ -119,6 +119,14 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             for changes before you see the scene. That is why a scene takes about five minutes.
           </li>
           <li>
+            <b>One film, not separate scenes:</b> before the first scene of a video is animated, the studio writes a one-page direction for the
+            whole film (about half a minute, once): the single visual idea, one shape that stays on screen and turns into the next thing in every
+            scene, a camera rule, how things arrive, and a list of things the film never does. Every scene follows it, so shots hand over to each
+            other instead of swapping, and with one of the studio's own music styles the moves land on the beat after the video has been built
+            once. Scenes animated before this was added keep what they have until you press <b>Redo</b>. The page is kept in the video's folder as{" "}
+            <b>film/DIRECTION.md</b>; you can edit it in Notepad, or delete it to have it written again.
+          </li>
+          <li>
             <b>Background pictures:</b> under a scene, <b>Add a picture</b> puts a photograph behind its animation, filling the frame. Use a real
             photograph or one made in Google Flow or any image tool; then press <b>Redo</b> so the scene is composed around it. A scene with a good
             photograph behind it looks filmed rather than drawn.
@@ -471,6 +479,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           Every build also draws five sample thumbnails (cover pictures), each in a different layout: a picture from the video, a headline, a call to action and
           your logo. They are on the video's <b>Thumbnails</b> tab, sized 1280 × 720 for YouTube when the video has a 16:9 format.
         </p>
+        <p>
+          In the <b>Videos</b> list every video has a cover from the moment it is created: its title on a light colour pair with one bold shape, a different
+          pair for different titles. Once you upload your own thumbnail image or choose one of the five samples, the card shows that instead.
+        </p>
         <ul>
           <li>
             <b>Choose</b> the one you want and download it to upload as the cover on YouTube, LinkedIn or Instagram.
@@ -676,6 +688,68 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <p>
           The studio only ever receives permission to post. Your passwords are typed on the platform's own page, never in the studio, and the sign-in
           details are kept beside the keys file, not in the video projects or on GitHub.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "sharing",
+    title: "Sharing the studio with testers",
+    body: (
+      <>
+        <p>
+          Friends can try the studio from their own computers through a private web link, while it keeps running on this computer. In{" "}
+          <To hash="settings">Settings</To>, under <b>Share with testers</b>, choose a password for yourself and press <b>Start sharing</b>. The
+          studio shows a <b>link</b> and a <b>tester password</b>: send both to your testers. Note the tester password down; it is shown only when
+          it is made.
+        </p>
+        <ul>
+          <li>
+            <b>Everyone signs in while sharing is on</b>, you included: you with your own password, testers with theirs. <b>Sign out</b> is at the
+            top right. <b>Stop sharing</b> removes the login and ends the link.
+          </li>
+          <li>
+            <b>What testers can do:</b> make new videos from a description, source material or their own script, animate scenes, record the voice,
+            build, watch and download. They see only videos made by testers, never yours.
+          </li>
+          <li>
+            <b>What testers cannot do:</b> open Settings, keys, brand kits, the Media Library, Automations or Backups; publish to GitHub; post to
+            social media; use Google Flow, Veo or paid generation; read your private Google files; or delete anything of yours.
+          </li>
+          <li>
+            <b>Daily allowance:</b> all testers together can animate 6 scenes and make 60 requests to Claude (scripts, descriptions, suggestions) a
+            day. Settings shows how much is used. The numbers are in <Code>config\settings.yaml</Code> under <Code>sharing</Code>.
+          </li>
+          <li>
+            <b>One at a time:</b> the studio does one build or animation at a time, so a tester may have to wait for another to finish, and this
+            computer must stay on.
+          </li>
+          <li>
+            <b>The link</b> is made by a free tool from Cloudflare called <Code>cloudflared</Code>. If Settings says it is missing, install it once:
+            open PowerShell and run <Code>winget install Cloudflare.cloudflared</Code>, then press <b>New link</b>. The link changes each time
+            sharing starts or the studio is restarted, so send testers the new one. <b>New tester password</b> shuts out anyone you no longer want.
+          </li>
+          <li>
+            Share the link only with people you trust. A tester's description and script are read by Claude on this computer, so treat testers as
+            guests in your studio, not as strangers.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "samples",
+    title: "Samples: what an animated scene can look like",
+    body: (
+      <>
+        <p>
+          <To hash="samples">Samples</To> holds eight ten-second videos: a product screen, an explainer, a line chart, a world map, a street map, a bar chart, a donut
+          chart and a grid of dots. Click one to play it large; <b>Download</b> saves the file.
+        </p>
+        <p>
+          They are also what the studio's animator studies before it writes a scene of yours, so they show the standard to expect. They are not videos of yours:
+          they do not appear under Videos and cannot be edited in the studio. The files are kept in <Code>D:\VideoPipeline\demos</Code>; an MP4 put in that folder
+          appears on the page.
         </p>
       </>
     ),

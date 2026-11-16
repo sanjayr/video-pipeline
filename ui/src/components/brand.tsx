@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react"
-import { ImagePlus } from "lucide-react"
+import { ImagePlus, Undo2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { Field } from "@/components/fields"
@@ -78,7 +78,7 @@ export function LogoPicker({
         </Button>
         {pending && (
           <Button variant="ghost" onClick={onUndo}>
-            Undo
+            <Undo2 /> Undo
           </Button>
         )}
         {pending && <span className="text-sm text-warning">New logo: press Save to keep it</span>}

@@ -18,6 +18,16 @@ MUSIC = {
     "cinematic": ("Cinematic and emotional", "cinematic emotional epic dramatic orchestral strings inspiring inspirational documentary serious suspense tension moving"),
     "indian": ("Indian classical fusion", "indian classical fusion sitar tabla raga carnatic hindustani flute bansuri veena traditional folk devotional"),
 }
+# Beats a minute of each studio style (set in providers/synth.py): scenes can land their moves on the beat.
+BPM = {"upbeat": 112, "calm": 72, "corporate": 100, "cinematic": 64, "indian": 84}
+
+
+def bpm_of(music_file: str | None) -> int | None:
+    """The tempo of a video's music when it is one of the studio's own styles; None for the owner's own file or none."""
+    found = re.search(r"music-studio-([a-z]+)\.wav$", str(music_file or ""))
+    return BPM.get(found.group(1)) if found else None
+
+
 NO_MUSIC = re.compile(r"\b(no music|without music|none|silence|silent)\b", re.I)
 
 # Effect -> the words in a scene's sound or transition notes that ask for it.

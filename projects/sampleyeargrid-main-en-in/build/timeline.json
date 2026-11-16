@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "Twenty minutes a day does not sound like much. Over a year it is one hundred and twenty one hours: three full work weeks.",
+      "on_screen_text": ""
+    }
+  ]
+}

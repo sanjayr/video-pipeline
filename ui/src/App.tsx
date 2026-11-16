@@ -1,33 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import {
-  BookOpen,
-  ChevronDown,
-  Clapperboard,
-  DatabaseBackup,
-  ExternalLink,
-  Film,
-  FolderGit2,
-  FolderOpen,
-  Home as HomeIcon,
-  Images,
-  LayoutPanelLeft,
-  LoaderCircle,
-  Mic,
-  Moon,
-  Palette,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Play,
-  Plus,
-  Search,
-  Send,
-  Settings as SettingsIcon,
-  Sun,
-  TriangleAlert,
-  Wand2,
-  Workflow,
-  type LucideIcon,
-} from "lucide-react"
+import { BookOpen, ChevronDown, SquarePlay, Clapperboard, DatabaseBackup, ExternalLink, Film, FolderGit2, FolderOpen, Home as HomeIcon, Images, LayoutPanelLeft, LoaderCircle, LogOut, type LucideIcon, Mic, Moon, Palette, PanelLeftClose, PanelLeftOpen, Play, Plus, Search, Send, Settings as SettingsIcon, Sun, TriangleAlert, Wand2, Workflow } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { Toaster } from "@/components/ui/sonner"
@@ -40,6 +12,7 @@ import { Dashboard } from "@/pages/Dashboard"
 import { Editor } from "@/pages/Editor"
 import { Exports } from "@/pages/Exports"
 import { Guide } from "@/pages/Guide"
+import { Samples } from "@/pages/Samples"
 import { SceneStudio } from "@/pages/SceneStudio"
 import { Storyboard } from "@/pages/Storyboard"
 import { VideoEditor } from "@/pages/VideoEditor"
@@ -82,7 +55,8 @@ const MANAGE: NavItem[] = [
 ]
 const SETTINGS: NavItem = { hash: "settings", label: "Settings", icon: SettingsIcon }
 const GUIDE: NavItem = { hash: "guide", label: "User Guide", icon: BookOpen }
-const ALL = [...WORK, ...STUDIOS, ...LIBRARY, ...MANAGE, GUIDE, SETTINGS]
+const SAMPLES: NavItem = { hash: "samples", label: "Samples", icon: SquarePlay }
+const ALL = [...WORK, ...STUDIOS, ...LIBRARY, ...MANAGE, SAMPLES, GUIDE, SETTINGS]
 
 const JOB_WORDS = { social: "Posting", build: "Building", animate: "Animating a scene of", footage: "Making footage for", clips: "Making clips for", images: "Making images for", characters: "Making characters for", voice: "Recording voice for", backup: "Backing up", "backup-check": "Checking the backup of", sync: "Saving to GitHub:", publish: "Publishing", verify: "Checking" }
 
@@ -288,6 +262,7 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
   const [collapsed, setCollapsed] = useRemembered("studio-menu-collapsed", false)
   const active = activeHash(route)
   const repo = state?.repo
+  const tester = state?.role === "tester"
   const studioJob = job.project === STUDIO
   const jobTitle = job.running && job.project ? (studioJob ? "" : state?.projects.find((p) => p.name === job.project)?.title || job.project) : null
   const pageName = ALL.find((item) => item.hash === active)?.label ?? "Home"
@@ -325,13 +300,14 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
             ))}
           </div>
           <Group label="Fine-tune" items={STUDIOS} active={active} collapsed={collapsed} />
-          <Group label="Deliver" items={LIBRARY} active={active} collapsed={collapsed} />
-          <Group label="Manage" items={MANAGE} active={active} collapsed={collapsed} />
+          <Group label="Deliver" items={tester ? LIBRARY.filter((item) => item.hash !== "brands") : LIBRARY} active={active} collapsed={collapsed} />
+          {!tester && <Group label="Manage" items={MANAGE} active={active} collapsed={collapsed} />}
         </nav>
         <div className="space-y-0.5 border-t px-3 py-3">
+          <NavLink item={SAMPLES} on={active === "samples"} collapsed={collapsed} />
           <NavLink item={GUIDE} on={active === "guide"} collapsed={collapsed} />
-          <NavLink item={SETTINGS} on={active === "settings"} collapsed={collapsed} />
-          {repo && (
+          {!tester && <NavLink item={SETTINGS} on={active === "settings"} collapsed={collapsed} />}
+          {repo && !tester && (
             <a
               href={repo}
               target="_blank"
@@ -378,11 +354,18 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
               <SearchBox />
             </div>
             {running}
+            {tester && <span className="shrink-0 rounded-md border px-2 py-1 text-xs font-medium text-muted-foreground">Tester</span>}
+            {state?.sharing && (
+              <a href="/logout" className="shrink-0 rounded-lg px-2 py-1.5 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+                <LogOut className="text-brand mr-1 inline size-4 align-[-3px]" />
+                Sign out
+              </a>
+            )}
             <ThemeSwitch theme={theme} setTheme={setTheme} />
           </div>
           {/* Narrow screens: the pages in a row that scrolls sideways. */}
           <nav className="flex gap-1 overflow-x-auto border-t px-3 py-2 side:hidden" aria-label="Main">
-            {[...WORK, ...STUDIOS, ...LIBRARY, GUIDE, SETTINGS].map((item) => (
+            {[...WORK, ...STUDIOS, ...(tester ? LIBRARY.filter((item) => item.hash !== "brands") : LIBRARY), GUIDE, ...(tester ? [] : [SETTINGS])].map((item) => (
               <a
                 key={item.hash}
                 href={"#" + item.hash}
@@ -414,11 +397,14 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
 }
 
 function Page({ route }: { route: Route }) {
+  const tester = useStudio().state?.role === "tester"
   if (route.page === "editor") return <Editor key={route.name ?? "new"} name={route.name} openTab={route.tab} />
   if (route.page === "projects") return <Projects />
   if (route.page === "brands") return <Brands form={route.form} />
   if (route.page === "exports") return <Exports name={route.name} />
   if (route.page === "video-editor") return <VideoEditor name={route.name} />
+  if (tester && ["settings", "media", "automations", "backups", "brands"].includes(route.page))
+    return <p className="rounded-xl border bg-card p-6 text-muted-foreground">This page belongs to the studio's owner and is not open to testers.</p>
   if (route.page === "settings") return <Settings />
   if (route.page === "media") return <MediaLibrary />
   if (route.page === "automations") return <Automations />
@@ -427,6 +413,7 @@ function Page({ route }: { route: Route }) {
   if (route.page === "scene-studio") return <SceneStudio name={route.name} scene={route.scene} />
   if (route.page === "voice-studio") return <VoiceStudio name={route.name} scene={route.scene} />
   if (route.page === "guide") return <Guide />
+  if (route.page === "samples") return <Samples />
   if (route.page === "start") return <Start key={route.own ? "own" : "new"} own={route.own} />
   if (route.page === "make") return <Make name={route.name} step={route.scene} />
   return <Dashboard />

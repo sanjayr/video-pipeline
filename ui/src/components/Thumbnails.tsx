@@ -96,7 +96,7 @@ export function Thumbnails({
                       </Badge>
                     ) : (
                       <Button variant="outline" size="sm" onClick={() => onChange({ ...thumbnail, choice: item.number })}>
-                        Choose
+                        <Check /> Choose
                       </Button>
                     )}
                     <Button asChild variant="ghost" size="icon-sm" aria-label={`Download thumbnail ${item.number}`}>

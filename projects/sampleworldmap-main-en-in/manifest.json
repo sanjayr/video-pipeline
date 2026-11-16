@@ -1,0 +1,160 @@
+{
+  "project": "sampleworldmap-main-en-in",
+  "title": "Sample: From Bengaluru (world map)",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "dbb513643c747fdbcabc047a37a8ec9af6fd3d106c6174b7feebe24d1bba27e6",
+      "sha256": "2fd19eb89cde03c0c5707542fa513bff5d31b4825a66484faf0b7808fbfcc960",
+      "seconds": 8.0,
+      "cached": true,
+      "text": "From Bengaluru, the world is closer than it looks. Dubai, Singapore, Tokyo, London, Sydney and New York: six flights, one map."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/sampleworldmap_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "f80ad2de8b483f8ad2253bd37030671ab6c30f826a99b2684c3c104d1c7c4c5d",
+      "sha256": "2d4dad3d29603bbfd49ddb8b48b545ea27a30735c05ca83fa07e3b2e23d5bf92",
+      "bytes": 14514302,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/sampleworldmap_main_v001_en-IN.srt",
+      "renders/sampleworldmap_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "730c51b66f544abbe9e218e4c6c614db35501dc701c403a45bc3696c571653e9",
+    "sha256": "8007394d2df084e0360dc67393acb100b4cb469b6697eb93fb2938efcc3d1d4d",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/sampleworldmap_main_v001_en-IN_thumb1.jpg",
+      "key": "75f9693271f3acecb465e635191f4f3416f83ffd11bee7d2cb42773f536d1ee3",
+      "sha256": "26218d22326c693a7d6582af6d8966bd4ba7e7e0eef5b7a11b05ae9ce1b9972f",
+      "bytes": 133699,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: From Bengaluru (world map)",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/sampleworldmap_main_v001_en-IN_thumb2.jpg",
+      "key": "761723a46c6807467d6dd74176e67c262cf0aeb004cb163d9d5716366e22b203",
+      "sha256": "43e996cd6035954b347b665fa8d20c6780403abd8fbfb8494325fbc04564949e",
+      "bytes": 128842,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "From Bengaluru, the world is closer than it looks",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/sampleworldmap_main_v001_en-IN_thumb3.jpg",
+      "key": "97fb897a1d85f4ea590b43ef9e4f9d955c69bf47b99a60511ba22d7d892c1a4b",
+      "sha256": "5b0dedde8024ffd25d6b72a1b2f63d9f8fc59d719724e9ff3f571d629c41ebdc",
+      "bytes": 117732,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: From Bengaluru (world map)",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/sampleworldmap_main_v001_en-IN_thumb4.jpg",
+      "key": "2d8bb9abb2e917abeef2927bb76e78da0a1431f8f1322e27d8af7280d5d8b228",
+      "sha256": "3eb342c2ecbfd7e69b62c4519ac6fa89d1965d06edcc76833b892f5a8934c11f",
+      "bytes": 32831,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "From Bengaluru, the world is closer than it looks",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/sampleworldmap_main_v001_en-IN_thumb5.jpg",
+      "key": "d2891925cfa16dba768c4f98320a3b508025e71dfd942a120d755b6091856081",
+      "sha256": "d8f8143860955997d5fdb8af38566d8d56a415d6116210adf65a7bc07c0da2a2",
+      "bytes": 164538,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: From Bengaluru (world map)",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:06:53+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 8,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

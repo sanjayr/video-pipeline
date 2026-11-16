@@ -14,6 +14,12 @@ from pipeline.settings import ROOT
 FIXTURE = ROOT / "tests" / "fixture-5s"
 
 
+@pytest.fixture(autouse=True)
+def own_studio_choices(tmp_path, monkeypatch):
+    """Tests never read this computer's config/studio.json: with tester sharing on, every site call would meet the login."""
+    monkeypatch.setenv("VIDPIPE_LOCAL", str(tmp_path / "studio.json"))
+
+
 @pytest.fixture
 def project(tmp_path, monkeypatch):
     """A private copy of the fixture project with its own empty cache."""
@@ -964,6 +970,40 @@ def test_source_material_is_read_from_documents_and_links(monkeypatch):
     assert site.post("/api/source", json={"link": "not a link"}).status_code == 400
 
 
+def test_every_video_has_a_cover_in_the_list_before_it_is_built(project, monkeypatch):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from pipeline import graphics, web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    first = site.get("/thumb/fixture-5s.jpg")
+    assert first.status_code == 200
+    picture = Image.open(BytesIO(first.data)).convert("RGB")
+    first.close()   # let go of the file, as a browser does once it has the picture
+    assert picture.size == (960, 540)
+    ground = picture.getpixel((5, 5))
+    assert "#%02X%02X%02X" % tuple(round(v / 8) * 8 for v in ground) in {
+        "#%02X%02X%02X" % tuple(round(int(p[0][i:i + 2], 16) / 8) * 8 for i in (1, 3, 5)) for p in graphics.COVER_PALETTES}
+    assert not graphics.is_dark("#%02X%02X%02X" % tuple(min(255, v) for v in ground))
+    kept = list((project / "renders").glob(".cover-*.jpg"))
+    assert len(kept) == 1
+    drawn = kept[0].stat().st_mtime_ns
+    again = site.get("/thumb/fixture-5s.jpg")
+    assert again.data == first.data and kept[0].stat().st_mtime_ns == drawn   # drawn once
+    again.close()
+    edit(project, lambda data: data.update(title="Another name"))
+    assert site.get("/thumb/fixture-5s.jpg").status_code == 200
+    assert [p.name for p in (project / "renders").glob(".cover-*.jpg")] != [kept[0].name]   # a new title, a new cover
+    assert len(list((project / "renders").glob(".cover-*.jpg"))) == 1
+    # the owner's own thumbnail image takes the cover's place
+    (project / "assets").mkdir(exist_ok=True)
+    Image.new("RGB", (64, 36), "red").save(project / "assets" / "thumbnail-own.jpg")
+    edit(project, lambda data: data.update(thumbnail={"file": "assets/thumbnail-own.jpg"}))
+    assert Image.open(BytesIO(site.get("/thumb/fixture-5s.jpg").data)).size == (64, 36)
+
+
 def test_a_video_can_be_archived_deleted_and_put_back(project, monkeypatch):
     from pipeline import web
     monkeypatch.setattr(web, "PROJECTS", project.parent)
@@ -1730,3 +1770,112 @@ def test_social_keys_pasted_on_the_settings_page_go_into_the_keys_file(tmp_path,
     assert sent.get_json()["platforms"][0]["missing"] == []
     assert site.post("/api/social/youtube/keys", json={"values": {"YOUTUBE_CLIENT_ID": "two\nlines"}}).status_code == 400
     assert site.post("/api/social/instagram/keys", json={"values": {"YOUTUBE_CLIENT_ID": "x"}}).status_code == 400  # not that platform's key
+
+
+def test_sharing_puts_a_login_in_front_and_limits_what_testers_can_do(project, monkeypatch, tmp_path):
+    from pipeline import sharing, web
+    monkeypatch.setenv("VIDPIPE_LOCAL", str(tmp_path / "studio.json"))
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    monkeypatch.setattr(sharing, "start_tunnel", lambda port=8765: sharing.TUNNEL.update(link="https://calm-river.trycloudflare.com"))
+    monkeypatch.setattr(sharing, "FAILED", {})
+    owner = web.app.test_client()
+
+    # off: the studio is the owner's alone, with no login, exactly as before
+    assert owner.get("/api/state").get_json()["role"] == "owner" and owner.get("/login").status_code == 302
+    assert owner.post("/api/sharing", json={"on": True, "password": "short"}).status_code == 400
+    started = owner.post("/api/sharing", json={"on": True, "password": "my own password"}).get_json()
+    tester_password = started["tester_password"]
+    assert started["on"] and started["link"].endswith("trycloudflare.com") and len(tester_password.split("-")) == 4
+    kept = (tmp_path / "studio.json").read_text(encoding="utf-8")
+    assert tester_password not in kept and "my own password" not in kept  # only salted hashes are kept
+    assert owner.get("/api/state").get_json()["role"] == "owner"  # the owner stays signed in
+
+    # on: nothing is served without a password
+    stranger = web.app.test_client()
+    assert stranger.get("/api/state").status_code == 401 and stranger.get("/api/projects/fixture-5s").status_code == 401
+    assert b"Enter the password" in stranger.get("/").data and stranger.get("/assets/index.js").status_code == 302
+    assert stranger.post("/login", data={"password": "guess"}).status_code == 401
+
+    # a tester: a limited studio
+    tester = web.app.test_client()
+    assert tester.post("/login", data={"password": tester_password}).status_code == 302
+    seen = tester.get("/api/state").get_json()
+    assert seen["role"] == "tester" and seen["projects"] == [] and seen["repo"] == "" and seen["deleted"] == []
+    for closed in ("/api/projects/fixture-5s", "/api/social", "/api/sharing", "/api/backups", "/api/library", "/api/system",
+                   "/download/fixture-5s/project.zip", "/thumb/fixture-5s.jpg"):
+        assert tester.get(closed).status_code == 403, closed
+    for closed in ("/api/projects/fixture-5s/delete", "/api/projects/fixture-5s/build", "/api/social/youtube/keys", "/api/brands", "/api/sharing"):
+        assert tester.post(closed, json={}).status_code == 403, closed
+    data = yaml.safe_load((project / "project.yaml").read_text(encoding="utf-8"))
+    assert tester.post("/api/projects", json={"name": "fixture-5s", "project": data}).status_code == 403  # the owner's video
+    made = tester.post("/api/projects", json={"name": None, "project": {**data, "product": "testers"}}).get_json()
+    assert made["ok"] and [p["name"] for p in tester.get("/api/state").get_json()["projects"]] == [made["name"]]
+    assert tester.get(f"/api/projects/{made['name']}").status_code == 200
+    for closed in ("publish", "post", "footage", "review", "clips"):
+        assert tester.post(f"/api/projects/{made['name']}/{closed}", json={}).status_code == 403, closed
+    assert tester.post("/api/source", json={"link": "http://127.0.0.1:8765/api/state"}).status_code == 400  # not the studio's own pages
+    assert tester.post("/api/source", json={"link": "http://192.168.1.1/"}).status_code == 400
+
+    # the daily allowance is shared by all testers and refused when used up
+    monkeypatch.setattr(sharing, "limits", lambda: {"claude": 2, "animate": 1})
+    monkeypatch.setattr(writer.describe, "__defaults__", ("", lambda prompt: "Subject: " + "a video about the thing. " * 8))
+    for expected in (200, 200, 403):
+        assert tester.post("/api/describe", json={"sources": [{"name": "n", "text": "The thing is good. " * 5}]}).status_code == expected
+    assert sharing.spend("animate") is None and "allowance" in sharing.spend("animate")
+    assert tester.post(f"/api/projects/{made['name']}/animate", json={"scene": "s01"}).status_code == 403
+    assert owner.post("/api/describe", json={"sources": [{"name": "n", "text": "The thing is good. " * 5}]}).status_code == 200  # the owner has no limit
+
+    # the owner signs in from another browser and sees everything; five wrong passwords lock an address out
+    second = web.app.test_client()
+    assert second.post("/login", data={"password": "my own password"}).status_code == 302
+    assert {"fixture-5s", made["name"]} <= {p["name"] for p in second.get("/api/state").get_json()["projects"]}
+    for _ in range(4):
+        stranger.post("/login", data={"password": "guess"})
+    assert stranger.post("/login", data={"password": tester_password}).status_code == 429
+
+    # a new tester password ends nothing already signed in but is needed for new sign-ins; stopping removes the login
+    fresh = owner.post("/api/sharing/password", json={}).get_json()["tester_password"]
+    monkeypatch.setattr(sharing, "FAILED", {})
+    assert web.app.test_client().post("/login", data={"password": tester_password}).status_code == 401
+    assert web.app.test_client().post("/login", data={"password": fresh}).status_code == 302
+    assert owner.post("/api/sharing", json={"on": False}).get_json()["on"] is False
+    assert web.app.test_client().get("/api/state").get_json()["role"] == "owner"
+
+
+def test_a_film_gets_one_written_direction_and_its_scenes_know_the_beat(project):
+    from pipeline import film, sound
+
+    data = load(project)
+    brand = {"background": "#F5F3EE", "accent": "#DB5919", "text": "#111418"}
+    asked = []
+
+    def director(prompt):
+        asked.append(prompt)
+        return "Here is the direction.\n\n## Concept\n" + "One line is drawn and becomes every chart after it. " * 8 + "\n\n## The motif\nA line.\n"
+
+    # a reply that is not a direction is not kept, and the scenes still animate
+    assert film.direction(project, data, brand, ask=lambda prompt: "Sorry, I cannot.", say=quiet) == ""
+    assert not (project / "film" / "DIRECTION.md").exists()
+
+    text = film.direction(project, data, brand, ask=director, say=quiet)
+    assert text.startswith("## Concept") and "Here is the direction" not in text
+    assert data["title"] in asked[0] and data["scenes"][0]["narration"] in asked[0] and "#DB5919" in asked[0]
+    # written once, then kept: the owner's edit stands and Claude is not asked again
+    (project / "film" / "DIRECTION.md").write_text(text + "\n## Banned\nNo glows.\n", encoding="utf-8")
+    assert film.direction(project, data, brand, ask=director, say=quiet).endswith("No glows.\n") and len(asked) == 1
+    # the animator reads it at the top of its brief
+    brief = film.brief({**data, "_direction": text, "_beats": {data["scenes"][0]["id"]: [0.0, 0.536]}}, brand,
+                       {s["id"]: 5 for s in data["scenes"]}, [])
+    assert "# The film's direction" in brief and "### Concept" in brief and "\n## Concept" not in brief
+    assert "The music's beats fall at (seconds): 0.00 0.54" in brief
+
+    # beats: only for the studio's own music, counted from the start of the video, given from the start of each scene
+    assert sound.bpm_of("assets/music-studio-upbeat.wav") == 112 and sound.bpm_of("assets/my-song.mp3") is None
+    first, second = [s["id"] for s in data["scenes"]][:2] if len(data["scenes"]) > 1 else (data["scenes"][0]["id"], "s99")
+    assert film.beat_times(project, {**data, "music": {"file": "assets/music-studio-upbeat.wav"}}) == {}  # not built yet
+    (project / "build").mkdir(exist_ok=True)
+    (project / "build" / "timeline.json").write_text(json.dumps({"scenes": [
+        {"scene": first, "start": 0, "duration": 2}, {"scene": second, "start": 2, "duration": 2}]}), encoding="utf-8")
+    beats = film.beat_times(project, {**data, "music": {"file": "assets/music-studio-upbeat.wav"}})
+    assert beats[first] == [0.0, 0.536, 1.071, 1.607] and beats[second] == [0.143, 0.679, 1.214, 1.75]
+    assert film.beat_times(project, {**data, "music": {"file": "assets/my-song.mp3"}}) == {}

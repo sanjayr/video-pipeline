@@ -805,7 +805,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                   </a>
                   {draft.logo && kit?.logo && (
                     <Button variant="ghost" onClick={() => set({ logo: undefined })}>
-                      Use the brand kit's logo
+                      <Palette /> Use the brand kit's logo
                     </Button>
                   )}
                 </div>

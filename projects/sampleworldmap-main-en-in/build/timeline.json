@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "From Bengaluru, the world is closer than it looks. Dubai, Singapore, Tokyo, London, Sydney and New York: six flights, one map.",
+      "on_screen_text": ""
+    }
+  ]
+}

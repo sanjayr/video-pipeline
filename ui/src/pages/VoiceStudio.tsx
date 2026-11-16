@@ -138,7 +138,10 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
   const speakers = sarvam ? speakersFor(options.speakers[draft.voice.model] ?? [], draft.language) : []
   const speaker = typeof params.speaker === "string" && params.speaker ? params.speaker : DEFAULT_SPEAKER
   const price = options.prices.sarvam[draft.voice.model]
-  const lineCost = (text: string) => (sarvam && price != null ? `₹${((text.length / 10000) * price).toFixed(3)}` : "free")
+  const eleven = provider === "elevenlabs"
+  const elevenPrice = options.elevenlabs.usd_per_1000_chars[draft.voice.model]
+  const lineCost = (text: string) =>
+    sarvam && price != null ? `₹${((text.length / 10000) * price).toFixed(3)}` : eleven && elevenPrice != null ? `US$${((text.length / 1000) * elevenPrice).toFixed(3)}` : "free"
   const characters = scenes.reduce((sum, item) => sum + item.narration.trim().length, 0)
   const unrecorded = scenes.filter((item) => !voices[item.id]?.in_use).length
 
@@ -283,7 +286,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                   id="vs-provider"
                   value={provider}
                   onChange={(value) => setProject({ voice: { provider: value, model: options.voice[value]?.models[0] ?? "" } })}
-                  options={Object.entries(options.voice).map(([key, option]) => [key, option.label + (key === "sarvam" && !state!.integrations.sarvam ? " (key needed)" : "")])}
+                  options={Object.entries(options.voice).map(([key, option]) => [key, option.label + ((key === "sarvam" && !state!.integrations.sarvam) || (key === "elevenlabs" && !state!.integrations.fal) ? " (key needed)" : "")])}
                 />
               </Field>
               <Field label="Voice model" htmlFor="vs-model">
@@ -321,6 +324,43 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                     test tone to check timing.
                   </p>
                 )
+              ) : eleven ? (
+                <>
+                  <Field label="Speaker" htmlFor="vs-eleven-speaker" hint={`${options.elevenlabs.voices.length} voices. Record one line with two or three of them and keep the one you like.`}>
+                    <Pick
+                      id="vs-eleven-speaker"
+                      value={typeof params.speaker === "string" && params.speaker ? params.speaker : options.elevenlabs.voices[0]}
+                      onChange={(value) => setParam("speaker", value === options.elevenlabs.voices[0] ? undefined : value)}
+                      options={options.elevenlabs.voices.map((id) => [id, `${id} (${options.elevenlabs.women.includes(id) ? "woman" : "man"})`] as [string, string])}
+                    />
+                  </Field>
+                  <Slider
+                    id="vs-eleven-stability"
+                    label="Steadiness"
+                    hint="Lower is more expressive and varies more between attempts; higher is an even, corporate read."
+                    range={options.elevenlabs.stability}
+                    value={typeof params.stability === "number" ? params.stability : options.elevenlabs.stability[2]}
+                    onChange={(value) => setParam("stability", value === options.elevenlabs.stability[2] ? undefined : value)}
+                  />
+                  <Slider
+                    id="vs-eleven-pace"
+                    label="Speed"
+                    hint="1 is normal; lower is slower."
+                    range={options.controls.pace}
+                    value={typeof params.pace === "number" ? params.pace : 1}
+                    onChange={(value) => setParam("pace", value === 1 ? undefined : value)}
+                  />
+                  <Field label="Spending limit for one build (dollars)" htmlFor="vs-usd" hint={`Recording the whole script once costs about ${lineCost("x".repeat(characters))}. This limit also covers paid pictures.`}>
+                    <NumberInput id="vs-usd" min={0} step={0.5} value={draft.budget.usd} onChange={(usd) => setProject({ budget: { ...draft.budget, usd } })} />
+                  </Field>
+                  <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                    <span>
+                      ElevenLabs is paid for through your fal.ai account.{" "}
+                      {state!.integrations.fal ? "If its balance is empty, recording stops with a message; top up at fal.ai/dashboard/billing." : "The fal.ai key is missing from the keys file, so recording will stop with an error."}
+                    </span>
+                  </p>
+                </>
               ) : sarvam ? (
                 <>
                   <Field
@@ -453,7 +493,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
             </Button>
             <p className="mt-2 text-[0.82rem] text-muted-foreground">
               About {lineCost(scene.tts_text?.trim() || scene.narration)} for this line. Lines that are already recorded are not recorded again, and earlier attempts are kept.
-              {sarvam ? " Recording stops rather than go over the spending limit." : ""}
+              {sarvam || eleven ? " Recording stops rather than go over the spending limit." : ""}
             </p>
           </Column>
 

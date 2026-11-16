@@ -250,7 +250,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                         </Button>
                       )}
                       <Button variant="outline" size="sm" disabled={busy || locked || unsaved} title="Skip the video step: the image itself is shown, slowly zooming in" onClick={() => void approve(shownImage, true)}>
-                        Use it without animating
+                        <ImageIcon /> Use it without animating
                       </Button>
                     </div>
                   </div>

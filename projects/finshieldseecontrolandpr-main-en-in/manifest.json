@@ -1,0 +1,201 @@
+{
+  "project": "finshieldseecontrolandpr-main-en-in",
+  "title": "FinShield: See, Control and Protect Your Cash",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "20210fcc7465739d8aeeb03376619945dde899d75d935253c1ef018b380ba013",
+      "sha256": "8cd8d59721fea75a88b0eb19f4f7ceb51df92d2f365a90b9ef84abb5ab4770e7",
+      "seconds": 11.093,
+      "cached": true,
+      "text": "Do you know where your cash will be in 90 days? Fin Shield shows 24.8 lakh rupees and 14.2 months of runway on one dashboard, and flags a shortage 12 days ahead."
+    },
+    {
+      "scene": "s02",
+      "key": "a09bd454d98af32e62cbc29bbd250b46eeb5a7064597c989fe2873ef0e39c2e5",
+      "sha256": "07f1294768514a10a6a5bb1963836dfb0789e7cb8e1f02bbdd6d0484c2d763b5",
+      "seconds": 13.355,
+      "cached": true,
+      "text": "Upload a C S V, P D F or Tally X M L, with no bank login. See collections, G S T risk and a credit rating of A, 72.4 out of 100, matched with 16 plus lenders."
+    },
+    {
+      "scene": "s03",
+      "key": "587a9b0cdc70da714e6d7454038ae2c59258e8274256246a0bc5b9ac8589cfdf",
+      "sha256": "9db14a87c46326ca5264d6dd3c8baacdbff956b2e26815a61a7c0c8309169991",
+      "seconds": 9.728,
+      "cached": true,
+      "text": "Setup takes four steps. Pro is 999 rupees a month. Get Started with Fin Shield and be live in 5 minutes, with no bank login needed."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 11.4
+    },
+    {
+      "scene": "s02",
+      "designed": "bullets",
+      "seconds": 13.6667
+    },
+    {
+      "scene": "s03",
+      "designed": "title",
+      "seconds": 10.0333
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "9x16",
+      "variant": "",
+      "file": "renders/finshieldseecontrolandpr_main_v001_9x16_en-IN_1080p.mp4",
+      "key": "9776bb6e2052b3e1045ba6ab7f5a37073b50aea7b2db5fea8274974add21b0e2",
+      "sha256": "308732be454f5be024a48fe49df1a79017db2a7fd79ec89bff1a8be79e29c25d",
+      "bytes": 29059488,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 6,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/finshieldseecontrolandpr_main_v001_en-IN.srt",
+      "renders/finshieldseecontrolandpr_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 3
+  },
+  "mix": {
+    "key": "90a12dbfe2363750c02388b18006fdd2445acb2fe8bf924bcd898c9f7c304aa3",
+    "sha256": "fcf40240dbe06a1872b61d635aafc46f7b94fd4e448f674594dc8e8bece99193",
+    "cached": true,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/finshieldseecontrolandpr_main_v001_en-IN_thumb1.jpg",
+      "key": "e7b082946f966dc9e5d1628d5b2e023b2d36d95eaafeca7b1e81a119c291e1cf",
+      "sha256": "89a699e13d5fca854f2549fc5e84fe80bb16d5940999389d27f5c074dac96744",
+      "bytes": 81807,
+      "cached": true,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "FinShield: See, Control and Protect Your Cash",
+      "cta": "knoblycream.com"
+    },
+    {
+      "number": 2,
+      "file": "renders/finshieldseecontrolandpr_main_v001_en-IN_thumb2.jpg",
+      "key": "28608c6819e0f1e20b763b6d26667ee99f150168d551de37e2d96be1cbfbd408",
+      "sha256": "1b1fb16fb9369a27724376a364d6ff3ceee88400ed768a19552f020e754267ac",
+      "bytes": 67210,
+      "cached": true,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Start Creating",
+      "cta": "knoblycream.com"
+    },
+    {
+      "number": 3,
+      "file": "renders/finshieldseecontrolandpr_main_v001_en-IN_thumb3.jpg",
+      "key": "1396d69cdfcf20d590d207cad09896472ce3799d0f4b24008f84f6a00ede9b22",
+      "sha256": "8f2690baa6e9492f9ed27a00fe242c28ccfa7dca43acb44f63836f03ca1a5985",
+      "bytes": 64170,
+      "cached": true,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Do you know where your cash will be in 90 days?",
+      "cta": "knoblycream.com"
+    },
+    {
+      "number": 4,
+      "file": "renders/finshieldseecontrolandpr_main_v001_en-IN_thumb4.jpg",
+      "key": "547cfbab0a64beb16c019ebfb55286d8f075481e73fe3354cd6a48e8d86fe5a3",
+      "sha256": "2ad8e1938bbf5b17f355d1a7150d18430a610384ce403d0e1d4b36c999d8da50",
+      "bytes": 40865,
+      "cached": true,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Create. Reach. Measure.",
+      "cta": "knoblycream.com"
+    },
+    {
+      "number": 5,
+      "file": "renders/finshieldseecontrolandpr_main_v001_en-IN_thumb5.jpg",
+      "key": "c74afcbca45589c1d67f6429b006f6771e8a0987ee4806b23e9a04f924dd6054",
+      "sha256": "23ae18fb2041364b19e72ebc7e65362b4f03802b6401b24dee46a885dde0d8d0",
+      "bytes": 90209,
+      "cached": true,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Upload a CSV, PDF or Tally XML, with no bank login",
+      "cta": "knoblycream.com"
+    },
+    {
+      "number": 6,
+      "file": "renders/finshieldseecontrolandpr_main_v001_en-IN_thumb6.jpg",
+      "key": "3cdb1bcaccf6c9de685caa0e68c4a5229c58bc31622934d713dcdef340233a35",
+      "own": true,
+      "sha256": "ac8e5aad48b32e6b30da26523db2c45179908567517eb7f825557d1e34132216",
+      "bytes": 264847,
+      "cached": false,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Your own image",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T07:40:26+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 109,
+    "cache_misses": 3,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

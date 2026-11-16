@@ -1,0 +1,160 @@
+{
+  "project": "sampledonut-main-en-in",
+  "title": "Sample: Where does a salary go? (donut chart)",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "ee2496c32efb312ca552e209409d2fa567c0658b07d3c489190cf0081b9e2609",
+      "sha256": "91900465e4d5d7bf8a76a5e8ca7b6d301cc6b878cfd7bdfae233d6fee1c103b9",
+      "seconds": 6.464,
+      "cached": true,
+      "text": "Where does a salary go? Rent, food, travel and everything else. Keep one fifth, and it adds up over a year."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/sampledonut_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "8fe8c88694aa8652fe471f761cd7bacdfa95e720e9fc3bd2bfecd46a14ecebfe",
+      "sha256": "f829b41bd78acc70ff996513b54de81a128834ddb58d7a5ba6ce615240935733",
+      "bytes": 11674061,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/sampledonut_main_v001_en-IN.srt",
+      "renders/sampledonut_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "1d9a16e21b98f3c2177ff994a5e92af6467f3f373e3916fcab79c31401497891",
+    "sha256": "ca26aa58a794dae5c21cdb73c0305c601ab96b9290538539b9c817bf6d187ede",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/sampledonut_main_v001_en-IN_thumb1.jpg",
+      "key": "a21a97246d09cf0e1a45a225df6c6ddf0effcf58fdb22a2152d630b7dd56c233",
+      "sha256": "a218f2612d4d603475e81d34e5fa6dd8761eec23ccfa6ded47c503f926254e42",
+      "bytes": 103197,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Where does a salary go? (donut chart)",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/sampledonut_main_v001_en-IN_thumb2.jpg",
+      "key": "3b0d83cc085e766728c90e7a789d44bf61b581fd38c93c260185765f4b79e47c",
+      "sha256": "e99c31bc83df68fb6cef38434a33dfefbff1de9f11b21ef77cc55fd32425ea0c",
+      "bytes": 87943,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Where does a salary go?",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/sampledonut_main_v001_en-IN_thumb3.jpg",
+      "key": "f89fed76e8736ee20299bc43ba3ee98cbeccd520da1bb11126f88cd3ee2cadec",
+      "sha256": "c9f9b56bd262a54a73745c656676aff07efed18637fe7922294b7ca055cf1d9f",
+      "bytes": 89858,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Where does a salary go? (donut chart)",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/sampledonut_main_v001_en-IN_thumb4.jpg",
+      "key": "856c789cf94209a8426ff206fb4069e5a2e627c4ed6c22df0107537c183e2f89",
+      "sha256": "62a657bf7aefc612dded1a8dccf45b28ea262cae5c5cbba24e31c61c7a3cd0f6",
+      "bytes": 24318,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Where does a salary go?",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/sampledonut_main_v001_en-IN_thumb5.jpg",
+      "key": "4200fd2ecc9624f4d6cf33d4690141ab6b9c2db714a33f05775c684b31766fa1",
+      "sha256": "dd75ef69b113f2181cdc7bca90da086bbc5e8eff3990bc249625c228a046b4ce",
+      "bytes": 126331,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Where does a salary go? (donut chart)",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:02:38+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 8,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

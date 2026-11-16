@@ -1,0 +1,40 @@
+schema_version: 1
+product: samplecitymap
+cut: main
+version: 1
+title: 'Sample: Dinner is on its way (street map)'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#F4F2EC'
+  accent: '#E5484D'
+  text: '#1A1C20'
+look: minimal
+music:
+  file: assets/music-studio-upbeat.wav
+scenes:
+- id: s01
+  narration: Dinner is on its way. From the kitchen to your door, three point four kilometres in twelve minutes. Delivered.
+  final: true
+  plan:
+    title: Dinner is on its way (street map)
+    purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
+  visual:
+    prompt: The reference scene 'city-route', drawn in code.
+    design:
+      template: title
+      headline: Dinner is on its way (street map)
+      code: film/s01.tsx
+  min_duration: 10

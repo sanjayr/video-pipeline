@@ -1,0 +1,35 @@
+{
+  "fps": 30,
+  "duration": 39.1,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 1.0,
+      "duration": 11.4,
+      "narration": "Do you know where your cash will be in 90 days? FinShield shows 24.8 lakh rupees and 14.2 months of runway on one dashboard, and flags a shortage 12 days ahead.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 12.4,
+      "duration": 13.6667,
+      "narration": "Upload a CSV, PDF or Tally XML, with no bank login. See collections, GST risk and a credit rating of A, 72.4 out of 100, matched with 16 plus lenders.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 26.0667,
+      "duration": 10.0333,
+      "narration": "Setup takes four steps. Pro is 999 rupees a month. Get Started with FinShield and be live in 5 minutes, with no bank login needed.",
+      "on_screen_text": ""
+    }
+  ],
+  "opening": {
+    "start": 0,
+    "duration": 1.0
+  },
+  "end_card": {
+    "start": 36.1,
+    "duration": 3
+  }
+}

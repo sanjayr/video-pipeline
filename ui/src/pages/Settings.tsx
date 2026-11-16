@@ -1,6 +1,7 @@
-import { Link2, Send, Wallet } from "lucide-react"
+import { Link2, Send, Users, Wallet } from "lucide-react"
 
 import { Integrations, PageHeader, Panel } from "@/components/shared"
+import { ShareStudio } from "@/components/ShareStudio"
 import { SocialAccounts } from "@/components/SocialAccounts"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useStudio } from "@/lib/studio"
@@ -34,6 +35,10 @@ export function Settings() {
           }
         >
           <SocialAccounts />
+        </Panel>
+
+        <Panel icon={Users} title="Share with testers">
+          <ShareStudio />
         </Panel>
 
         <Panel icon={Wallet} title="Prices used for cost estimates">

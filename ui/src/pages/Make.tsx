@@ -1,22 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CircleAlert,
-  Clapperboard,
-  Hammer,
-  LoaderCircle,
-  Mic,
-  Pause,
-  Play,
-  Plus,
-  Sparkles,
-  Trash2,
-  TriangleAlert,
-} from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Hammer, LoaderCircle, Mic, Pause, Play, Plus, Scissors, Sparkles, Trash2, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 
 import { Characters } from "@/components/Characters"
@@ -64,7 +47,7 @@ export function Make({ name, step }: { name: string | null; step?: string }) {
           </ul>
         </section>
       ) : (
-        <EmptyState icon={Clapperboard} title="No videos yet" action={<Button onClick={() => go("new")}>Start your first video</Button>}>
+        <EmptyState icon={Clapperboard} title="No videos yet" action={<Button onClick={() => go("new")}><Plus /> Start your first video</Button>}>
           It takes a title, a language and your scenes.
         </EmptyState>
       )}
@@ -154,6 +137,8 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
   if (!draft || !details) return <WorkspaceLoading />
 
   const options = state!.options
+  /** A tester has no publishing, social posting, phone link or Google Flow: those use the owner's own accounts. */
+  const owner = state!.role !== "tester"
   const scenes = draft.scenes
   const ai = scenes.filter((scene) => pictureKind(scene) === "ai")
   const busy = saving || job.running
@@ -491,6 +476,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         }
         onFinal={(id, final) => void save(withScene(id, { final }))}
         onOwn={(scene, files, back) => ownClips(scene, files, back)}
+        footage={owner}
         looks={options.looks}
         onLook={(look) => void save({ ...draft, look })}
         onBackdrop={async (scene, file) => {
@@ -813,7 +799,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   </Button>
                   {file && (
                     <Button variant="ghost" size="sm" disabled={busy} onClick={() => void setPicture(what, null)}>
-                      Remove
+                      <Trash2 /> Remove
                     </Button>
                   )}
                 </div>
@@ -862,7 +848,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     panel = details.files.length ? (
       <>
         <FinishedFiles details={details} busy={busy} unsaved={unsaved} onPublish={() => void start("publish")} onVerify={() => void start("verify")} />
-        {status !== "Draft" && (
+        {status !== "Draft" && owner && (
           <SocialPost
             name={name}
             files={details.files}
@@ -876,16 +862,16 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
             onPost={(posts, title, text, privacy) => void postSocial(posts, title, text, privacy)}
           />
         )}
-        {status !== "Draft" && <PhoneReview name={name} />}
+        {status !== "Draft" && owner && <PhoneReview name={name} />}
         <p className="mt-3 text-sm text-muted-foreground">
           Want to finish it by hand?{" "}
-          <a href={`#exports/${name}`} className="text-primary-soft underline underline-offset-2">
-            Edit in DaVinci Resolve
+          <a href={`#exports/${name}`} className="inline-flex items-center gap-1 text-primary-soft underline underline-offset-2">
+            <Scissors className="text-brand size-3.5" /> Edit in DaVinci Resolve
           </a>
         </p>
       </>
     ) : (
-      <EmptyState icon={Clapperboard} title="Nothing built yet" action={<Button onClick={() => open("build")}>Go to Build</Button>}>
+      <EmptyState icon={Clapperboard} title="Nothing built yet" action={<Button onClick={() => open("build")}>Go to Build <ArrowRight /></Button>}>
         Build the video first; its files then appear here to watch, download and publish.
       </EmptyState>
     )

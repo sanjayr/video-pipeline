@@ -1,0 +1,160 @@
+{
+  "project": "samplebarchart-main-en-in",
+  "title": "Sample: Who has the most people? (bar chart)",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "6482ee0f8a9e161c2fd96a80cb623303c8361423892b3b99e6c1fa3684244549",
+      "sha256": "de49ba1202572541fee5c674bb9a7110e5a13f77ad014c3289d1c77fa4c17edd",
+      "seconds": 6.507,
+      "cached": true,
+      "text": "Who has the most people? For sixty years it was China. In twenty twenty three, India moved into first place."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/samplebarchart_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "c87fc39c46722f08005492134c888475d367a8a5800ead555275f85464acae92",
+      "sha256": "15243ed95520f75e013d0b8ece6122adb66541158a7a226add64ae0f5249f7bc",
+      "bytes": 7948930,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/samplebarchart_main_v001_en-IN.srt",
+      "renders/samplebarchart_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "3588a985c25b79fc8e4d4c05db3283043352f5d8f467da78125104e214d93f31",
+    "sha256": "08c685eb696a2c31600314e77fdcbf35e8a8e679e1795c529b771ef7a8155c75",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/samplebarchart_main_v001_en-IN_thumb1.jpg",
+      "key": "df54cc44bdeec238a18af78c964da35f1276b8b2bc594d90c8ef6cfc8cdde7d0",
+      "sha256": "287bd2046299d2afb5095279bc132b5b90e86c0ecbbf5db055576b6a60ec3b9d",
+      "bytes": 87169,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Who has the most people? (bar chart)",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/samplebarchart_main_v001_en-IN_thumb2.jpg",
+      "key": "dc376805c7b4d44a8742e3c84e37b6d1afb4fcd1abc07b907ce4a5d40050ca8b",
+      "sha256": "ecd46a917b408b6ecc042eac05ce496e23bc29f06e5fc8102c6ae20f4d86ab3e",
+      "bytes": 66463,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Who has the most people?",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/samplebarchart_main_v001_en-IN_thumb3.jpg",
+      "key": "6b515b590f06aaab5f3edef97eff1ead4a87d58041529cdb67a14da660ba3bb9",
+      "sha256": "fc7509ec6069203f54e501eecf7ad8664b672a535dfe9441f79b5249c29efd2a",
+      "bytes": 75601,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Who has the most people? (bar chart)",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/samplebarchart_main_v001_en-IN_thumb4.jpg",
+      "key": "ee8ca3885ceaa0f999fd5d0cbf3e0d6a73eb3eabb6a59f7cdf114e0db1df0c95",
+      "sha256": "a979874408ef82a13f352c94479940aeeb7c3352f212974512cd91519f550b88",
+      "bytes": 25899,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Who has the most people?",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/samplebarchart_main_v001_en-IN_thumb5.jpg",
+      "key": "4399711f43995681e769d55e11b726eaa293ba8776c1fc1a81b8314511b569b3",
+      "sha256": "aeab12e0f4c78666d16dd8c7b1fc080a0945fc2ffc0d9a5272bde904aff16613",
+      "bytes": 99949,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Who has the most people? (bar chart)",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:00:36+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 8,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

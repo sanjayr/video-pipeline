@@ -1,0 +1,160 @@
+{
+  "project": "samplegrow-main-en-in",
+  "title": "Sample: Time did the rest",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "1134528648baa8c04fabc46e12db2a7c525a0b06e99d598190b9f6478f627fd0",
+      "sha256": "4e4fa9353e8a8528a30ddb182841251106cc693f834bc83a7a97d9b3fb53039e",
+      "seconds": 6.656,
+      "cached": true,
+      "text": "Set aside ten thousand rupees a month for twenty years. You put in twenty four lakh; it can grow to nearly a crore."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/samplegrow_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "4f49de25bab53492528c6d8dcf2eb65ad4eacf05f4fc782b785c29fd7c5ecb16",
+      "sha256": "fce30267f6c498b8acd4a98e056840bb4822af91f4c6aa024fc5dccdd2136ec2",
+      "bytes": 11985992,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/samplegrow_main_v001_en-IN.srt",
+      "renders/samplegrow_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "47d10431abb0eede5c8b5eda4518440afe987007dbc71e0847ba4ad4d4afffc2",
+    "sha256": "35c971dfe6d132ecd08a86316b31c96daa13595807f6a1d0eea6a8f80c32d796",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/samplegrow_main_v001_en-IN_thumb1.jpg",
+      "key": "356987ba039460aa3694e3b508f7a61ac2d1c661fce726d627b550a21dd44b94",
+      "sha256": "61cfe24cc894759d3c22effa4cf4df915aed9c8346c7e3a32fe56ac5508e9483",
+      "bytes": 83967,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Time did the rest",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/samplegrow_main_v001_en-IN_thumb2.jpg",
+      "key": "c922b69713d929ce2813c6110744d35696dc5b6b6a4cf0769f6c4ccc70098600",
+      "sha256": "1669c5900df341e0d6bca780d1efb73c008d0338be925085855de917b69e0581",
+      "bytes": 90168,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Set aside ten thousand rupees a month for twenty years",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/samplegrow_main_v001_en-IN_thumb3.jpg",
+      "key": "d1d7d68a1f01e9bdc9350ed399c17efdd19752cc5c2385b4c1d6b3ada4307b57",
+      "sha256": "62f673ba846831c85f588a5423fd83cf89e0f5bd2b42dbd6b2b072900afe0967",
+      "bytes": 80043,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Time did the rest",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/samplegrow_main_v001_en-IN_thumb4.jpg",
+      "key": "7b2f46bd8d35b3a166a0e715ac8b66118fcfa3416cda3902d5058911f01911f7",
+      "sha256": "07fb32201dcf139ac33e8bc2fff63c9a5555ea7951bb6b6ec11c4bb32e8bd440",
+      "bytes": 37077,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Set aside ten thousand rupees a month for twenty years",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/samplegrow_main_v001_en-IN_thumb5.jpg",
+      "key": "119e34d8cbf23e687c21d547cfddd22c08fcb0e73d58b498a34e38b0adc7fe1b",
+      "sha256": "87140d66559ef94d685bba3228112666abd8eee63fac1a7f6205de7c59c28d5e",
+      "bytes": 105167,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Time did the rest",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:03:44+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 8,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

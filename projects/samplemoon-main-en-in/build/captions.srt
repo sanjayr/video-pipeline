@@ -1,0 +1,8 @@
+1
+00:00:00,000 --> 00:00:05,100
+How far is the Moon? Not as close as the
+pictures suggest. Drawn to scale, the gap
+
+2
+00:00:05,100 --> 00:00:06,741
+is about thirty Earths wide.

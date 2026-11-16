@@ -1,0 +1,160 @@
+{
+  "project": "samplecitymap-main-en-in",
+  "title": "Sample: Dinner is on its way (street map)",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "67fd708edc07ccd0c5bd519add26e1f8212f9ebb03feb781c56b4380f55813c0",
+      "sha256": "09ff518e313a667238c3d266a746c1d43bbf001d4f831a44fd2456b398dae9de",
+      "seconds": 6.357,
+      "cached": true,
+      "text": "Dinner is on its way. From the kitchen to your door, three point four kilometres in twelve minutes. Delivered."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/samplecitymap_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "4f27226ff6387fd9bf20414d5e3a5f3ce62e15e8dc32eea242d2cb60758aa145",
+      "sha256": "89f33b80d408fb66771baa7eb5c66a57f15ec04a8c79835e0e590af4d83fcada",
+      "bytes": 7537895,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/samplecitymap_main_v001_en-IN.srt",
+      "renders/samplecitymap_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "c8085508a29e0e3b3065c118b98237facf0b69ace8f2bafbd4373d69bd5fedb3",
+    "sha256": "d8f6d62e6bf6a30663f5b733e2e3695dde6b71bdbf6c07adbdc552012f07cf6f",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/samplecitymap_main_v001_en-IN_thumb1.jpg",
+      "key": "8cdbf71888d1c398dc94ed8eff2986ca70352375db0d6954fe7f26b492ca2c3b",
+      "sha256": "5703673cb6d74f180b713f4ce3b7fa9f9df24032e00b94cf3422a1bfa5fab20f",
+      "bytes": 83127,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Dinner is on its way (street map)",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/samplecitymap_main_v001_en-IN_thumb2.jpg",
+      "key": "412716a720201146f94b50789175dbc4af8835c819a7690e8bfa839013462a99",
+      "sha256": "e42ea72fb68fa682246615aeb6526a207b68e5db21db2f084420da8363e32ac1",
+      "bytes": 64290,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Dinner is on its way",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/samplecitymap_main_v001_en-IN_thumb3.jpg",
+      "key": "dbfed3e90ed1955e046ef9c59050d7ad2e0cee1e4e958e984443b524d9c95718",
+      "sha256": "1cbff927feb42fece95f1a689e92deb137641f438dd529bc98fbed1acbf70378",
+      "bytes": 72426,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Dinner is on its way (street map)",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/samplecitymap_main_v001_en-IN_thumb4.jpg",
+      "key": "b3754aee3cef2ab76e8dd039c2e076ad7827d806d225055afe8c466c04ca4d50",
+      "sha256": "5cceec3691b4251295b39ba91e51ec06bed002b7cd799feef2834a180194f2b9",
+      "bytes": 23175,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Dinner is on its way",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/samplecitymap_main_v001_en-IN_thumb5.jpg",
+      "key": "e480e3b831ebacca87946994d9336be3d973e2a6304e9865610326529152176b",
+      "sha256": "351fc7b751f1cc5f21e2a7b871eefd3a548ad78ed32c25acf88a86880a3b896a",
+      "bytes": 89981,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: Dinner is on its way (street map)",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:01:31+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 8,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

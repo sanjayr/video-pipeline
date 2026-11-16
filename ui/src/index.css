@@ -26,6 +26,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-primary-soft: var(--primary-soft);
+  --color-brand: var(--brand);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -72,6 +73,8 @@
   --primary: #ef852f;
   --primary-foreground: #1f1305;
   --primary-soft: #a9520c;
+  /* Knobly's own orange (its brand kit's accent): the colour of every icon that sits beside a button's or a link's words. */
+  --brand: #db5919;
   --secondary: #efeee9;
   --secondary-foreground: #242424;
   --muted: #efeee9;
@@ -102,6 +105,7 @@
   --primary: #ef852f;
   --primary-foreground: #1f1305;
   --primary-soft: #f2a160;
+  --brand: #f08a52;
   --secondary: #272b31;
   --secondary-foreground: #f5f3ef;
   --muted: #272b31;

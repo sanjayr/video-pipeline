@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "How far is the Moon? Not as close as the pictures suggest. Drawn to scale, the gap is about thirty Earths wide.",
+      "on_screen_text": ""
+    }
+  ]
+}

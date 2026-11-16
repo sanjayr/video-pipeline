@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "Who has the most people? For sixty years it was China. In twenty twenty three, India moved into first place.",
+      "on_screen_text": ""
+    }
+  ]
+}

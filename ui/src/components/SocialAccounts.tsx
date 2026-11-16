@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { CircleCheck, CircleDashed, ExternalLink } from "lucide-react"
+import { Check, CircleCheck, CircleDashed, ExternalLink, Plug, Unplug, Wrench, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -119,12 +119,12 @@ export function SocialAccounts() {
               </div>
               {needsKeys && (
                 <Button variant={open === account.id ? "ghost" : "outline"} size="sm" onClick={() => setOpen(open === account.id ? null : account.id)}>
-                  {open === account.id ? "Close" : "Set up"}
+                  {open === account.id ? <X /> : <Wrench />} {open === account.id ? "Close" : "Set up"}
                 </Button>
               )}
               {account.signs_in && !account.connected && !needsKeys && (
                 <Button size="sm" onClick={() => void connect(account.id)}>
-                  Connect
+                  <Plug /> Connect
                 </Button>
               )}
               {account.signs_in && account.connected && (
@@ -137,7 +137,7 @@ export function SocialAccounts() {
                     void read()
                   }}
                 >
-                  Disconnect
+                  <Unplug /> Disconnect
                 </Button>
               )}
             </div>
@@ -167,7 +167,7 @@ export function SocialAccounts() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <Button size="sm" disabled={saving || account.missing.some((key) => !typed[key])} onClick={() => void saveKeys(account)}>
-                    Save
+                    <Check /> Save
                   </Button>
                   <p className="min-w-0 flex-1 basis-56 text-xs text-muted-foreground">
                     Kept only in the keys file on this computer, never in a video project or on GitHub.

@@ -1,0 +1,160 @@
+{
+  "project": "samplemoon-main-en-in",
+  "title": "Sample: How far is the Moon?",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "6624592e747b842f0d590baed01c4f3105f7d925d32b24e6371895286559a27d",
+      "sha256": "2292d403f7cb314bb04ae68b1ad6eb4e6c99afd5722b61129e2d1334bc3d7f2d",
+      "seconds": 6.741,
+      "cached": true,
+      "text": "How far is the Moon? Not as close as the pictures suggest. Drawn to scale, the gap is about thirty Earths wide."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/samplemoon_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "157a609f2e25fd64f5adb4e76e6a88e49652f2a56be3ebc2c8dbd2907fba18de",
+      "sha256": "54a138886fb880e15077a6b1ad7ef2a6553a37fdbcc78cf6a25230b515a28c07",
+      "bytes": 8262548,
+      "cached": true,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/samplemoon_main_v001_en-IN.srt",
+      "renders/samplemoon_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "e5d494140515c62533248aa2f174f2d83461018a14ab74f10fc09904e8f05827",
+    "sha256": "9c45152e873f606ffbe425b6c54c64409185117782c6ca42ebc01f4ec6d637c8",
+    "cached": true,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/samplemoon_main_v001_en-IN_thumb1.jpg",
+      "key": "ac55d1734a33f7a6329eaa47fb25f76fafc9269bf7230594b8db98d282080d5b",
+      "sha256": "1953f26e409982abb1e786aae23071c6987519ccf3f4bd34707e0d87a45281e6",
+      "bytes": 80119,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: How far is the Moon?",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/samplemoon_main_v001_en-IN_thumb2.jpg",
+      "key": "6a9ec7858f79eea6cd0ffdbc69caa3e80215dbe093f4d60dc11c246377a23a05",
+      "sha256": "ec756a3bb978557a2352f35ae7ae79ed7c62f4d1d873d4d2ca1d7d0babe748e8",
+      "bytes": 63341,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "How far is the Moon?",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/samplemoon_main_v001_en-IN_thumb3.jpg",
+      "key": "8345a4b737915dbed2ad30d4368e3c69fc9eb1aae64d01379fcdc30d396fb9cb",
+      "sha256": "83b083560b4c63fc234b037617da51aeb0cce23a0cd368aa3844537498b01e94",
+      "bytes": 59649,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: How far is the Moon?",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/samplemoon_main_v001_en-IN_thumb4.jpg",
+      "key": "f92aff868acded66783d0907dc94c4fba8db20e47ceea5d5d924554c3910b1eb",
+      "sha256": "25271a0f7db2932d2259fa6f07f85360eee9e96594138413a06a9e447ddba0fe",
+      "bytes": 25777,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "How far is the Moon?",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/samplemoon_main_v001_en-IN_thumb5.jpg",
+      "key": "cbade7d3e8656f0be40c70e58e451e7e23774e6452e1df41b3b62eee330c93c4",
+      "sha256": "e7ca89ed82342386b19a6e0aed85d82a47795acefadf424d968e5df5c41cfa7e",
+      "bytes": 87409,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: How far is the Moon?",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:32:41+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 11,
+    "cache_misses": 0,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

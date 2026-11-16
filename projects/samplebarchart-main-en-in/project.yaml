@@ -1,0 +1,40 @@
+schema_version: 1
+product: samplebarchart
+cut: main
+version: 1
+title: 'Sample: Who has the most people? (bar chart)'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#F4EFE4'
+  accent: '#D9480F'
+  text: '#1F1D1A'
+look: editorial
+music:
+  file: assets/music-studio-corporate.wav
+scenes:
+- id: s01
+  narration: Who has the most people? For sixty years it was China. In twenty twenty three, India moved into first place.
+  final: true
+  plan:
+    title: Who has the most people? (bar chart)
+    purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
+  visual:
+    prompt: The reference scene 'bar-race', drawn in code.
+    design:
+      template: title
+      headline: Who has the most people? (bar chart)
+      code: film/s01.tsx
+  min_duration: 10

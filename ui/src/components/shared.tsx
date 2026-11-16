@@ -121,7 +121,7 @@ function shapesOf(project: ProjectSummary): string {
 function useThumb(project: ProjectSummary) {
   const [broken, setBroken] = useState(false)
   return {
-    src: project.status !== "Draft" && !broken ? `/thumb/${project.name}.jpg?${Math.round(project.modified)}` : null,
+    src: !broken ? `/thumb/${project.name}.jpg?${Math.round(project.modified)}` : null,  // built or not: every video has a cover
     onError: () => setBroken(true),
   }
 }

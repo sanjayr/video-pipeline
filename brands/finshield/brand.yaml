@@ -1,0 +1,20 @@
+name: FinShield
+colours:
+  accent: '#0D9488'
+  background: '#F1F5F9'
+  text: '#0F172A'
+end_card:
+  cta: finshield.matsyaai.com
+  headline: Get Started with FinShield
+  subline: No bank login needed. Live in 5 minutes.
+guidelines:
+  tagline: See, control & protect your business cash.
+  about: FinShield turns your bank statements into a cash forecast, collections tracking,
+    GST risk monitoring, a credit rating and loan eligibility, without needing your
+    bank login.
+  audience: Indian SMEs and startups, including manufacturing, trading, IT services
+    and retail businesses
+  tone: clear, reassuring, practical
+  fonts: clean modern sans-serif, bold large headlines
+  palette: '#0D9488, #0F172A, #64748B, #F1F5F9, #059669, #EF4444'
+logo: logo.png

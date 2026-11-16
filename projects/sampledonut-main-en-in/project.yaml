@@ -1,0 +1,40 @@
+schema_version: 1
+product: sampledonut
+cut: main
+version: 1
+title: 'Sample: Where does a salary go? (donut chart)'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#111318'
+  accent: '#7C5CFF'
+  text: '#F2F2F5'
+look: minimal
+music:
+  file: assets/music-studio-calm.wav
+scenes:
+- id: s01
+  narration: Where does a salary go? Rent, food, travel and everything else. Keep one fifth, and it adds up over a year.
+  final: true
+  plan:
+    title: Where does a salary go? (donut chart)
+    purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
+  visual:
+    prompt: The reference scene 'donut', drawn in code.
+    design:
+      template: title
+      headline: Where does a salary go? (donut chart)
+      code: film/s01.tsx
+  min_duration: 10

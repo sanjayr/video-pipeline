@@ -1,0 +1,40 @@
+schema_version: 1
+product: sampleworldmap
+cut: main
+version: 1
+title: 'Sample: From Bengaluru (world map)'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#0A0F1E'
+  accent: '#F5B83D'
+  text: '#E8EDF5'
+look: data
+music:
+  file: assets/music-studio-cinematic.wav
+scenes:
+- id: s01
+  narration: 'From Bengaluru, the world is closer than it looks. Dubai, Singapore, Tokyo, London, Sydney and New York: six flights, one map.'
+  final: true
+  plan:
+    title: From Bengaluru (world map)
+    purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
+  visual:
+    prompt: The reference scene 'world-routes', drawn in code.
+    design:
+      template: title
+      headline: From Bengaluru (world map)
+      code: film/s01.tsx
+  min_duration: 10

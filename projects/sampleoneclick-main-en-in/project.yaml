@@ -1,0 +1,40 @@
+schema_version: 1
+product: sampleoneclick
+cut: main
+version: 1
+title: 'Sample: One click'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#0E1116'
+  accent: '#EF852F'
+  text: '#F4F1EA'
+look: minimal
+music:
+  file: assets/music-studio-corporate.wav
+scenes:
+- id: s01
+  narration: Getting paid should take one click. Open the invoice, press send, and the money is on its way. Sent, seen, paid.
+  final: true
+  plan:
+    title: One click
+    purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
+  visual:
+    prompt: The reference scene 'one-click', drawn in code.
+    design:
+      template: title
+      headline: One click
+      code: film/s01.tsx
+  min_duration: 10

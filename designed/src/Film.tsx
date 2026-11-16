@@ -12,6 +12,7 @@ export type Film = {
   planned: Record<string, number>
   look?: string
   voice?: Record<string, { w: string; s: number; e: number }[]>
+  beats?: Record<string, number[]>
 }
 
 /** The film's own fonts, loaded once before the first frame is drawn, so no frame is set in a stand-in face. */
@@ -87,7 +88,7 @@ function stage(film: Film): React.FC<Job> {
             color: job.brand.text,
           }}
         >
-          <Scene t={t} seconds={planned} tall={tall} W={W} H={H} c={colours(job.brand, look)} language={job.language} voice={film.voice?.[id] ?? []} />
+          <Scene t={t} seconds={planned} tall={tall} W={W} H={H} c={colours(job.brand, look)} language={job.language} voice={film.voice?.[id] ?? []} beats={film.beats?.[id] ?? []} />
         </div>
       </AbsoluteFill>
     )

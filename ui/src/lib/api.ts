@@ -89,7 +89,24 @@ export interface Job {
   began?: number
 }
 
+/** Sharing with testers, as the owner's Settings page sees it. Never holds a password. */
+export interface Sharing {
+  on: boolean
+  /** The web address for testers, once the tunnel has given one. */
+  link: string | null
+  /** Why there is no link: "missing" when the tunnel tool is not installed, otherwise words to show. */
+  problem: string | null
+  tool: boolean
+  videos: number
+  used: Record<string, number>
+  limits: { claude: number; animate: number }
+}
+
 export interface AppState {
+  /** Who is signed in. A tester has a limited studio: only testers' videos, nothing of the owner's set-up. */
+  role: "owner" | "tester"
+  /** True while the studio is shared: everyone signs in, and Sign out is offered. */
+  sharing: boolean
   projects: ProjectSummary[]
   /** Videos put away: kept whole, shown only in the Videos page's Archived group. */
   archived: ProjectSummary[]
@@ -119,6 +136,8 @@ export interface AppState {
     sizes: Record<string, [number, number]> & { whatsapp_short_side: number }
     /** The built-in voice's speakers for each language it can speak; empty when it is not installed on this computer. */
     builtin_voices: Record<string, string[]>
+    /** ElevenLabs: voice names, which of them are women, the steadiness control [lowest, highest, default] and the price of each model. */
+    elevenlabs: { voices: string[]; women: string[]; stability: [number, number, number]; usd_per_1000_chars: Record<string, number> }
     /** Sarvam speaker names for each voice model. */
     speakers: Record<string, string[]>
     /** Sarvam voice controls: [lowest, highest, Sarvam's default]. */
@@ -510,6 +529,17 @@ function suggested(raw: unknown): Design | null {
   return null
 }
 
+/** Until this moment a "please sign in" answer is ignored: see `holdSignIn`. */
+let signInHeldUntil = 0
+
+/**
+ * While sharing is being switched on, requests already on their way come back "please sign in" a moment before
+ * the owner's own sign-in arrives. Hold off sending the page to the sign-in screen for that moment.
+ */
+export function holdSignIn(milliseconds: number): void {
+  signInHeldUntil = Date.now() + milliseconds
+}
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(
     path,
@@ -518,6 +548,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
       : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
   )
   const text = await response.text()
+  if (response.status === 401 && Date.now() > signInHeldUntil) location.assign("/") // signed out: back to the sign-in page
   try {
     return JSON.parse(text) as T
   } catch {
@@ -635,7 +666,10 @@ function addEdited(name: string, file: File, onProgress: (percent: number) => vo
   })
 }
 
+export type Sample = { file: string; title: string; shows: string; kind: string; seconds: number | null; bytes: number; url: string; still: string }
+
 export const api = {
+  samples: () => call<{ samples: Sample[] }>("/api/samples"),
   /** DaVinci Resolve hand-off for one video. */
   resolve: (name: string) => call<ResolveState>(`/api/projects/${encodeURIComponent(name)}/resolve`),
   /** Writes the Resolve timeline folders from the last build. */
@@ -647,6 +681,11 @@ export const api = {
   state: () => call<AppState>("/api/state"),
   project: (name: string) => call<ProjectDetails>(`/api/projects/${encodeURIComponent(name)}`),
   job: () => call<Job>("/api/job"),
+  sharing: () => call<Sharing>("/api/sharing"),
+  /** Switches sharing on (with the owner's own password) or off; switching on answers with the tester password, once. */
+  setSharing: (on: boolean, password: string) => post<{ ok: true; tester_password?: string } & Sharing>("/api/sharing", { on, password }),
+  /** A new tester password, or a new link. */
+  sharingChange: (what: "password" | "link") => post<{ ok: true; tester_password?: string } & Sharing>(`/api/sharing/${what}`, {}),
   social: () => call<{ platforms: SocialAccount[] }>("/api/social"),
   socialConnect: (platform: string) => post<{ ok: true; url: string }>(`/api/social/${platform}/connect`, {}),
   /** Saves the keys pasted for one platform into the keys file; the answer lists the accounts again. */

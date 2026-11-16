@@ -76,6 +76,8 @@ export type SceneProps = {
   language: string
   /** The narration of this scene, word by word, with when each is spoken (empty until the voice is recorded). */
   voice: { w: string; s: number; e: number }[]
+  /** When the music's beats fall in this scene, in seconds from its start (empty when the video has no studio music). */
+  beats: number[]
 }
 
 /* ---------- motion: ease-out only, no bounce ---------- */

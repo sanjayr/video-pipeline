@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Copy, Smartphone } from "lucide-react"
+import { Copy, Link2, Link2Off, Smartphone } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -46,7 +46,7 @@ export function PhoneReview({ name }: { name: string }) {
           </p>
         </div>
         <Button variant="outline" disabled={working} onClick={() => void turn(!review.on)}>
-          {review.on ? "Turn the link off" : "Make a phone link"}
+          {review.on ? <Link2Off /> : <Link2 />} {review.on ? "Turn the link off" : "Make a phone link"}
         </Button>
       </div>
       {review.on && review.link && (

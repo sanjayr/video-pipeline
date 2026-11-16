@@ -1,0 +1,40 @@
+schema_version: 1
+product: samplemoon
+cut: main
+version: 1
+title: 'Sample: How far is the Moon?'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#F2ECDF'
+  accent: '#2B5FA5'
+  text: '#1E2433'
+look: editorial
+music:
+  file: assets/music-studio-calm.wav
+scenes:
+- id: s01
+  narration: How far is the Moon? Not as close as the pictures suggest. Drawn to scale, the gap is about thirty Earths wide.
+  final: true
+  plan:
+    title: How far is the Moon?
+    purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
+  visual:
+    prompt: The reference scene 'moon', drawn in code.
+    design:
+      template: title
+      headline: How far is the Moon?
+      code: film/s01.tsx
+  min_duration: 10

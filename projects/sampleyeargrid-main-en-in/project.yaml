@@ -1,0 +1,40 @@
+schema_version: 1
+product: sampleyeargrid
+cut: main
+version: 1
+title: 'Sample: Twenty minutes a day (dot grid)'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#0D1B1E'
+  accent: '#F2C14E'
+  text: '#F1EFE7'
+look: cinematic
+music:
+  file: assets/music-studio-cinematic.wav
+scenes:
+- id: s01
+  narration: 'Twenty minutes a day does not sound like much. Over a year it is one hundred and twenty one hours: three full work weeks.'
+  final: true
+  plan:
+    title: Twenty minutes a day (dot grid)
+    purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
+  visual:
+    prompt: The reference scene 'year-grid', drawn in code.
+    design:
+      template: title
+      headline: Twenty minutes a day (dot grid)
+      code: film/s01.tsx
+  min_duration: 10

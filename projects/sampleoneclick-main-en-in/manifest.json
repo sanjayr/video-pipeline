@@ -1,0 +1,160 @@
+{
+  "project": "sampleoneclick-main-en-in",
+  "title": "Sample: One click",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "a52219b7ad32368697fce9ee993d1f1ac570b47f1be12d3c31fe35ea2d5b0be3",
+      "sha256": "5e17df3d830d7297870066dd30c8fe8f6c69eb5a1f8ee5398df0ac5dffd02be5",
+      "seconds": 6.805,
+      "cached": true,
+      "text": "Getting paid should take one click. Open the invoice, press send, and the money is on its way. Sent, seen, paid."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/sampleoneclick_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "392ad709a774328ec6640dce821c8fbb98304e8347f85e9f8233ec6692d6d982",
+      "sha256": "f716de51cde0963a561338bfc15daa4d09dc2e1ab1c508d2151ace6afce3e42d",
+      "bytes": 7547638,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 2,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/sampleoneclick_main_v001_en-IN.srt",
+      "renders/sampleoneclick_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 1
+  },
+  "mix": {
+    "key": "e3f9bcfb1b72156e645ae7b6129e99becfad48e83cd3cf0a56289e896de430e5",
+    "sha256": "026793e864e2936b4f16e8e416e3f517de88db46315b9d082b16ea32c7032cde",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/sampleoneclick_main_v001_en-IN_thumb1.jpg",
+      "key": "75db73a977e2fe211bcb5acf9d8d3c8d7c6dd267f0b62b89427a78e815050a45",
+      "sha256": "4a12a19fd1b93b8d48587d2e323ed1be12f06de15c9c930dbd23e92a64968b68",
+      "bytes": 81164,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: One click",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/sampleoneclick_main_v001_en-IN_thumb2.jpg",
+      "key": "78e653d26dd63b2c73931a9f95b281ffda9b9d3ef51d5b31d7fa4bd7683b9524",
+      "sha256": "e8ad9a446871397e8ecf6bba45f700f29e9abe908841ef6d6a42a3bb431d626d",
+      "bytes": 81815,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Getting paid should take one click",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/sampleoneclick_main_v001_en-IN_thumb3.jpg",
+      "key": "3abd8fa0a6d0ee33f8cc0be6144b120e63ad5bfc8888d7ba5a485d553d65de90",
+      "sha256": "c022b23f934d75ed92d9907fdd4ddfb72da54af017e67444256e89aebd8da654",
+      "bytes": 74507,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: One click",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/sampleoneclick_main_v001_en-IN_thumb4.jpg",
+      "key": "cb578a81edadbf6cc06b2258246b021635480bc58cb104c27b12e5edaaef3d1d",
+      "sha256": "52a8d9a35005e753a6ffd2e07bce034316c1bb0ef7f709db9197f613bb2d8c9e",
+      "bytes": 32985,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Getting paid should take one click",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/sampleoneclick_main_v001_en-IN_thumb5.jpg",
+      "key": "2f6fab64e4d5402af14265dd3d4dbd50fc0264e749a7d66207fbf646ba673b4f",
+      "sha256": "0ab404873eb5e35ee33479f1599ffa2f0d5bed5029b034807d757457462befa5",
+      "bytes": 91711,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: One click",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-16T11:05:52+00:00",
+    "pipeline": "0.1.0",
+    "commit": "a499f8f",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 8,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

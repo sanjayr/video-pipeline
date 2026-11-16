@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { api, type BuiltFile, type ProjectDetails } from "@/lib/api"
 import { fileSize, FORMAT_INFO, shape } from "@/lib/format"
-import { go } from "@/lib/studio"
+import { go, useStudio } from "@/lib/studio"
 
 const item =
   "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-sm outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
@@ -65,6 +65,8 @@ export function FinishedFiles({
   onVerify: () => void
 }) {
   const { name, files, captions } = details
+  /** Publishing to GitHub is the owner's: a tester only watches and downloads. */
+  const owner = useStudio().state?.role !== "tester"
   /** The finished file the owner has asked to delete, until they confirm or cancel. */
   const [deleting, setDeleting] = useState<BuiltFile | null>(null)
   if (!files.length) return null
@@ -166,9 +168,11 @@ export function FinishedFiles({
         </div>
       )}
 
-      <div className="mt-6 border-t pt-5">
-        <PublishBar details={details} busy={busy} unsaved={unsaved} onPublish={onPublish} onVerify={onVerify} />
-      </div>
+      {owner && (
+        <div className="mt-6 border-t pt-5">
+          <PublishBar details={details} busy={busy} unsaved={unsaved} onPublish={onPublish} onVerify={onVerify} />
+        </div>
+      )}
 
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>

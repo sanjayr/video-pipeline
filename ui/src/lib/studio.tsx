@@ -14,6 +14,7 @@ export type Route =
   /** A workspace over one video's scenes: #storyboard/<name>/<scene> and #scene-studio/<name>/<scene>. Without a name it asks which video. */
   | { page: Workspace; name: string | null; scene?: string }
   | { page: "guide" }
+  | { page: "samples" }
   | { page: "start"; own?: boolean }
   /** The guided path: #make/<name>/<step>. Without a name it lists the videos to carry on with. */
   | { page: "make"; name: string | null; scene?: string }
@@ -32,6 +33,7 @@ function parse(hash: string): Route {
   if (value === "new/script") return { page: "start", own: true }
   if (value === "new/blank") return { page: "editor", name: null }
   if (value === "guide") return { page: "guide" }
+  if (value === "samples") return { page: "samples" }
   if (value.startsWith("p/") && value.length > 2) {
     const [name, tab] = value.slice(2).split("/")
     return { page: "editor", name, tab }

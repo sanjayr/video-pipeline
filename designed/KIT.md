@@ -14,22 +14,28 @@ professional scene looks like" before you write a line.
 import React from "react"
 import { PiShieldCheck } from "react-icons/pi"
 
-import { appear, Camera, Shot, shots, Title, tween, type, when, type SceneProps } from "../../src/kit"
+import { between, Camera, onBeat, Rise, tween, when, type SceneProps } from "../../src/kit"
 
-export default function Scene({ t, seconds, tall, W, H, c, voice }: SceneProps) {
-  const [a, b, end] = shots(seconds, 2)
+/** The motif is ...; it becomes ..., then ...; the scene ends on it, alone. */
+export default function Scene({ t, seconds, tall, W, H, c, voice, beats }: SceneProps) {
+  const on = (moment: number) => onBeat(beats, moment)
+  /* the moments of the scene */
+  const turn = when(voice, "every account", 3.2)
+  const leave = seconds - 0.8
+  /* one layout for each stage */
+  const L = tall ? { head: { left: 70, top: 250, size: 96 } } : { head: { left: 110, top: 104, size: 104 } }
   return (
     <>
-      <Shot t={t} from={a} to={b} W={W} H={H}>
-        <Title c={c} t={t} tall={tall} eyebrow="Semicon 2.0">Every account, <b>watched</b></Title>
-      </Shot>
-      <Shot t={t} from={b} to={end} W={W} H={H}>
-        <Camera t={t} seconds={seconds} W={W} H={H} from={b} move="push">{/* the picture */}</Camera>
-      </Shot>
+      <div style={{ position: "absolute", ...L.head, fontFamily: c.look.display, fontSize: L.head.size, fontWeight: c.look.weight, letterSpacing: c.look.tracking, whiteSpace: "nowrap" }}>
+        <Rise p={between(t, on(0.4), turn)}>Every account, <span style={{ color: c.accent }}>watched</span></Rise>
+      </div>
+      <Camera t={t} seconds={seconds} W={W} H={H} from={turn} to={leave}>{/* the picture, built from its numbers */}</Camera>
     </>
   )
 }
 ```
+
+This is only the skeleton. `examples/` holds eight complete scenes built on it.
 
 - **Default export** a component taking `SceneProps`. One file per scene. No other exports are needed.
 - **`t`** is the time in seconds since the scene began; **`seconds`** is how long it lasts. Everything is a
@@ -48,6 +54,72 @@ export default function Scene({ t, seconds, tall, W, H, c, voice }: SceneProps) 
   or `Duotone`), `../../src/kit`, and `./shared` if you create that file for things several scenes use.
   Nothing else. No network, no fonts to load, no images from the web. Files listed under "Pictures you can
   use" in BRIEF.md are loaded by name: `<Backdrop src="name.jpg" />` or `staticFile("name.png")`.
+
+## The reference scenes
+
+The folder `examples/` holds eight finished scenes of ten seconds each, written with this kit, drawn on both
+stages and approved. They are the standard. Before writing, read in full the one nearest to your scene and at
+least one other. They are there to be read: do not import from them, change them or copy their subjects.
+
+| File | What it shows | Read it when your scene has |
+|---|---|---|
+| `one-click.tsx` | A dot becomes a button, a cursor presses it, its colour floods the frame, the flood closes into the dot | a product screen, a form, anything pressed or sent |
+| `moon.tsx` | A familiar drawing pulls back to true scale; a line measures a gap; one object is stamped along it | a comparison of sizes or distances, an explanation |
+| `grow.tsx` | A figure's underline becomes a chart's floor; a curve draws to its real numbers; the gap is the point | a line chart, growth over time, two things diverging |
+| `world-routes.tsx` | Land spreads out as dots from one place; arcs fly to cities; each lands with its real distance | a world or regional map, places, reach, routes |
+| `city-route.tsx` | Streets draw outwards from a dot; the dot rides a route while the minutes count down | a street map, a journey, a delivery, a process with a path |
+| `bar-race.tsx` | Bars grow as the years run; one bar climbs past another; the rest fall quiet | a ranking, a bar chart, a change of order over time |
+| `donut.tsx` | Parts are drawn round a ring with their rows; one part is singled out and its figure takes the middle | shares of a whole, a budget, a breakdown |
+| `year-grid.tsx` | One dot becomes 365; they fill; the same dots travel into three blocks | counts of things, days, people; a big number made graspable |
+
+What all eight do, and yours must:
+
+1. **Open with a comment that states the plan**: the motif, what it turns into shot by shot, how the scene ends on
+   it. Decide this before any code. If you cannot say it in four lines, the scene has no idea yet.
+2. **Name the moments at the top** (`const fly = 2.95`, `const click = on(5.4)`) and hang every animation on those
+   names. Moments the voice does not fix sit on the music's beats: `const on = (m) => onBeat(beats, m)`.
+3. **One layout table for each stage** (`const L = tall ? {...} : {...}`) holding every position and size, then one
+   body of drawing code that reads from `L`. The tall stage is its own arrangement, using its height: a gap that
+   runs across the wide stage runs up the tall one; a map is enlarged until the story's region fills the frame.
+4. **One motif from the first frame to the last.** It is on screen before the first word and it is what is left
+   when everything else has gone. In between it does the work: it flies, grows, draws the line, fills the ring.
+5. **No `Shot` swaps.** The examples never use `Shot`. A new shot is the same drawing after something has happened
+   to it: a morph, a flood, a pull back to scale, the camera leaning in. Only the headline and the figure are
+   replaced, in the same place, each sinking and rising through its mask line (`Rise` with `between`).
+6. **The thing is built from its numbers.** A chart's points come from a formula or a table in the file, a map's
+   places from longitude and latitude, a count of dots from the count. The figure on screen is read from the same
+   numbers as the drawing, so it counts exactly as the drawing moves.
+7. **Something changes in every second, and it is never decoration.** Count what happens in `one-click.tsx`:
+   a dot, two lines of type, a flight, a card growing, six rows, a cursor, a press, a flood, a figure, a rule,
+   three words, a ring, a tick, a close. Fourteen events in ten seconds, each one caused by the one before.
+8. **It leaves the way it came.** In the last 0.8 s everything runs back (the curve undraws, the arcs retract, the
+   bars shrink) and the motif is alone on the ground.
+
+## Size and substance
+
+These are measured, and no film's direction overrides them. A scene that is tasteful but small and thin has failed.
+
+- **The picture fills the frame.** In the scene's main shot, the drawing (everything except the headline) covers at
+  least half of the frame: about 1100 x 600 px or more on the wide stage, about 900 x 1000 px or more on the tall
+  one. Look at `bar-race.tsx`, `world-routes.tsx`, `year-grid.tsx`: the chart, the map and the grid run from margin
+  to margin. Intentional empty space is one calm side of the frame, at most a third of it, never a bare frame
+  with a small drawing in the middle.
+- **Things have body.** What the scene is about is drawn as filled shapes in two or three tones of the film's
+  colours, with the accent on the one that matters: bars, blocks, a ring 70 px thick, a card, carriers on a belt.
+  Hairlines, ticks and outlines are for axes, rules and labels only. A scene made only of thin lines, ticks and
+  dots is unfinished, however carefully they are spaced.
+- **Strokes can be seen on a phone.** A line that carries meaning (a route, a curve, a connection) is at least 6 px
+  on the wide stage and 8 px on the tall one. A hairline (`Rule`, 2 px) is never the subject.
+- **The motif has body too.** It is a solid thing in the accent colour, at least 24 px across when it is small,
+  and for part of the scene it is large: the button, the bar, the ring, the block that fills the gap.
+- **Enough is drawn.** At least eight separately drawn parts that belong to the thing (rows, bars, stations,
+  carriers, places, labels with their real words), and at least one thing happening in every second.
+- **Check it at a glance.** The check pictures are half size. If in the middle picture you cannot tell at once what
+  the thing is, or the drawing looks like a detail in an empty frame, enlarge it until it cannot be missed.
+
+If the film's direction asks for something thin ("a hairline", "small ticks", "drawn as lines only"), keep its idea
+and its colours but build it with body at this size: a rule becomes a belt, ticks become carriers, a gap becomes an
+empty place the size of the things around it.
 
 ## What a professional scene looks like
 
@@ -74,17 +146,57 @@ the alert arriving, a chart drawing itself to its real figure, a map, a document
 with care in plain SVG or HTML, in the film's colours, at a size where its detail is seen. A headline with an
 icon beside it is not a scene.
 
+**Draw flat and exact; never imitate a photograph.** BRIEF.md's "What the picture shows" was written for a camera
+("wide shot of a factory corridor, warm light from a doorway"). Do not try to draw that: perspective rooms, light
+blooms, reflections and gradients drawn in code look cheap. Find the one idea inside the description (a gap in a
+line, a door opening, three stations joined by a pipe) and draw it as a diagram: flat shapes, exact strokes, the
+film's three colours, as the reference scenes do. Likewise, where BRIEF.md's editing notes or "How it develops" say
+only "the headline fades in, then the points slide in", take that as the order of ideas, not as the animation.
+
+**If the scene has a number, chart it; if it has a place, map it.** A figure with a label under it is a slide. Show
+what the figure measures: bars for a ranking, a curve for growth, a ring for shares, dots for a count, the dotted
+world map with arcs for reach. The reference scenes show each of these built properly.
+
 **Pictures.** If BRIEF.md gives this scene a backdrop picture, it is the scene: `Backdrop` full-frame, type
 over its dark side, little else. Do not cover a photograph with boxes.
 
 **The tall stage fills its height.** Words stay in the reading area (below), but the picture, the backdrop
 and large shapes run to the bottom edge. A tall scene whose lower third is empty ground has failed.
 
+## One film, not six scenes
+
+BRIEF.md opens with **the film's direction**: its concept in one line, the motif that is on screen in every scene,
+how type and colour are used, the camera rule, the entrances, and what is banned. It was written for this film.
+Follow it before anything in this file that is more general, and read the scenes before and after yours so the
+motif arrives in your scene as the last one left it.
+
+**One idea that transforms.** The best code-made films are one thing changing, not things replacing each other: a
+dot becomes a button, the button a field, the field a chart. Inside your scene, hand one shot to the next that way:
+`morph` the motif into its next form, `Flood` the frame with a colour from the thing the eye is on, open an `Iris`,
+or bring type up through a mask line (`Rise`). A blur swap or a hard cut between shots is the fallback, not the plan.
+
+**Something happens on every beat.** If BRIEF.md lists the music's beats for your scene, land moves on them
+(`onBeat(beats, wanted)` gives the beat nearest a moment, a hair early so the move arrives on it). What follows a
+spoken word keeps the word's time; everything else sits on a beat. No stretch longer than a second and a half with
+nothing changing: dead time is the first thing a viewer notices.
+
+**Software is used, not shown.** When the scene shows an app or a site, a `Cursor` drives it: it glides to the
+control, presses, and the screen answers. Use the product's real words and the script's real numbers; never grey
+placeholder bars where the point is, never a dashboard invented to fill space.
+
+**It must work with the sound off.** The scene's point is in what moves and in a few words on screen.
+
+**Never, in any film:** glows and neon; particle bursts; lens flares; camera shake; colour-split glitches;
+crossfades between shots; bouncy or elastic easing; gradients on interface chrome; mismatched icon strokes; text
+that pops in; rows of identical cards; anything that looks like a template.
+
 ## Motion
 
-- **Shots.** A scene longer than five seconds is two or three shots (`Shot`, `shots`): a different framing of
-  the same idea each time: the line, then the thing, then the proof. Change the whole composition between
-  shots; do not keep one layout for ten seconds and add things to it. Shots last two to four seconds.
+- **Shots.** A scene longer than five seconds is two or three shots: a different framing of the same idea each
+  time: the line, then the thing, then the proof. Shots last two to four seconds. Get from one to the next by
+  changing the drawing (a morph, a flood, a pull back, the camera leaning in), as the reference scenes do; `Shot`
+  and `shots`, which blur one composition out and the next in, are the last resort for two pictures that truly
+  share nothing. Do not keep one layout for ten seconds and add things to it.
 - **Arrive slow, leave clean.** Arrivals take 0.4 to 0.7 s on a long soft landing (`appear`, `tween(..., "out")`).
   What leaves goes in half that time. The next thing starts when the one before is a third done: not all at
   once, not one after another.
@@ -97,7 +209,10 @@ and large shapes run to the bottom edge. A tall scene whose lower third is empty
 - **With the voice.** `voice` holds the narration word by word with its time. `when(voice, "chemical suppliers", 2.4)`
   is the moment that phrase is spoken (or the fallback before the voice is recorded): bring each thing in
   as its word is said, and cut to the next shot on the sentence that introduces it.
-- **Nothing leaves at the very end.** The last shot stays to the end of `seconds`; the studio makes the join.
+- **Leave clean.** In the last 0.35 s the picture leaves in one motion (a wipe, a flood back to the ground, the
+  motif shrinking to where the next scene picks it up), so the scene ends on the bare ground or on the motif alone.
+  The next scene begins from the same, and the cut between them disappears. A title may stay if the direction says
+  the next scene keeps it.
 
 ## Keep clear
 
@@ -129,8 +244,12 @@ Time and motion
 - `appear(t, start, length = 0.6)` 0 to 1 from `start` seconds, soft landing.
 - `tween(v, [a, b], [c, d], role)` maps a range on the curve for its role: `"out"` an arrival, `"inOut"` a camera
   move or colour change, `"in"` a leaving, `"linear"`.
-- `spring(t, start, damping = 0.85)` 0 to 1 with a settle, for position and size only.
+- `spring(t, start, damping = 0.85)` 0 to 1 with a settle, for position and size only. `settle(t, start, w = 20)`
+  the same without ever passing its target (`w` 12 heavy, 40 light): the curve for a shape changing size or place.
+- `onBeat(beats, wanted)` the music's beat nearest a moment. `beats` comes in the scene's props.
 - `during(t, from, to, edge = 0.4)` 1 between two moments with soft edges.
+- `between(t, from, to, length = 0.6, out = 0.3)` 1 between two moments, arriving on a soft landing and leaving
+  faster: the `p` of a `Rise` headline or figure that is later replaced by the next one in the same place.
 - `blurIn(p)` the style that sharpens something into place; `slide(p, "left" | "right" | "up" | "down", by)`;
   `rise(p, by)` fade and lift.
 - `countTo(to, p, decimals = 0)` a figure counting up, Indian digit grouping.
@@ -151,6 +270,10 @@ Stage
 - `<Backdrop c src t seconds W H move? scrim? side?>` a picture filling the frame, darkened on the `side`
   where the words go (`"left"`, `"bottom"`, `"all"`).
 - `<Box left top width height style>` a placed box.
+- `morph(p, from, to)` the style of one element on its way between two shapes `{ left, top, width, height, radius?,
+  colour? }`. `<Flood p x y W H colour>` a colour filling the frame from a point. `<Iris p x y W H>` its children
+  through a round opening that grows from a point. `<Rise p>` a line of type rising through a mask line.
+- `<Cursor t stops>` a pointer gliding between `{ at, x, y, click? }` stops and pressing where marked.
 
 Things
 - `<Rule c left top width p>` a hairline drawing itself (give `height` instead of `width` for an upright one).
@@ -160,6 +283,19 @@ Things
   `<Card c ...>` a white surface: these three are for product screens only.
 - `<Line width height? colour?>` a bar standing in for a line of text in a mock screen.
 - `linePath(values, x, y, width, height)` the SVG path of a line chart. Plain `<svg>` is welcome.
+- A stroke that draws itself: give any SVG `path` `pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p}`.
+  An arc of a ring: a `circle` with `strokeDasharray={`${length} ${around}`}` (see `donut.tsx`).
+
+Maps
+- `<WorldMap c left top width p? from? colour? dot?>` the land of the world as dots (coastlines only: no countries,
+  no borders), `width` wide and `mapHeight(width)` high. `p` spreads the dots outwards from `from` (`[lon, lat]`).
+- `mapPoint(lon, lat, left, top, width)` where a place is on that map, as `{ x, y }`. Always place by longitude and
+  latitude. Use coordinates you are sure of (capital and major cities); if unsure, leave the place out.
+- `arc(a, b, lift = 0.22)` an arc between two points: `.d` is its path, `.at(p)` the point part-way along, for a
+  travelling tip. `kmBetween(lon1, lat1, lon2, lat2)` the real distance over the Earth's surface.
+- Never draw the outline of a country or a border by hand, and never colour countries: an outline from memory is
+  wrong, and borders are disputed. For a region, enlarge the world map until the region fills the frame. For a
+  town, draw streets as plain strokes (see `city-route.tsx`) and say nothing that makes it a real town.
 
 Colours, `c`
 - `c.bg`, `c.text`, `c.muted`, `c.hair` (hairlines), `c.dark`. `c.accent`, `c.accentSoft`, `c.accentDeep`.
@@ -179,6 +315,8 @@ the scene. Open each with Read and judge them as a design director seeing the fi
 
 - Would this frame look at home in a film from a top design studio, or does it look like a slide?
 - Is there one hero, and is it large? Is the frame aligned, with space left on purpose?
+- Does the drawing cover at least half the frame in the middle picture, on both stages, in filled shapes? If it is
+  thin, small or mostly bare ground, it fails "Size and substance": enlarge and build it before anything else.
 - Are there boxes, pills, tiles or icons that could simply go?
 - Do the three moments differ, as three shots, or is it one layout with more things on it?
 - Is anything cut off, overlapping, in the keep-clear areas, or too small to read on a phone?

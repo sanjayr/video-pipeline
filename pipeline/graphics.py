@@ -229,6 +229,82 @@ def render_thumbnails(items: list, width: int, height: int, brand: dict, setting
     return paths
 
 
+# Cover pictures for the Videos list: (ground, accent, text). Light grounds with a strong accent of the opposite
+# temperature, so neighbouring cards differ and none looks grey (the owner's request, 2026-11-16).
+COVER_PALETTES = [
+    ("#FFE9A8", "#2F5BD7", "#1B2340"),  # soft yellow with cobalt
+    ("#DDF3E4", "#E4572E", "#1F2D2A"),  # mint with vermilion
+    ("#FFD9D2", "#1F7A72", "#2A2030"),  # peach with teal
+    ("#DCE9FF", "#F2762E", "#1C2540"),  # pale blue with orange
+    ("#F3E3FF", "#1E8E5A", "#2B1E3D"),  # lilac with green
+    ("#FFF3D6", "#C2255C", "#33222B"),  # cream with raspberry
+    ("#D9F4F6", "#6C3FC4", "#1D2B3A"),  # aqua with violet
+    ("#FBE2EC", "#2456A6", "#251E33"),  # pink with royal blue
+]
+COVER_SHAPES = 4
+COVER_RECIPE = 1  # raise when the drawing changes, so old covers are drawn again
+
+_COVER_ART = {
+    0: '<i style="width:calc(var(--u)*.95);height:calc(var(--u)*.95);right:calc(var(--u)*-.3);bottom:calc(var(--u)*-.2);'
+       'border-radius:50%;background:var(--a)"></i>'
+       '<i style="width:calc(var(--u)*.2);height:calc(var(--u)*.2);right:calc(var(--u)*.42);top:calc(var(--u)*.09);'
+       'border-radius:50%;background:var(--s)"></i>',
+    1: "".join(f'<i style="width:calc(var(--u)*{2 * r});height:calc(var(--u)*{2 * r});right:calc(var(--u)*-{r});'
+               f'bottom:calc(var(--u)*-{r});border-radius:50%;background:var({tone})"></i>'
+               for r, tone in ((0.62, "--s"), (0.44, "--a"), (0.24, "--t"))),
+    2: "".join(f'<i style="width:calc(var(--u)*{w});height:calc(var(--u)*.14);right:calc(var(--u)*-.07);'
+               f'top:calc(var(--u)*{top});border-radius:99px;background:var({tone})"></i>'
+               for w, top, tone in ((0.6, 0.2, "--a"), (0.44, 0.43, "--s"), (0.29, 0.66, "--t"))),
+    3: "".join(f'<i style="width:calc(var(--u)*.105);height:calc(var(--u)*{tall});right:calc(var(--u)*{0.07 + n * 0.14});'
+               f'bottom:0;border-radius:calc(var(--u)*.02) calc(var(--u)*.02) 0 0;background:var({tone})"></i>'
+               for n, (tall, tone) in enumerate(((0.8, "--a"), (0.6, "--s"), (0.43, "--t"), (0.28, "--s")))),
+}
+
+
+def cover(folder: Path, title: str, size: tuple, settings: dict) -> Path:
+    """The default picture of a video in the Videos list: its title on a light ground with one bold shape.
+    The colours are one of COVER_PALETTES and the shape one of four, the same every time for the same title.
+    Kept in `folder` under a name made from what was drawn, so it is drawn once."""
+    import hashlib
+    title = " ".join(str(title).split()) or "Untitled"
+    seed = hashlib.sha256(title.encode("utf-8")).digest()
+    ground, accent, text = COVER_PALETTES[seed[0] % len(COVER_PALETTES)]
+    shape, (width, height) = seed[1] % COVER_SHAPES, size
+    key = hashlib.sha256(repr((COVER_RECIPE, title, ground, accent, text, shape, width, height)).encode("utf-8")).hexdigest()[:16]
+    out = folder / f".cover-{key}.jpg"
+    if out.is_file():
+        return out
+    unit, tall = min(width, height), height > width
+    shrink = 1 if len(title) <= 18 else 0.8 if len(title) <= 34 else 0.64 if len(title) <= 56 else 0.5
+    box = "left:8%;right:8%;top:6%;height:40%" if tall else "left:7%;width:54%;top:0;bottom:0"
+    page = (
+        "<!doctype html><meta charset='utf-8'><style>"
+        f"body{{margin:0;font-family:{FONTS}}}"
+        f".k{{position:relative;width:{width}px;height:{height}px;overflow:hidden;background:{ground};color:{text};"
+        f"--u:{unit}px;--a:{accent};--t:{text};--s:color-mix(in srgb,{accent} 38%,{ground})}}"
+        ".art{position:absolute;right:0;bottom:0;width:var(--u);height:var(--u)}.art i{position:absolute;display:block}"
+        f".box{{position:absolute;{box};display:flex;flex-direction:column;justify-content:center;align-items:flex-start}}"
+        ".rule{width:calc(var(--u)*.13);height:calc(var(--u)*.022);border-radius:99px;background:var(--a);margin-bottom:calc(var(--u)*.045)}"
+        f".h{{font-weight:800;line-height:1.12;letter-spacing:-.01em;text-wrap:balance;font-size:calc(var(--u)*.15*{shrink})}}"
+        f"</style><section class='k'><div class='art'>{_COVER_ART[shape]}</div>"
+        f"<div class='box'><div class='rule'></div><div class='h'>{html.escape(title)}</div></div></section>"
+    )
+    folder.mkdir(parents=True, exist_ok=True)
+    cache_dir().mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="cover-", dir=cache_dir()) as work:
+        drawn = Path(work) / "cover.png"
+        _screenshot(page, width, height, drawn, settings, transparent=False)
+        with Image.open(drawn) as image:
+            image.convert("RGB").crop((0, 0, width, height)).save(out, "JPEG", quality=88, optimize=True)
+    for old in folder.glob(".cover-*.jpg"):  # the title or colours changed: the earlier cover is no longer this video's
+        if old != out:
+            try:
+                old.unlink(missing_ok=True)
+            except OSError:  # still being sent to a browser: the next cover drawn clears it
+                pass
+    return out
+
+
 def render_end_card(out: Path, width: int, height: int, card: dict, brand: dict, logo: Path | None,
                     settings: dict) -> None:
     unit = min(width, height)

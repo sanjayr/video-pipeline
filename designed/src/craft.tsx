@@ -313,3 +313,107 @@ export const Bar: React.FC<{ c: Colours; left: number; top: number; width: numbe
     <div style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%`, height: "100%", borderRadius: height, background: colour ?? c.accent, transform: `scaleX(${p})`, transformOrigin: "0 50%" }} />
   </div>
 )
+
+/* ---------- one idea that transforms: morphs, floods, an iris, a mask line, a cursor, the beat ---------- */
+
+/**
+ * 0 to 1 on a critically damped spring: quick, and it never passes its target. `w` is how stiff (12 slow and
+ * heavy, 40 quick and light). The right curve for a shape changing size or place.
+ */
+export function settle(t: number, start: number, w = 20): number {
+  const x = Math.max(0, t - start)
+  return 1 - (1 + w * x) * Math.exp(-w * x)
+}
+
+/** A box on the stage: where it is, how big, how round, what colour. */
+export type Shape = { left: number; top: number; width: number; height: number; radius?: number; colour?: string }
+
+/**
+ * The style of one element on its way from one shape to another as `p` goes 0 to 1: the same thing changing size,
+ * roundness and colour, not one thing replaced by another. Put the old content out before `p` passes 0.3 and the
+ * new content in after 0.6, so words never overlap.
+ */
+export function morph(p: number, from: Shape, to: Shape): React.CSSProperties {
+  const at = (a: number, b: number) => a + (b - a) * p
+  return {
+    position: "absolute",
+    left: at(from.left, to.left),
+    top: at(from.top, to.top),
+    width: at(from.width, to.width),
+    height: at(from.height, to.height),
+    borderRadius: at(from.radius ?? 0, to.radius ?? 0),
+    background: from.colour && to.colour ? mix(from.colour, to.colour, p) : (to.colour ?? from.colour),
+    overflow: "hidden",
+  }
+}
+
+/**
+ * A colour flooding the frame from a point, with a hard edge, as `p` goes 0 to 1: how one shot becomes the next
+ * without a cut. Start it from the thing the eye is on (a dot, a button, the accent word).
+ */
+export const Flood: React.FC<{ p: number; x: number; y: number; W: number; H: number; colour: string }> = ({ p, x, y, W, H, colour }) => {
+  const reach = Math.hypot(Math.max(x, W - x) + W * 0.5, Math.max(y, H - y) + H * 0.5)
+  if (p <= 0) return null
+  return <div style={{ position: "absolute", left: -W * 0.5, top: -H * 0.5, width: W * 2, height: H * 2, background: colour, clipPath: `circle(${(reach * p).toFixed(1)}px at ${x + W * 0.5}px ${y + H * 0.5}px)` }} />
+}
+
+/** Its children seen through a round opening that grows from a point as `p` goes 0 to 1 (and closes as it falls). */
+export const Iris: React.FC<{ p: number; x: number; y: number; W: number; H: number; children: React.ReactNode }> = ({ p, x, y, W, H, children }) => {
+  const reach = Math.hypot(Math.max(x, W - x), Math.max(y, H - y))
+  return <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, clipPath: `circle(${(reach * Math.max(0, p)).toFixed(1)}px at ${x}px ${y}px)` }}>{children}</div>
+}
+
+/** A line of type rising into view through a mask line, as `p` goes 0 to 1. Nothing pops in; it arrives from below its own baseline. */
+export const Rise: React.FC<{ p: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ p, style, children }) => (
+  <span style={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", paddingBottom: "0.08em", ...style }}>
+    <span style={{ display: "inline-block", transform: `translate3d(0, ${((1 - Math.min(1, Math.max(0, p))) * 108).toFixed(2)}%, 0)` }}>{children}</span>
+  </span>
+)
+
+/**
+ * A pointer that drives a product screen: it glides between the stops and presses at those marked `click`. Use it
+ * whenever the scene shows software being used; a screen that changes by itself looks like a slideshow.
+ * stops: [{ at (seconds), x, y, click? }] in stage pixels, in time order.
+ */
+export const Cursor: React.FC<{ t: number; stops: { at: number; x: number; y: number; click?: boolean }[]; size?: number; colour?: string }> = ({ t, stops, size = 44, colour = "#111418" }) => {
+  if (!stops.length || t < stops[0].at - 0.6) return null
+  let x = stops[0].x
+  let y = stops[0].y
+  let press = 0
+  for (let i = 0; i < stops.length; i++) {
+    const stop = stops[i]
+    const before = stops[i - 1] ?? { at: stop.at - 0.6, x: stop.x + 160, y: stop.y + 120 }
+    const travel = Math.min(0.7, Math.max(0.25, stop.at - before.at))
+    const p = tween(t, [stop.at - travel, stop.at], [0, 1], "inOut")
+    if (t >= stop.at - travel) {
+      x = before.x + (stop.x - before.x) * p
+      y = before.y + (stop.y - before.y) * p
+    }
+    if (stop.click) press = Math.max(press, tween(t, [stop.at, stop.at + 0.09], [0, 1], "out") * tween(t, [stop.at + 0.09, stop.at + 0.28], [1, 0], "inOut"))
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" style={{ position: "absolute", left: x, top: y, transform: `scale(${(1 - 0.16 * press).toFixed(3)})`, transformOrigin: "0 0", opacity: appear(t, stops[0].at - 0.6, 0.25), filter: "drop-shadow(0 3px 5px rgba(0,0,0,0.28))" }}>
+      <path d="M4 2.5v17l4.6-4.3 3 6.6 2.9-1.3-3-6.5H18z" fill={colour} stroke="#ffffff" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * The moment of the music's beat nearest to `wanted` seconds, a hair early so a move begun then lands on the beat.
+ * `beats` is the scene's own list (empty when the video has no studio music: then `wanted` comes back unchanged).
+ * A move that follows a spoken word keeps the word's time; use this for everything the voice does not pin down.
+ */
+export function onBeat(beats: number[] | undefined, wanted: number, within = 0.3): number {
+  if (!beats?.length) return wanted
+  const nearest = beats.reduce((best, beat) => (Math.abs(beat - wanted) < Math.abs(best - wanted) ? beat : best), beats[0])
+  return Math.abs(nearest - wanted) <= within ? Math.max(0, nearest - 0.05) : wanted
+}
+
+/**
+ * 1 while `t` is between two moments: it arrives over `length` seconds on a soft landing and leaves in `out`
+ * seconds, gathering speed. The `p` of anything that comes and later goes: a `Rise` headline that is replaced by
+ * the next one in the same place, a label, a figure.
+ */
+export function between(t: number, from: number, to: number, length = 0.6, out = 0.3): number {
+  return Math.min(tween(t, [from, from + length], [0, 1], "out"), tween(t, [to - out, to], [1, 0], "in"))
+}

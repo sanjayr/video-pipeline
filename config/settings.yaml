@@ -67,6 +67,17 @@ providers:
       hi-IN:
         code: hi
         voices: [hf_alpha, hf_beta, hm_omega, hm_psi]
+  # ElevenLabs voices, reached through fal.ai (needs FAL_KEY and a balance at fal.ai). Prices and inputs are fal's
+  # own, read on 2026-11-16. The first voice listed is used when a video has not chosen one.
+  elevenlabs:
+    usd_per_1000_chars:
+      "elevenlabs/tts/eleven-v4": 0.08
+      "elevenlabs/tts/eleven-v4-turbo": 0.04
+    voices: [Sarah, Rachel, Aria, Charlotte, Alice, Matilda, Laura, Jessica, Lily, Brian, Adam, Daniel, George, Roger,
+      Charlie, Callum, Liam, Will, Eric, Chris, Bill]
+    women: [Sarah, Rachel, Aria, Charlotte, Alice, Matilda, Laura, Jessica, Lily]
+    controls:
+      stability: [0.0, 1.0, 0.5]    # [lowest, highest, default]: lower is more expressive, higher is steadier
   sarvam:
     max_chars: 2500                 # per request (one scene)
     inr_per_10k_chars:              # pay-as-you-go, excluding GST (Nov 2026)
@@ -197,6 +208,7 @@ thumbnails:
   short_side: 720         # 1280x720 for 16:9, the size YouTube asks for
   jpeg_quality: 90
   opening_seconds: 1.0    # how long the chosen thumbnail shows when it is put at the start of the video
+  cover_long_side: 960    # the default cover picture on a video's card in the Videos list
 
 # Captions follow the voice: each voice line is listened to on this computer (faster-whisper, free) to find when
 # every word is spoken. Lines that cannot be heard well keep the estimate. `python` must have faster-whisper.
@@ -217,6 +229,12 @@ sound:
 social:
   linkedin_version: "202610"
   instagram_version: v27.0
+
+# Sharing the studio with testers (pipeline/sharing.py): what all testers together may use in a day.
+sharing:
+  daily:
+    claude: 60            # scripts, descriptions, suggestions and other requests to Claude
+    animate: 6            # scenes animated (each costs about $2 to $3 of Claude usage with the design review)
 
 # Background music under the narration.
 music:

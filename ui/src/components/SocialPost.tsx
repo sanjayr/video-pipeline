@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { ExternalLink, Send } from "lucide-react"
+import { ExternalLink, Send, Settings } from "lucide-react"
 import { toast } from "sonner"
 
 import { Field, Pick } from "@/components/fields"
@@ -96,7 +96,9 @@ export function SocialPost({
           </p>
         </div>
         <Button variant="outline" size="sm" asChild>
-          <a href="#settings">{connected.length ? "Accounts" : "Connect an account"}</a>
+          <a href="#settings">
+            <Settings className="size-4" /> {connected.length ? "Accounts" : "Connect an account"}
+          </a>
         </Button>
       </div>
 

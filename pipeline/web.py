@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 import yaml
-from flask import Flask, abort, jsonify, request, send_from_directory
+from flask import Flask, abort, g, jsonify, redirect, request, send_from_directory, session
 
 from . import ff, release as release_module
 from .cache import Cache
@@ -27,11 +27,13 @@ from . import backup as backup_module
 from . import brandkit
 from . import film
 from . import footage
+from . import graphics
 from . import library
 from . import media as media_module
 from . import providers as providers_module
 from . import resolve as resolve_module
 from . import review as review_module
+from . import sharing
 from . import social
 from . import sound
 from . import sources as sources_module
@@ -40,6 +42,9 @@ from .settings import ROOT, brands_dir, cache_dir, load_keys, load_local, load_s
 
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 600 * 1024 * 1024  # own video clips can be large
+app.config.update(SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_NAME="studio", PERMANENT_SESSION_LIFETIME=7 * 24 * 3600)
+# Signs the login cookie. A throwaway key until sharing is on; then the kept one, so a restart signs nobody out.
+app.secret_key = os.urandom(32).hex()
 PROJECTS = ROOT / "projects"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 LANGUAGES = {"en-IN": "English (India)", "hi-IN": "Hindi", "kn-IN": "Kannada", "ta-IN": "Tamil",
@@ -175,6 +180,141 @@ def _plain(problem: str) -> str:
     return f"{where}: {message}"
 
 
+# ---- sharing with testers: a login in front of everything, and a tester's limits (pipeline/sharing.py) -----------
+
+LOGIN_PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knobly Studio</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ee;color:#1c1917;font:16px system-ui,sans-serif}
+form{width:min(22rem,calc(100vw - 2rem));background:#fff;border:1px solid #e3ded5;border-radius:14px;padding:1.6rem}h1{font-size:1.25rem;margin:0 0 .3rem}
+p{color:#6b655c;margin:0 0 1.1rem;font-size:.92rem}label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.35rem}
+input{width:100%;box-sizing:border-box;font:inherit;padding:.6rem .7rem;border:1px solid #cfc8bc;border-radius:8px}
+button{margin-top:1rem;width:100%;font:inherit;font-weight:600;padding:.65rem;border:0;border-radius:8px;background:#ef852f;color:#1c1917;cursor:pointer}
+.bad{color:#b42318;margin:.8rem 0 0}</style>
+<form method="post" action="/login"><h1>Knobly Studio</h1><p>Enter the password you were given to try the studio.</p>
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" autofocus required>
+<button>Sign in</button>__PROBLEM__</form></html>"""
+
+
+def _login_page(problem: str = "", status: int = 200):
+    import html
+    return LOGIN_PAGE.replace("__PROBLEM__", f'<p class="bad" role="alert">{html.escape(problem)}</p>' if problem else ""), status
+
+
+@app.before_request
+def _gate():
+    """With sharing off the studio is the owner's alone, as it always was. With it on, nothing is served without a
+    login, and a tester's requests are checked against what testers may do."""
+    g.role = "owner"
+    if not sharing.on():
+        return None
+    app.secret_key = sharing.secret_key()
+    if request.path in ("/login", "/logout"):
+        return None
+    role = session.get("role")
+    if role not in ("owner", "tester"):
+        if request.path.startswith("/api/"):
+            return jsonify({"ok": False, "problems": ["Please sign in again."]}), 401
+        return _login_page() if request.path == "/" else redirect("/")
+    g.role = role
+    if role != "tester":
+        return None
+    why = sharing.refused(request.method, request.path)
+    if not why and request.method == "POST":
+        body = request.get_json(silent=True) or {}
+        if request.path == "/api/projects" and body.get("name") and body["name"] not in sharing.tester_videos():
+            why = "That video belongs to the studio's owner."
+        elif request.path in sharing.COUNTED:
+            why = sharing.spend("claude")
+        elif re.fullmatch(r"/api/projects/[^/]+/animate", request.path):
+            scenes = 1
+            if body.get("scene") in ("all", "redo"):
+                try:
+                    saved = yaml.safe_load((_project_dir(request.path.split("/")[3]) / "project.yaml").read_text(encoding="utf-8"))["scenes"]
+                    coded = [bool((s["visual"].get("design") or {}).get("code")) for s in saved]
+                    scenes = max(1, sum(coded) if body["scene"] == "redo" else len(coded) - sum(coded))
+                except (OSError, KeyError, TypeError):
+                    scenes = 1
+            why = sharing.spend("animate", scenes)
+        elif re.fullmatch(r"/api/projects/[^/]+/language", request.path):
+            why = sharing.spend("claude")
+    if why:
+        return jsonify({"ok": False, "problems": [why]}), 403
+    return None
+
+
+@app.after_request
+def _remember_tester_video(response):
+    """A video a tester creates becomes a tester's video: the only kind they can open afterwards."""
+    if getattr(g, "role", "owner") == "tester" and request.method == "POST" and response.status_code == 200 and (
+            request.path == "/api/projects" or re.fullmatch(r"/api/projects/[^/]+/language", request.path)):
+        made = (response.get_json(silent=True) or {}).get("name")
+        if made:
+            sharing.add_tester_video(made)
+    return response
+
+
+@app.get("/login")
+def login_page():
+    return redirect("/") if not sharing.on() or session.get("role") else _login_page()
+
+
+@app.post("/login")
+def login():
+    if not sharing.on():
+        return redirect("/")
+    address = request.headers.get("Cf-Connecting-Ip") or request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "?"
+    try:
+        role = sharing.role_for(request.form.get("password", ""), address)
+    except PermissionError as error:
+        return _login_page(str(error), 429)
+    if not role:
+        return _login_page("That password is not right.", 401)
+    session.clear()
+    session["role"] = role
+    session.permanent = True
+    return redirect("/")
+
+
+@app.get("/logout")
+def logout():
+    session.clear()
+    return redirect("/")
+
+
+@app.get("/api/sharing")
+def sharing_state():
+    return jsonify({"ok": True, **sharing.status()})
+
+
+@app.post("/api/sharing")
+def sharing_switch():
+    """Switch sharing on (with the owner's own password) or off. Switching on answers with the tester password,
+    once; the owner stays signed in."""
+    body = request.get_json(silent=True) or {}
+    if not body.get("on"):
+        sharing.stop()
+        session.clear()
+        return jsonify({"ok": True, **sharing.status()})
+    try:
+        tester = sharing.start(str(body.get("password", "")), int(request.host.rsplit(":", 1)[-1]) if ":" in request.host else 8765)
+    except ValueError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+    app.secret_key = sharing.secret_key()
+    session["role"] = "owner"
+    session.permanent = True
+    return jsonify({"ok": True, "tester_password": tester, **sharing.status()})
+
+
+@app.post("/api/sharing/<what>")
+def sharing_change(what):
+    """A new tester password (the old one stops working for new sign-ins), or a new link."""
+    if what == "password":
+        return jsonify({"ok": True, "tester_password": sharing.new_tester_password(), **sharing.status()})
+    if what == "link":
+        sharing.start_tunnel(int(request.host.rsplit(":", 1)[-1]) if ":" in request.host else 8765)
+        return jsonify({"ok": True, **sharing.status()})
+    abort(404)
+
+
 @app.get("/")
 def index():
     return send_from_directory(Path(__file__).parent / "static", "index.html", max_age=0)
@@ -197,19 +337,27 @@ def state():
     projects = [s for s in (_summary(f) for f in sorted(PROJECTS.iterdir()) if (f / "project.yaml").is_file()) if s]
     releases = [_read_json(p) for p in sorted(PROJECTS.glob("*/releases/*.json"))]
     disk = shutil.disk_usage(ROOT)
+    tester = getattr(g, "role", "owner") == "tester"
+    if tester:  # only what testers made; nothing of the owner's videos, repository, backups or deleted list
+        mine = sharing.tester_videos()
+        projects = [p for p in projects if p["name"] in mine]
+        releases = []  # testers cannot publish
+        remote = ""
     return jsonify({
+        "role": "tester" if tester else "owner",
+        "sharing": sharing.on(),
         "projects": sorted((p for p in projects if not p["archived"]), key=lambda p: -p["modified"]),
         # Put away but kept whole: off every list except the Videos page's own "Archived" group.
         "archived": sorted((p for p in projects if p["archived"]), key=lambda p: -p["modified"]),
-        "deleted": _deleted(),
+        "deleted": [] if tester else _deleted(),
         "releases": sorted(releases, key=lambda r: r["released"], reverse=True),
         "integrations": {
             "sarvam": "SARVAM_API_KEY" in keys, "fal": "FAL_KEY" in keys, "github": bool(remote),
             "flow": bool(shutil.which("flow-auto"))},
         "repo": remote,
-        "unpushed": bool(_git("status", "--porcelain").stdout.strip()),
+        "unpushed": False if tester else bool(_git("status", "--porcelain").stdout.strip()),
         "storage": {"cache": _folder_bytes(cache_dir()), "free": disk.free, "total": disk.total},
-        "backup": settings["backup"]["destinations"],
+        "backup": [] if tester else settings["backup"]["destinations"],
         "brands": _brands(),
         "dictionary": shared_pronunciation(),
         "options": {
@@ -229,7 +377,14 @@ def state():
                                if Path(settings["providers"]["kokoro"]["python"]).is_file() else {}),
             "controls": settings["providers"]["sarvam"]["controls"],
             "languages": LANGUAGES, "mix_names": writer.MIX_NAMES, "formats": list(settings["aspects"]),
+            # ElevenLabs: its voices, which of them are women, its control and its prices.
+            "elevenlabs": {"voices": settings["providers"]["elevenlabs"]["voices"],
+                           "women": settings["providers"]["elevenlabs"]["women"],
+                           "stability": settings["providers"]["elevenlabs"]["controls"]["stability"],
+                           "usd_per_1000_chars": settings["providers"]["elevenlabs"]["usd_per_1000_chars"]},
             "voice": {"kokoro": {"label": "Built-in voice (free, English and Hindi)", "models": ["kokoro-v1"]},
+                      "elevenlabs": {"label": "ElevenLabs (natural voices, paid)",
+                                     "models": list(settings["providers"]["elevenlabs"]["usd_per_1000_chars"])},
                       "dryrun": {"label": "Test tone (free)", "models": ["tone"]},
                       "sarvam": {"label": "Sarvam AI (Indian voices)",
                                  "models": list(settings["providers"]["sarvam"]["inr_per_10k_chars"])}},
@@ -575,7 +730,11 @@ def read_source():
         if upload:
             source = sources_module.read_file(Path(upload.filename or "file").name, upload.read())
         else:
-            source = sources_module.read_link(str((request.get_json(silent=True) or {}).get("link", "")))
+            link = str((request.get_json(silent=True) or {}).get("link", ""))
+            tester = getattr(g, "role", "owner") == "tester"
+            if tester and not sharing.public_address(link):
+                raise sources_module.SourceError("That address is not on the public internet.")
+            source = sources_module.read_link(link, private=not tester)  # the owner's private Google files are the owner's
     except sources_module.SourceError as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
     return jsonify({"ok": True, "source": {**source, "chars": len(source["text"])}})
@@ -944,7 +1103,7 @@ def act(name, action):
     folder = _project_dir(name)
     if not (folder / "project.yaml").is_file():
         abort(404)
-    approve = bool((request.get_json(silent=True) or {}).get("approve"))
+    approve = bool((request.get_json(silent=True) or {}).get("approve")) and getattr(g, "role", "owner") != "tester"
     def build(say) -> None:
         run(folder, approve=approve, say=say)
         settings = load_settings()
@@ -1479,6 +1638,62 @@ def stop_job():
     return jsonify({"ok": True})
 
 
+SAMPLES = ROOT / "demos"
+# What each sample video shows, in the words of the Samples page. A video in the folder that is not named here is
+# still listed, under its file name.
+SAMPLE_NOTES = {
+    "1-one-click": ("One click", "A dot becomes a button, a cursor presses it, and its colour floods the screen.", "Product screens"),
+    "2-how-far-is-the-moon": ("How far is the Moon?", "The textbook drawing pulls back to true scale and thirty Earths are stamped across the gap.", "Explainers"),
+    "3-time-did-the-rest": ("Time did the rest", "A monthly figure turns into a chart that draws itself over twenty years.", "Line charts"),
+    "4-world-map-routes": ("From Bengaluru", "A dotted world map spreads out and arcs fly to six cities, each with its real distance.", "World maps"),
+    "5-city-delivery-map": ("Dinner is on its way", "Streets draw outwards and a dot rides the route while the minutes count down.", "Street maps"),
+    "6-bar-chart-race": ("Who has the most people?", "Five bars run from 1960 to 2023 and one climbs past another.", "Bar charts"),
+    "7-donut-chart": ("Where does a salary go?", "Five parts are drawn round a ring, then one is singled out and totalled.", "Donut charts"),
+    "8-year-dot-grid": ("Twenty minutes a day", "One dot becomes a year of dots, fills day by day and regroups into three work weeks.", "Counts and grids"),
+}
+
+
+def _sample(file: str) -> Path:
+    video = SAMPLES / file
+    if video.parent != SAMPLES or video.suffix.lower() != ".mp4" or video.name.startswith(("_", ".")) or not video.is_file():
+        abort(404)
+    return video
+
+
+@app.get("/api/samples")
+def samples():
+    """The sample videos that show what the studio's animated scenes can look like (the files in demos/)."""
+    found = []
+    for video in sorted(SAMPLES.glob("*.mp4")) if SAMPLES.is_dir() else []:
+        if video.name.startswith(("_", ".")):
+            continue
+        title, shows, kind = SAMPLE_NOTES.get(video.stem, (video.stem.replace("-", " ").strip().capitalize(), "", ""))
+        try:
+            seconds = round(float(ff.probe(video)["format"]["duration"]), 1)
+        except Exception:  # a file that cannot be read as a video is still listed, without its length
+            seconds = None
+        found.append({"file": video.name, "title": title, "shows": shows, "kind": kind, "seconds": seconds,
+                      "bytes": video.stat().st_size, "url": f"/samples/{video.name}", "still": f"/samples/{video.name}.jpg"})
+    return jsonify({"samples": found})
+
+
+@app.get("/samples/<file>.jpg")
+def sample_still(file):
+    """A still picture of a sample, from late in it, when the picture is complete."""
+    video = _sample(file)
+    stills = SAMPLES / ".stills"
+    picture = stills / (video.name + ".jpg")
+    if not picture.is_file() or picture.stat().st_mtime < video.stat().st_mtime:
+        stills.mkdir(exist_ok=True)
+        ff.ffmpeg(["-ss", 8, "-i", video, "-frames:v", 1, "-vf", "scale=-2:540", "-q:v", 3, picture])
+    return send_from_directory(stills, picture.name, max_age=0)
+
+
+@app.get("/samples/<file>")
+def sample(file):
+    return send_from_directory(SAMPLES, _sample(file).name, conditional=True)
+
+
 @app.get("/media/<name>/<path:filename>")
 def media(name, filename):
     return send_from_directory(_project_dir(name) / "renders", filename, conditional=True)
@@ -1506,17 +1721,36 @@ def asset(name, filename):
 
 @app.get("/thumb/<name>.jpg")
 def thumb(name):
-    renders = _project_dir(name) / "renders"
-    videos = sorted(renders.glob("*_16x9_*p.mp4")) or sorted(renders.glob("*.mp4"))
-    if not videos:
+    """The picture on a video's card, built or not: its own thumbnail image, else the sample thumbnail its owner
+    chose, else a cover drawn from its title on a light, contrasting colour pair (`graphics.cover`)."""
+    folder = _project_dir(name)
+    try:
+        data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError):
         abort(404)
-    picture = renders / ".thumb.jpg"
-    if not picture.is_file() or picture.stat().st_mtime < videos[0].stat().st_mtime:
-        ff.ffmpeg(["-ss", 1, "-i", videos[0], "-frames:v", 1, "-vf", "scale=480:-2", picture])
-    return send_from_directory(renders, ".thumb.jpg", max_age=0)
+    chosen = data.get("thumbnail") or {}
+    own = folder / str(chosen["file"]) if chosen.get("file") else None
+    if own and own.is_file():
+        return send_from_directory(own.parent, own.name, max_age=0)
+    for drawn in (_read_json(folder / "manifest.json") or {}).get("thumbnails", []):
+        if chosen.get("choice") and str(drawn.get("number")) == str(chosen["choice"]) and (folder / drawn["file"]).is_file():
+            return send_from_directory((folder / drawn["file"]).parent, Path(drawn["file"]).name, max_age=0)
+    settings = load_settings()
+    formats = [str(f) for f in data.get("formats") or []]
+    wide, high = (int(n) for n in ("16x9" if "16x9" in formats or not formats else formats[0]).split("x"))
+    long_side = settings["thumbnails"]["cover_long_side"]
+    size = (long_side, round(long_side * high / wide / 2) * 2) if wide >= high else (round(long_side * wide / high / 2) * 2, long_side)
+    with COVER_LOCK:  # one browser at a time: a page of cards asks for all its covers at once
+        picture = graphics.cover(folder / "renders", data.get("title", name), size, settings)
+    return send_from_directory(picture.parent, picture.name, max_age=0)
+
+
+COVER_LOCK = threading.Lock()
 
 
 def serve(port: int = 8765, open_browser: bool = True) -> None:
     if open_browser:
         threading.Timer(1.0, lambda: os.startfile(f"http://127.0.0.1:{port}")).start()
+    if sharing.on():  # sharing was left on: the old link died with the last window, so ask for a new one
+        sharing.start_tunnel(port)
     app.run(host="127.0.0.1", port=port, threaded=True)

@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "Set aside ten thousand rupees a month for twenty years. You put in twenty four lakh; it can grow to nearly a crore.",
+      "on_screen_text": ""
+    }
+  ]
+}

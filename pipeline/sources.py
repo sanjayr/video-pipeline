@@ -271,8 +271,9 @@ def read_private(link: str, file_id: str, ask=None) -> dict:
     return {"name": title[6:].strip() or "Google Drive file", "kind": "Google Drive (private)", "text": body}
 
 
-def read_link(link: str) -> dict:
-    """The text behind a YouTube, Google Drive / Docs or web address."""
+def read_link(link: str, private: bool = True) -> dict:
+    """The text behind a YouTube, Google Drive / Docs or web address. `private` allows a Google file that is not
+    shared publicly to be read as the owner; a tester's request never may."""
     link = link.strip()
     if not re.match(r"https?://", link, re.I):
         link = "https://" + link
@@ -283,7 +284,7 @@ def read_link(link: str) -> dict:
     if video:
         return _youtube(video, link)
     google = _google(url)
-    private = _drive_id(url) if google else None
+    private = _drive_id(url) if google and private else None
     try:
         data, content, named = _fetch(google or link)
     except SourceError:

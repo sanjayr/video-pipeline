@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, ChevronLeft, ChevronRight, Clapperboard, ImagePlus, LoaderCircle, Lock, PencilLine, RotateCcw, Sparkles, Upload } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, Clapperboard, ImagePlus, LoaderCircle, Lock, LockOpen, PencilLine, RotateCcw, Sparkles, Trash2, Upload, X } from "lucide-react"
 
 import { Field, Pick } from "@/components/fields"
 import { tone } from "@/components/shared"
@@ -52,6 +52,7 @@ export function SceneAnimation({
   onMaker,
   onFinal,
   onOwn,
+  footage: footageAllowed,
   looks,
   onLook,
   onBackdrop,
@@ -67,6 +68,8 @@ export function SceneAnimation({
   /** The one choice for the whole video: what makes every scene's picture. */
   onMaker: (maker: Maker) => void
   onFinal: (id: string, final: boolean) => void
+  /** False for a tester: footage from Google Flow or Veo is made in the owner's own Chrome. */
+  footage: boolean
   /** The looks a film can have ([look, name, what it is like]) and choosing one for this video. */
   looks: [string, string, string][]
   onLook: (look: string) => void
@@ -176,7 +179,7 @@ export function SceneAnimation({
       <div className="mb-5 flex flex-wrap items-end gap-4 rounded-xl border bg-card p-4">
         <div className="w-72 max-w-full">
           <Field label="Make this video's scenes with" htmlFor="scene-maker">
-            <Pick id="scene-maker" value={videoMaker} disabled={busy} onChange={(value) => onMaker(value as Maker)} options={MAKERS} />
+            <Pick id="scene-maker" value={videoMaker} disabled={busy} onChange={(value) => onMaker(value as Maker)} options={footageAllowed ? MAKERS : MAKERS.filter(([maker]) => maker === "claude" || maker === videoMaker)} />
           </Field>
         </div>
         {videoMaker === "claude" && (
@@ -371,7 +374,7 @@ export function SceneAnimation({
                   <Sparkles /> Change the scene
                 </Button>
                 <Button variant="ghost" onClick={() => setChanging(false)}>
-                  Cancel
+                  <X /> Cancel
                 </Button>
               </div>
             </div>
@@ -379,7 +382,7 @@ export function SceneAnimation({
             <div className="flex flex-wrap items-center gap-2">
               {scene.final ? (
                 <Button variant="outline" disabled={busy} onClick={() => onFinal(scene.id, false)}>
-                  Reopen to change it
+                  <LockOpen /> Reopen to change it
                 </Button>
               ) : own ? (
                 <>
@@ -388,7 +391,7 @@ export function SceneAnimation({
                   </Button>
                   {ownButton("Replace it")}
                   <Button variant="ghost" disabled={busy || adding !== null} onClick={() => void onOwn(scene.id, null, videoMaker === "claude" ? "" : videoMaker)}>
-                    Remove my clip
+                    <Trash2 /> Remove my clip
                   </Button>
                 </>
               ) : footage ? (
@@ -468,7 +471,7 @@ export function SceneAnimation({
               </Button>
               {scene.visual.backdrop && (
                 <Button variant="ghost" size="sm" disabled={busy} onClick={() => void onBackdrop(scene.id, null)}>
-                  Remove
+                  <Trash2 /> Remove
                 </Button>
               )}
             </div>

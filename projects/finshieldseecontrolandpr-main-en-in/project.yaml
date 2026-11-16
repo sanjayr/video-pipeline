@@ -1,0 +1,176 @@
+brand_kit: knoblyconsulting
+budget:
+  inr: 0
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 9x16
+language: en-IN
+logo: assets/logo-954ec8b446.png
+look: cinematic
+music:
+  file: assets/music-studio-calm.wav
+picture:
+  model: card
+  provider: dryrun
+product: finshieldseecontrolandpr
+pronunciation:
+  CSV: C S V
+  FinShield: Fin Shield
+  GST: G S T
+  GSTIN: G S T I N
+  PDF: P D F
+  Tally: Tally
+  XML: X M L
+  24.8 lakh: 24 point 8 lakh
+  14.2 months: 14 point 2 months
+scenes:
+- final: true
+  id: s01
+  narration: Do you know where your cash will be in 90 days? FinShield shows 24.8 lakh rupees and 14.2 months of runway on one dashboard, and flags a shortage 12 days ahead.
+  plan:
+    title: Where Is Your Cash
+    purpose: Hook the viewer with their own question and show that one dashboard answers it.
+    progression: The question appears first, then the cash and runway figures rise in, then a calm shortage note.
+    camera_angle: Eye level
+    shot_type: Medium
+    composition: Headline in the upper third, figures centred below, with space around them.
+    movement: Slow push-in
+    prompt: A clean editorial dashboard view with large rupee figures on a warm cream background, soft even light, orange accent lines, calm and minimal, no text.
+    sound: Soft pad swell with a light tick as each figure lands.
+    transition: Straight cut to the next scene.
+  visual:
+    design:
+      template: title
+      headline: Where will your cash be in 90 days?
+      subline: ₹24.8L cash · 14.2 months runway
+      code: film/s01.tsx
+    prompt: Show the headline 'Where will your cash be in 90 days?' first, then the subline '₹24.8L cash · 14.2 months runway', with ₹24.8L emphasised in the accent colour. The last beat adds 'Shortage flagged 12 days ahead'. The voice is calm and unhurried.
+- final: true
+  id: s02
+  narration: Upload a CSV, PDF or Tally XML, with no bank login. See collections, GST risk and a credit rating of A, 72.4 out of 100, matched with 16 plus lenders.
+  plan:
+    title: One Place For Everything
+    purpose: Show how easily statements go in and what the dashboard gives back.
+    progression: The heading appears and each point enters one by one in time with the voice.
+    camera_angle: Top down
+    shot_type: Medium
+    composition: Heading at the top, a left-aligned list below with a thin accent rule.
+    movement: Slow drift upward
+    prompt: A top-down editorial layout on warm cream with clean rows of figures and thin orange rules, soft even light, minimal, no text.
+    sound: A gentle tick as each point appears over a warm pad.
+    transition: Straight cut to the closing scene.
+  visual:
+    design:
+      template: bullets
+      heading: No bank login needed
+      items:
+      - Upload CSV, PDF or Tally XML
+      - Collections aging and GST risk
+      - Credit rating A, 72.4/100
+      - 16+ lenders checked
+      code: film/s02.tsx
+    prompt: 'Show the heading ''No bank login needed'', then these points one at a time: ''Upload CSV, PDF or Tally XML'', ''Collections aging and GST risk'', ''Credit rating A, 72.4/100'' and ''16+ lenders checked''. Emphasise ''No bank login''. The pace is steady and clear.'
+- final: true
+  id: s03
+  narration: Setup takes four steps. Pro is 999 rupees a month. Get Started with FinShield and be live in 5 minutes, with no bank login needed.
+  plan:
+    title: Start In Minutes
+    purpose: Make starting feel simple and close with a clear call to action.
+    progression: The call to action appears, then the price and the reassurance, and the scene holds on a calm final frame.
+    camera_angle: Eye level
+    shot_type: Close-up
+    composition: Headline centred with the subline beneath it and generous margins.
+    movement: Slow push-in, then hold
+    prompt: A calm, minimal end frame on warm cream with a single orange accent line, soft even light, spacious and reassuring, no text.
+    sound: Music resolves to a warm final chord.
+    transition: Gentle fade out on the final frame.
+  visual:
+    design:
+      template: title
+      headline: Get Started with FinShield
+      subline: Live in 5 minutes · Pro ₹999/month · No bank login
+      code: film/s03.tsx
+    prompt: Show the headline 'Get Started with FinShield' with the subline 'Live in 5 minutes · ₹999/month Pro · No bank login'. Emphasise 'Get Started' in the accent colour. The voice is warm and resolved.
+schema_version: 1
+script:
+  overview:
+    objective: Show how FinShield gives one clear view of cash, risk and credit without a bank login, and get viewers to sign up.
+    audience: Owners and finance leads of Indian SMEs, traders, manufacturers, IT services firms, retailers and funded startups, plus CA firms, roughly 30 to 55.
+    category: Social media video
+    platform: Vertical 9:16 for Instagram Reels, YouTube Shorts and LinkedIn.
+  creative:
+    concept: 'A calm finance advisor answers one question: where will your cash be in 90 days? Clean dashboard figures answer it.'
+    theme: One clear view of your cash, with no bank login.
+    storytelling: 'Problem and solution: the hook names the worry, the middle shows what FinShield covers, the end gives a simple way to start.'
+    mood: Calm, reassuring and practical, even when the shortage alert appears.
+  messaging:
+    pain_points: Owners switch between bank portals and spreadsheets to see their cash, and learn about shortages, overdue payments or GST problems only after they happen.
+    key_message: One dashboard shows your cash, risk and credit, and you never share a bank login.
+    talking_points: One dashboard with 24.8L cash and 14.2 months runway; a 90-day forecast that flags a shortage 12 days ahead; CSV, PDF or Tally XML upload; collections aging and GST risk; credit rating A, 72.4/100, and 16+ lenders; live in 4 steps; Pro at ₹999/month.
+    cta: Get Started with FinShield and be live in 5 minutes, with no bank login needed.
+  story:
+    hook: Do you know where your cash will be in 90 days?
+    beginning: The question is posed and FinShield's one dashboard answers it with cash and runway.
+    middle: Statements upload without a bank login, and collections, GST risk and credit rating appear in one place.
+    climax: The forecast flags a shortage 12 days ahead, so the owner has time to act.
+    ending: Setup takes four steps and Pro costs ₹999 a month.
+    conclusion: Get Started with FinShield and be live in 5 minutes, with no bank login needed.
+  style:
+    video_style: 'Editorial: large clean type and dashboard-style figures on a warm light page.'
+    palette: 'Page #FFFAF1, accent #DB5919, text #17211B, used exactly.'
+    lighting: Soft, even and bright, with no harsh shadows.
+    camera: Steady, slow push-ins on figures; no handheld movement.
+    textures: Smooth paper-like background with thin rules and plenty of space.
+    references: Editorial finance magazines and calm fintech dashboards.
+  audio:
+    genre: Minimal ambient with soft piano.
+    mood: Calm and reassuring.
+    bpm: About 70.
+    instruments: Soft piano, warm pad, light pulse.
+    progression: Starts sparse, adds a gentle pad in the middle, and resolves warmly on the call to action.
+    ambience: Almost none; a quiet room tone.
+    transitions: Soft swells and a light tick on each new figure.
+  voiceover:
+    voice: Warm, mature advisor.
+    gender: Female
+    age: Mature
+    accent: Indian English (en-IN)
+    delivery: Calm and reassuring, never alarmed.
+    pacing: Natural
+  consistency:
+    characters: None; the voice is the only presence.
+    products: The FinShield dashboard, drawn as clean figures in text.
+    locations: None; a plain light page.
+    props: None.
+    logos: The FinShield name appears in text only; no logo is used unless supplied.
+  editing:
+    cuts: Straight cuts between the three scenes.
+    pacing: Even and unhurried, with about 10 seconds per scene.
+    effects: Gentle fades, slide-ups and number count-ups.
+    overlays: Word-by-word captions with the spoken word highlighted in the accent colour.
+    typography: Bold headlines, uppercase labels and large rupee figures in a clean humanist sans-serif.
+    continuity: The same three colours, fonts and layout margins in every scene.
+  checklist:
+  - 'Continuity: the page #FFFAF1, accent #DB5919 and text #17211B stay the same in all three scenes.'
+  - 'Continuity: the captions sit in the same place in every scene.'
+  - 'Audio: the voice is calm and clear and the music stays quietly under it.'
+  - 'Audio: FinShield, GST and Tally are pronounced correctly.'
+  - 'Branding: only the brand''s three colours are used, with no stray colours.'
+  - 'Spelling: check FinShield, GSTIN, ₹24.8L, 14.2 months, ₹999, 72.4 and Tally XML.'
+  - 'Spelling: the call to action reads exactly as written.'
+  - 'Resolution: 9:16 at 1080x1920 with text inside the safe margins.'
+sound_effects: true
+thumbnail:
+  file: assets/thumbnail-73ed2337b8.png
+  in_video: true
+title: 'FinShield: See, Control and Protect Your Cash'
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: af_bella
+  provider: kokoro

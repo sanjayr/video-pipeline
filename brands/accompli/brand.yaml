@@ -1,0 +1,19 @@
+name: Accompli
+colours:
+  accent: '#0D9488'
+  background: '#ECFDF5'
+  text: '#134E4A'
+end_card:
+  cta: accompli.matsyaai.com
+  headline: Get Started Free
+  subline: Audit software for Chartered Accountants
+guidelines:
+  tagline: Audit Software for Chartered Accountants
+  about: Accompli is AI-powered audit software for CAs and CFOs in India, covering
+    MCA audit, Schedule III financial statements, GST and bank reconciliation, and
+    two-way Tally integration.
+  audience: Chartered accountants, CFOs and compliance teams in India
+  tone: confident, professional, plain-spoken
+  fonts: bold geometric sans-serif headlines, clean humanist sans-serif body
+  palette: '#0D9488, #134E4A, #0F766E, #5EEAD4, #059669, #ECFDF5'
+logo: logo.png

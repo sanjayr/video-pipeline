@@ -87,7 +87,7 @@ export function Dashboard() {
           <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
         </a>
       )}
-      {(lowSpace || !state.backup.length) && (
+      {state.role !== "tester" && (lowSpace || !state.backup.length) && (
         <a
           href="#backups"
           className="mb-5 flex max-w-4xl items-center gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm outline-none hover:border-warning/70 focus-visible:ring-3 focus-visible:ring-ring/50"

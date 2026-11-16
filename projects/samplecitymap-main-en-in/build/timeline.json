@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "duration": 10.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 10.0,
+      "narration": "Dinner is on its way. From the kitchen to your door, three point four kilometres in twelve minutes. Delivered.",
+      "on_screen_text": ""
+    }
+  ]
+}
