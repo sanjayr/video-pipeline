@@ -1,0 +1,293 @@
+{
+  "fps": 30,
+  "duration": 327.2667,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 5.0,
+      "narration": "Picture a tanker loaded with two million barrels of crude oil.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 5.0,
+      "duration": 7.0667,
+      "narration": "It leaves a Russian port, crosses thousands of kilometres of sea, and docks at a refinery in India.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 12.0667,
+      "duration": 8.6,
+      "narration": "Not long ago, that would have been a rare sight. Today, it is part of one of the most important energy relationships in the world.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s04",
+      "start": 20.6667,
+      "duration": 10.5667,
+      "narration": "But now another tanker is arriving from Guyana. More are coming from Brazil and Angola. And Washington wants India to buy more oil from Venezuela.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s05",
+      "start": 31.2333,
+      "duration": 9.1,
+      "narration": "So what is really going on? Is India finally leaving the Middle East behind? Is Russia losing its hold on India's oil market?",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s06",
+      "start": 40.3333,
+      "duration": 7.2667,
+      "narration": "Or is it something much bigger: a reshuffling of the global oil trade, with India caught right in the middle?",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s07",
+      "start": 47.6,
+      "duration": 13.1,
+      "narration": "Because India's oil story is no longer just about the cheapest barrel. It is about sanctions, wars, shipping routes, refinery economics, and the competing interests of the great powers.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s08",
+      "start": 60.7,
+      "duration": 7.9667,
+      "narration": "And the surprising part? India may have more suppliers than ever, and still be dangerously exposed to the next shock.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s09",
+      "start": 68.6667,
+      "duration": 6.0,
+      "narration": "This is how India's oil map was redrawn.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s10",
+      "start": 74.6667,
+      "duration": 7.0,
+      "narration": "To see how much India's oil map has changed, go back to twenty twenty-one.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s11",
+      "start": 81.6667,
+      "duration": 7.1333,
+      "narration": "Iraq. Saudi Arabia. The United Arab Emirates. Kuwait. These were India's big suppliers.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s12",
+      "start": 88.8,
+      "duration": 5.0,
+      "narration": "Russia, by comparison, hardly mattered.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s13",
+      "start": 93.8,
+      "duration": 9.4333,
+      "narration": "According to India's petroleum minister, Russian crude was just zero point two percent of India's oil imports before the Ukraine war.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s14",
+      "start": 103.2333,
+      "duration": 7.0,
+      "narration": "Then February twenty twenty-two changed everything. Russia invaded Ukraine.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s15",
+      "start": 110.2333,
+      "duration": 5.4667,
+      "narration": "Western governments imposed sanctions and restrictions on Russian energy exports.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s16",
+      "start": 115.7,
+      "duration": 13.4,
+      "narration": "Moscow suddenly needed new customers. And it had something those customers wanted: discounts. Russian crude was offered at prices that made it very attractive to refiners willing and able to buy it.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s17",
+      "start": 129.1,
+      "duration": 4.5,
+      "narration": "Indian refiners saw the opportunity.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s18",
+      "start": 133.6,
+      "duration": 10.8667,
+      "narration": "They began buying enormous quantities of Russian oil. A country that had supplied just zero point two percent of India's crude became its biggest supplier.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s19",
+      "start": 144.4667,
+      "duration": 8.8,
+      "narration": "Sanctions do not always make oil disappear. They change where it goes, who buys it, who carries it, and who makes money from it.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s20",
+      "start": 153.2667,
+      "duration": 6.5,
+      "narration": "But the next shock would show just how exposed India's supply line still was.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s21",
+      "start": 159.7667,
+      "duration": 5.0,
+      "narration": "Act two: the strait that changed the sums.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s22",
+      "start": 164.7667,
+      "duration": 4.5,
+      "narration": "Then came the Iran war.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s23",
+      "start": 169.2667,
+      "duration": 10.1,
+      "narration": "And for Indian refiners, the most important question was no longer just: where can we buy cheap oil? It was: can the oil actually reach us?",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s24",
+      "start": 179.3667,
+      "duration": 14.6,
+      "narration": "Look at the Strait of Hormuz. This narrow passage between Iran and Oman connects the Persian Gulf with the Gulf of Oman and the wider Indian Ocean. It is one of the world's most important energy chokepoints.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s25",
+      "start": 193.9667,
+      "duration": 8.0333,
+      "narration": "Saudi Arabia, Iraq, Kuwait, Qatar and the UAE all depend heavily on this water for their energy exports.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s26",
+      "start": 202.0,
+      "duration": 8.9,
+      "narration": "And India is particularly exposed. A large share of its crude imports normally passes through, or starts in, the Gulf.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s27",
+      "start": 210.9,
+      "duration": 6.8333,
+      "narration": "When the conflict disrupted shipping through Hormuz, the consequences went far beyond the supply of oil.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s28",
+      "start": 217.7333,
+      "duration": 5.0,
+      "narration": "Cargoes faced uncertainty. Shipping schedules changed.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s29",
+      "start": 222.7333,
+      "duration": 4.5,
+      "narration": "Insurance and freight costs rose.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s30",
+      "start": 227.2333,
+      "duration": 5.0,
+      "narration": "And Indian refiners had to rethink where their next shipments would come from.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s31",
+      "start": 232.2333,
+      "duration": 4.5,
+      "narration": "Russia became even more important.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s32",
+      "start": 236.7333,
+      "duration": 17.2,
+      "narration": "In January twenty twenty-six, Russian crude discharges in India averaged about one point one seven million barrels a day. By June, they had surged to around two point four three million, according to S and P Global Commodities at Sea.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s33",
+      "start": 253.9333,
+      "duration": 6.4333,
+      "narration": "Think about that. More than two million barrels of Russian crude, arriving every single day.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s34",
+      "start": 260.3667,
+      "duration": 7.9667,
+      "narration": "Russia's share of India's imports surged. At one point, it accounted for nearly half of India's crude purchases.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s35",
+      "start": 268.3333,
+      "duration": 7.5333,
+      "narration": "But then the picture began changing again. As the conflict evolved, Middle Eastern supplies started to recover.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s36",
+      "start": 275.8667,
+      "duration": 9.9333,
+      "narration": "Russian arrivals eased to around one point six four million barrels a day in September, then recovered to nearly two point one million in October.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s37",
+      "start": 285.8,
+      "duration": 10.9667,
+      "narration": "And October brought another extraordinary milestone. India's total crude imports reached a record: about five point five four million barrels a day.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s38",
+      "start": 296.7667,
+      "duration": 5.0,
+      "narration": "The Middle East was recovering too, especially Saudi Arabia and Iraq.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s39",
+      "start": 301.7667,
+      "duration": 10.5,
+      "narration": "This reversal matters. India was not permanently replacing the Middle East with Russia. It was constantly adjusting its purchases to changing conditions.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s40",
+      "start": 312.2667,
+      "duration": 8.5,
+      "narration": "The Gulf's advantage of geography had not gone away. But the reliability and cost of using it had become far less certain.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s41",
+      "start": 320.7667,
+      "duration": 6.5,
+      "narration": "And while the world was watching Russia and the Gulf, something else was happening.",
+      "on_screen_text": ""
+    }
+  ]
+}

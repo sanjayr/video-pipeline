@@ -1,7 +1,8 @@
 import { useRef, useState, type ReactNode } from "react"
-import { Check, ChevronDown, FileText, Link2, LoaderCircle, Palette, PencilLine, RotateCcw, Sparkles, Upload, X } from "lucide-react"
+import { Check, ChevronDown, FileText, Link2, LoaderCircle, Palette, PencilLine, RotateCcw, SlidersHorizontal, Sparkles, Upload, X } from "lucide-react"
 
 import { Field, FormatChecks, Pick } from "@/components/fields"
+import { MiniGuide } from "@/components/MiniGuide"
 import { PageHeader } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -22,6 +23,30 @@ const APPROACHES = pick("Problem and solution", "Chronological journey", "Hero's
 const TONES = pick("Warm and friendly", "Confident and professional", "Energetic and upbeat", "Calm and reassuring", "Serious and authoritative", "Inspiring and emotional")
 const MUSIC = pick("Upbeat and modern", "Calm and minimal", "Corporate and optimistic", "Cinematic and emotional", "Indian classical fusion", "No music")
 const AGES = pick("Young adult", "Middle-aged", "Mature")
+
+/** How much an Indian (Sarvam) voice may spend on one video, in rupees. A minute of narration costs about one to three. */
+const INDIAN_VOICE_LIMIT = 20
+
+/**
+ * The Sarvam model and speaker for a language and a Female or Male choice. Speaker names with a language part
+ * (name_kn_style) belong to that language; a model with no speaker for the language is passed over. A narration
+ * voice is preferred, then an advertising or documentary one.
+ */
+function indianVoice(speakers: Record<string, string[]>, models: string[], women: string[], language: string, gender: string) {
+  const code = language.slice(0, 2)
+  for (const model of models) {
+    const able = (speakers[model] ?? []).filter((id) => {
+      const part = id.split("_")[1]
+      return !part || part === code || (part === "enhi" && (code === "en" || code === "hi"))
+    })
+    if (!able.length) continue
+    const wanted = gender ? able.filter((id) => women.includes(id.split("_")[0]) === (gender === "Female")) : able
+    const list = wanted.length ? wanted : able
+    const speaker = ["narration", "ads", "documentary", "stories"].map((style) => list.find((id) => id.endsWith("_" + style))).find(Boolean) ?? list[0]
+    return { model, speaker }
+  }
+  return models.length ? { model: models[0], speaker: undefined } : null
+}
 
 /** Words that are in many company names and so say nothing about which brand a video is for. */
 const COMMON = /^(consulting|consultancy|consultants|solutions|technologies|technology|tech|services|systems|software|india|global|group|company|private|limited|pvt|ltd|llp|inc|labs|studio|studios|media|digital|the|and)$/i
@@ -62,6 +87,8 @@ export function Start({ own = false }: { own?: boolean }) {
   /** Suggested until the owner chooses: word-by-word captions when a phone format is made, none otherwise. */
   const [captions, setCaptions] = useState<string | null>(null)
   const [gender, setGender] = useState("")
+  /** Whose voice: the free built-in one, or an Indian voice from Sarvam AI. Paid, so it is used only when chosen. */
+  const [accent, setAccent] = useState("builtin")
   /** The brand kit chosen by hand ("" is None). Until then a kit is used only for a video about that brand. */
   const [kitChoice, setKitId] = useState<string | null>(null)
   const [pace, setPace] = useState("1")
@@ -81,6 +108,9 @@ export function Start({ own = false }: { own?: boolean }) {
   /** Writing the description from the source material: whether it is happening, and the last one written. */
   const [describing, setDescribing] = useState(false)
   const written = useRef("")
+  /** What the owner asks to be different about the description, and why the last rewrite did not happen. */
+  const [change, setChange] = useState("")
+  const [describeProblem, setDescribeProblem] = useState<string | null>(null)
   /** The optional questions stay folded away until asked for: the brief alone is enough to write a script. */
   const [more, setMore] = useState(false)
 
@@ -98,6 +128,9 @@ export function Start({ own = false }: { own?: boolean }) {
   const kitId = kitChoice ?? state!.brands.find((brand) => brandWords(brand.name).some((word) => new RegExp("\\b" + word, "i").test(about)))?.id ?? ""
   const kit = state!.brands.find((brand) => brand.id === kitId) ?? null
   const voices = options.builtin_voices[language] ?? []
+  const owner = state!.role === "owner" // a paid voice is the owner's to choose, never a tester's
+  const sarvamReady = state!.integrations.sarvam
+  const indian = owner && !own && accent === "indian"
   const phone = formats.some((format) => format !== "16x9")
   const captionStyle = captions ?? (phone ? "highlight" : "none")
   const sceneCount = Math.max(2, Math.round(Number(seconds) / Number(sceneSeconds)))
@@ -137,19 +170,22 @@ export function Start({ own = false }: { own?: boolean }) {
   /**
    * Fills "What is the video about?" from the source material. It happens by itself when the box is empty or still
    * holds the last description written this way; words the owner typed are only replaced when they ask (`asked`),
-   * and are then handed over so nothing they said is lost.
+   * and are then handed over so nothing they said is lost. With `wanted`, the description in the box is rewritten
+   * with that change made.
    */
-  async function describe(given: Source[], asked = false) {
+  async function describe(given: Source[], asked = false, wanted = "") {
     if (!given.length || describing) return
     const own = brief.trim() && brief !== written.current
     if (own && !asked) return
     setDescribing(true)
-    const result = await api.describe(given.map(({ name, text }) => ({ name, text })), own ? brief : "")
+    setDescribeProblem(null)
+    const result = await api.describe(given.map(({ name, text }) => ({ name, text })), wanted || own ? brief : "", wanted)
     setDescribing(false)
     if (!result.ok) {
-      setSourceProblem("The description could not be written from the source: " + result.problems.join(" "))
+      setDescribeProblem("The description could not be written from the source: " + result.problems.join(" "))
       return
     }
+    setChange("")
     written.current = result.brief
     setBrief(result.brief)
   }
@@ -216,7 +252,12 @@ export function Start({ own = false }: { own?: boolean }) {
           : "minimal"
     project.pronunciation = script.pronunciation ?? {}
     // A real voice straight away where the built-in one speaks the language; otherwise the test tone until one is chosen.
-    if (voices.length) {
+    const indianChoice = indian ? indianVoice(options.speakers, options.voice.sarvam?.models ?? [], options.sarvam_women, language, gender) : null
+    if (indianChoice) {
+      const params = { ...(indianChoice.speaker ? { speaker: indianChoice.speaker } : {}), ...(pace !== "1" ? { pace: Number(pace) } : {}) }
+      project.voice = { provider: "sarvam", model: indianChoice.model, ...(Object.keys(params).length ? { params } : {}) }
+      project.budget = { ...project.budget, inr: Math.max(project.budget.inr, INDIAN_VOICE_LIMIT) }
+    } else if (voices.length) {
       const speaker = gender ? voices.find((voice) => voice[1] === (gender === "Female" ? "f" : "m")) : undefined
       const params = { ...(speaker ? { speaker } : {}), ...(pace !== "1" ? { pace: Number(pace) } : {}) }
       project.voice = { provider: "kokoro", model: options.voice.kokoro?.models[0] ?? "kokoro-v1", ...(Object.keys(params).length ? { params } : {}) }
@@ -291,7 +332,9 @@ export function Start({ own = false }: { own?: boolean }) {
             ? "Bring a script written anywhere else. Its words are kept as they are and split into scenes for you to review."
             : "Describe the video. Claude writes the full script for you to review and change before anything is made."
         }
-      />
+      >
+        <MiniGuide id="new" />
+      </PageHeader>
 
       {problems.length > 0 && (
         <div role="alert" className="mb-5 rounded-xl border border-destructive/50 bg-destructive/10 p-4 text-sm">
@@ -344,41 +387,9 @@ export function Start({ own = false }: { own?: boolean }) {
           {!own && (
           <>
           <Field
-            label="What is the video about?"
-            htmlFor="start-brief"
-            hint={
-              describing
-                ? undefined
-                : sources.length
-                  ? "Written from your source material. Change anything: the script follows what is written here."
-                  : "The topic, and any names or numbers that must appear. Add source material below and this is written for you."
-            }
-          >
-            <Textarea
-              id="start-brief"
-              className={brief.length > 400 ? "min-h-80" : "min-h-32"}
-              disabled={describing}
-              value={brief}
-              placeholder="A promo for FinShield, an app that warns you about suspicious payments. It watches every account, alerts within seconds, and freezes a card with one tap."
-              onChange={(event) => setBrief(event.target.value)}
-              onBlur={() => void suggest()}
-            />
-            {describing && (
-              <p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-                <LoaderCircle className="size-4 animate-spin" /> Claude is writing the description from your source material… about 30 seconds
-              </p>
-            )}
-            {!describing && sources.length > 0 && (
-              <Button variant="ghost" size="sm" className="mt-1 -ml-2 text-primary-soft" onClick={() => void describe(sources, true)}>
-                <Sparkles /> {brief.trim() ? "Write it again from the source material" : "Write it from the source material"}
-              </Button>
-            )}
-          </Field>
-
-          <Field
-            label="Source material (optional)"
+            label="Source material"
             htmlFor="start-link"
-            hint="Documents, YouTube videos, Google Drive links or web pages to take the facts from."
+            hint="Optional. Documents, YouTube videos, Google Drive links or web pages to take the facts from. Add some and the description below is written for you."
           >
             <div className="flex flex-wrap gap-2">
               <Input
@@ -447,6 +458,69 @@ export function Start({ own = false }: { own?: boolean }) {
             )}
           </Field>
 
+          <Field
+            label="What is the video about?"
+            htmlFor="start-brief"
+            hint={
+              describing
+                ? undefined
+                : sources.length
+                  ? "Written from your source material. Change anything: the script follows what is written here."
+                  : "The topic, and any names or numbers that must appear."
+            }
+          >
+            <Textarea
+              id="start-brief"
+              className={brief.length > 400 ? "min-h-80" : "min-h-32"}
+              disabled={describing}
+              value={brief}
+              placeholder="A promo for FinShield, an app that warns you about suspicious payments. It watches every account, alerts within seconds, and freezes a card with one tap."
+              onChange={(event) => setBrief(event.target.value)}
+              onBlur={() => void suggest()}
+            />
+            {describing && (
+              <p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                <LoaderCircle className="size-4 animate-spin" /> {change.trim() ? "Claude is rewriting the description" : "Claude is writing the description from your source material"}… about 30 seconds
+              </p>
+            )}
+            {describeProblem && !describing && (
+              <p role="alert" className="mt-2 text-sm text-destructive">
+                {describeProblem}
+              </p>
+            )}
+            {!describing && sources.length > 0 && !brief.trim() && (
+              <Button variant="ghost" size="sm" className="mt-1 -ml-2 text-primary-soft" onClick={() => void describe(sources, true)}>
+                <Sparkles /> Write it from the source material
+              </Button>
+            )}
+            {!describing && sources.length > 0 && brief.trim() && (
+              <div className="mt-3">
+                <label htmlFor="start-change" className="text-sm text-muted-foreground">
+                  Want it different? Tell Claude what to change.
+                </label>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  <Input
+                    id="start-change"
+                    className="min-w-0 flex-1 basis-64"
+                    value={change}
+                    maxLength={1000}
+                    placeholder="Make it for shop owners, and focus on the freeze-card feature"
+                    onChange={(event) => setChange(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && change.trim()) {
+                        event.preventDefault()
+                        void describe(sources, true, change.trim())
+                      }
+                    }}
+                  />
+                  <Button variant="outline" disabled={!change.trim()} onClick={() => void describe(sources, true, change.trim())}>
+                    <Sparkles /> Rewrite
+                  </Button>
+                </div>
+              </div>
+            )}
+          </Field>
+
           </>
           )}
 
@@ -468,9 +542,12 @@ export function Start({ own = false }: { own?: boolean }) {
               />
             </Field>
             )}
+            {/* On a new video the owner chooses the language with the Indian accent, under More choices. */}
+            {(own || !owner) && (
             <Field label="Language" htmlFor="start-language" hint={own ? "The language the script is written in." : undefined}>
               <Pick id="start-language" value={language} onChange={setLanguage} options={Object.entries(options.languages)} />
             </Field>
+            )}
           </div>
           {kit && !more && (
             <p className="text-sm text-muted-foreground">
@@ -494,11 +571,12 @@ export function Start({ own = false }: { own?: boolean }) {
             setMore(!more)
             if (!more && !suggested && (brief.trim().length >= 25 || sources.length)) void suggest(sources, true)
           }}
-          className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border bg-card px-5 py-3.5 text-left outline-none hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-primary/30 bg-primary/5 px-5 py-4 text-left outline-none hover:border-primary/60 hover:bg-primary/10 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <ChevronDown className={more ? "size-4 shrink-0 rotate-180 text-muted-foreground" : "size-4 shrink-0 text-muted-foreground"} />
-          <span className="font-medium">More choices</span>
-          <span className="text-sm text-muted-foreground">Audience, style, story, voice, brand. Leave them closed and Claude decides.</span>
+          <SlidersHorizontal className="size-5 shrink-0 text-primary-soft" />
+          <span className="font-semibold">More choices</span>
+          <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/75">Audience, style, story, voice, brand. Leave them closed and Claude decides.</span>
+          <ChevronDown className={more ? "size-5 shrink-0 rotate-180 text-primary-soft" : "size-5 shrink-0 text-primary-soft"} />
         </button>
         )}
 
@@ -637,6 +715,43 @@ export function Start({ own = false }: { own?: boolean }) {
         </Section>
 
         <Section title="Voice and music">
+          {owner && (
+            <div className={indian ? "grid gap-4 sm:grid-cols-2" : undefined}>
+            <Field
+              label="Accent"
+              htmlFor="start-accent"
+              hint={
+                indian
+                  ? sarvamReady
+                    ? `An Indian voice in ${languageName} from Sarvam AI. It costs about ₹1 to ₹3 a minute; this video may spend up to ₹${INDIAN_VOICE_LIMIT}. Pick the exact speaker later in Voice Studio.`
+                    : "Sarvam AI is not connected yet, so recording will stop until its key is added (Settings shows how). Everything else can be done meanwhile."
+                  : voices.length
+                    ? language.startsWith("en")
+                      ? "The built-in voice is free and speaks English with an American or British accent. Choose Indian for an Indian voice or another language."
+                      : "The built-in voice is free."
+                  : `The built-in voice does not speak ${languageName}. Choose the Indian voice.`
+              }
+            >
+              <Pick
+                id="start-accent"
+                value={indian ? "indian" : "builtin"}
+                onChange={(value) => {
+                  setAccent(value)
+                  if (value !== "indian") setLanguage("en-IN") // the other languages belong to the Indian voice
+                }}
+                options={[
+                  ["builtin", voices.length ? (language.startsWith("en") ? "American or British (built-in, free)" : "Built-in voice (free)") : "Test tone for now"],
+                  ["indian", "Indian (Sarvam AI, paid)" + (sarvamReady ? "" : ", key needed")],
+                ]}
+              />
+            </Field>
+            {indian && (
+              <Field label="Voice language" htmlFor="start-voice-language" hint="The language the video is written and spoken in.">
+                <Pick id="start-voice-language" value={language} onChange={setLanguage} options={Object.entries(options.languages)} />
+              </Field>
+            )}
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Voice" htmlFor="start-gender">
               <Pick
@@ -677,9 +792,9 @@ export function Start({ own = false }: { own?: boolean }) {
           </>
         )}
 
-        {!voices.length && (
+        {!voices.length && !indian && (
           <p className="text-sm text-warning">
-            The built-in voice does not speak {languageName}, so the video starts with a test tone until you choose a voice.
+            The built-in voice does not speak {languageName}, so the video starts with a test tone until you choose a voice.{owner && !own ? " For an Indian voice, open More choices and set Accent to Indian." : ""}
           </p>
         )}
 

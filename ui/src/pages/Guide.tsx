@@ -34,6 +34,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <Code>http://127.0.0.1:8765</Code>. Keep the black window open while you work; closing it stops the studio. Nothing is lost when you close it.
         </p>
         <p>The studio runs only on this computer. The switch at the top right changes between the light and dark look, and Ctrl+K jumps to the search box.</p>
+        <p>
+          Home, Make a video, New video, Storyboard, Scene Studio, Voice Studio and Video Editor each have a <b>How it works</b> button at the top. It
+          opens that page's steps to read, beside a short demo to watch with a voice-over and captions. Press a step to jump the video to that part.
+        </p>
       </>
     ),
   },
@@ -44,11 +48,15 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
       <>
         <ol>
           <li>
-            Press <To hash="new">New video</To>. Say what the video is about, choose its length, language and shapes, and press <b>Write the script</b>.
+            Press <To hash="new">New video</To>. (<b>How it works</b> at the top of that page shows its steps to read, beside a one-minute demo to
+            watch, with a voice-over.) Say what the video is about, choose its length, language and shapes, and press <b>Write the script</b>.
             Claude Code, on this computer, writes it in a minute or two. It is free. That is all that is needed. To steer it further, open{" "}
             <b>More choices</b>: title and brand kit, who it is for, what it should achieve, the visual style, how the story is told, captions, the key
             points, the voice and the music. When you open it, Claude fills in suggested answers in about 10 seconds; change any you disagree with, and your
             own answers are never replaced. <b>Suggest again</b> asks afresh. Anything left on "Let Claude decide" is decided when the script is written.
+            Under <b>Voice and music</b>, <b>Accent</b> chooses between the free built-in voice (American or British in English) and an Indian
+            voice from Sarvam AI. Choosing Indian shows <b>Voice language</b>, where you pick English, Hindi or another Indian language; without it the video is in English. The Indian voice is paid (about ₹1 to ₹3 a minute), needs the Sarvam key, and sets a
+            ₹20 spending limit on that video; the exact speaker can be changed in Voice Studio.
           </li>
           <li>
             <b>Brand kit:</b> open <To hash="brands/new">New brand kit</To>, type the website's address and press <b>Read the website</b>, or press{" "}
@@ -65,18 +73,21 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             accident; <b>Unlock the script</b> lets you edit again.
           </li>
           <li>
-            <b>Source material (optional):</b> on the same page, add what the script should be based on. Press <b>Add files</b> for PDF, Word, PowerPoint, Excel
+            <b>Source material:</b> at the top of the same page you can add what the script should be based on. Press <b>Add files</b> for PDF, Word, PowerPoint, Excel
             or text files, or paste a link and press <b>Add link</b>: a YouTube video (its captions are read), a Google Docs, Slides, Sheets or Drive file, or
             any web page. Add as many as you like. A Google file shared as "Anyone with the link" is read straight away. A private one is read through your own Claude account's Google Drive
             connection (claude.ai, Settings, Connectors), which takes a minute or two; if that is not connected, download the file and add it. With sources
             added, <b>What is the video about?</b> is written for you as a full professional brief (subject, audience, the problem, what to show, proof, tone
             and call to action), using only facts from the material. It takes about 30 seconds. Change anything in it: the script follows what the
-            box says. If you had already typed your own description it is left alone; press <b>Write it again from the source material</b> to have
-            your points and the material combined.
+            box says. To have Claude change it for you, type what should be different under
+            the box (for example "make it for shop owners") and press <b>Rewrite</b>. If you had already typed your own description it is
+            left alone until you ask for a rewrite.
           </li>
           <li>
             You land on <To hash="make">Make a video</To>, a short row of steps: <b>Script</b>, <b>Voice</b>, <b>Build</b>, <b>Publish</b>. A tick shows what is
-            done; the orange number is where you are. Work left to right with <b>Next</b>.
+            done; the orange number is where you are. Work left to right with <b>Next</b>. For a quick reminder, press <b>How it works</b> at the top
+            of the page: it shows the steps to read on the left and a one-minute demo to watch on the right, with a voice-over and captions. Press a
+            step to jump the video to that part.
           </li>
           <li>
             <b>Script:</b> every scene shows its name, about how many seconds it lasts, what is said, and what appears on screen (a headline, a list of
@@ -506,7 +517,11 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <ul>
         <li>16:9 for YouTube, LinkedIn and websites; 9:16 for Shorts, Reels and Stories; 4:5 for Instagram and LinkedIn feed; 1:1 for square posts.</li>
-        <li>For any format you can also get a WhatsApp version: under 16 MB, so it sends and plays on every phone.</li>
+        <li>
+          On the Build step, under <b>Sizes of each format</b>, every format you tick is always made in Full HD (1080p). Beside it you can
+          tick a lighter copy, <b>HD (720p)</b> or <b>SD (480p)</b>, and a <b>WhatsApp</b> version: under 16 MB, so it sends and plays on
+          every phone. Each is made from the full-size file, so it adds little time. Full HD is the largest the studio makes; there is no 4K.
+        </li>
         <li>Every finished file is checked automatically (size, length, loudness, picture). A file that fails is not offered for download; the reason is shown.</li>
         <li>File names are made for you from the product, cut, version, format and language.</li>
         <li>

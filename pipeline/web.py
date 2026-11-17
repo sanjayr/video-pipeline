@@ -222,6 +222,8 @@ def _gate():
         body = request.get_json(silent=True) or {}
         if request.path == "/api/projects" and body.get("name") and body["name"] not in sharing.tester_videos():
             why = "That video belongs to the studio's owner."
+        elif request.path == "/api/projects" and sharing.spends(body.get("project")):
+            why = "Paid voices and paid clips are not open to testers. Choose the built-in voice."
         elif request.path in sharing.COUNTED:
             why = sharing.spend("claude")
         elif re.fullmatch(r"/api/projects/[^/]+/animate", request.path):
@@ -371,7 +373,10 @@ def state():
             # The looks a film's animated scenes can have: [look, name, what it is like].
             "looks": [[look, label, about.split(". Think of")[0] + "."] for look, (label, about) in film.LOOKS.items()],
             "sizes": {**settings["aspects"], "whatsapp_short_side": settings["whatsapp"]["short_side"]},
+            # Smaller versions a format can also be made in: {id: [label, shorter side in pixels]}.
+            "versions": {key: [spec["label"], spec["short_side"]] for key, spec in settings["versions"].items()},
             "speakers": settings["providers"]["sarvam"]["speakers"],
+            "sarvam_women": settings["providers"]["sarvam"].get("women", []),
             # The built-in voice's speakers for each language it can speak; empty when it is not installed here.
             "builtin_voices": ({code: spec["voices"] for code, spec in settings["providers"]["kokoro"]["languages"].items()}
                                if Path(settings["providers"]["kokoro"]["python"]).is_file() else {}),
@@ -414,8 +419,10 @@ def project(name):
         for d in manifest.get("deliverables", []):
             path = folder / d["file"]
             width, height = settings["aspects"][d["format"]]
-            if d["variant"] == "whatsapp":
-                scale = settings["whatsapp"]["short_side"] / min(width, height)
+            short = (settings["whatsapp"]["short_side"] if d["variant"] == "whatsapp"
+                     else settings["versions"].get(d["variant"], {}).get("short_side"))
+            if short:
+                scale = short / min(width, height)
                 width, height = round(width * scale / 2) * 2, round(height * scale / 2) * 2
             files.append({"name": path.name, "format": d["format"], "variant": d["variant"], "bytes": d["bytes"],
                           "width": width, "height": height,
@@ -645,7 +652,7 @@ def delete_project(name):
 
 @app.post("/api/projects/<name>/files/<filename>/delete")
 def delete_file(name, filename):
-    """Remove one finished file. The video stops making that format (or that WhatsApp version), so it stays
+    """Remove one finished file. The video stops making that format (or that smaller or WhatsApp version), so it stays
     complete and the next build does not bring the file back. The file itself is moved to trash/files/."""
     folder = _project_dir(name)
     manifest = _read_json(folder / "manifest.json") or {}
@@ -661,11 +668,11 @@ def delete_file(name, filename):
     if (folder / "releases" / f"v{data['version']:03d}.json").is_file():
         return refuse("This version is published, and a published version is kept exactly as it is. "
                       "Raise the version number to change which files the video has.")
-    small = chosen["variant"] == "whatsapp"
+    small = bool(chosen["variant"])  # a WhatsApp or smaller version: only that file goes, the format stays
     if not small and len(data["formats"]) == 1:
         return refuse("This is the video's only format. To remove the whole video, delete it from the Videos page.")
     going = [d for d in manifest["deliverables"]
-             if d["format"] == chosen["format"] and (not small or d["variant"] == "whatsapp")]
+             if d["format"] == chosen["format"] and (not small or d["variant"] == chosen["variant"])]
     kept = _trash() / "files" / f"{name}--{datetime.now().strftime('%Y%m%d-%H%M%S')}"
     kept.mkdir(parents=True, exist_ok=True)
     try:
@@ -674,11 +681,21 @@ def delete_file(name, filename):
                 (folder / d["file"]).rename(kept / Path(d["file"]).name)
     except OSError:
         return refuse("The file is in use by another program (a player, perhaps). Close it and try again.")
-    for key in ("whatsapp_formats",) if small else ("formats", "whatsapp_formats", "burned_captions"):
+    lists = () if small and chosen["variant"] != "whatsapp" else ("whatsapp_formats",) if small else ("formats", "whatsapp_formats", "burned_captions")
+    for key in lists:
         if key in data:
             data[key] = [f for f in data[key] if f != chosen["format"]]
             if not data[key]:
                 del data[key]
+    versions = data.get("versions", {})
+    if not small:
+        versions.pop(chosen["format"], None)
+    elif chosen["variant"] != "whatsapp" and chosen["format"] in versions:
+        versions[chosen["format"]] = [v for v in versions[chosen["format"]] if v != chosen["variant"]]
+        if not versions[chosen["format"]]:
+            del versions[chosen["format"]]
+    if "versions" in data and not versions:
+        del data["versions"]
     manifest["deliverables"] = [d for d in manifest["deliverables"] if d not in going]
     (folder / "project.yaml").write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000),
                                          encoding="utf-8", newline="\n")
@@ -715,7 +732,8 @@ def describe_video():
     """What the video is about, written from the source material as a professional brief. Nothing is saved."""
     body = request.get_json() or {}
     try:
-        text = writer.describe(sources_module.for_prompt(body.get("sources") or [], limit=40_000), str(body.get("typed", "")))
+        text = writer.describe(sources_module.for_prompt(body.get("sources") or [], limit=40_000), str(body.get("typed", "")),
+                               change=str(body.get("change", "")))
     except writer.WriterError as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
     return jsonify({"ok": True, "brief": text})

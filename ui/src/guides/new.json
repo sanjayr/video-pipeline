@@ -1,0 +1,54 @@
+{
+  "id": "new",
+  "title": "New video",
+  "intro": "Six short steps, worked top to bottom.",
+  "end": "Then review it.",
+  "outro": "Next you land on Make a video, with the script ready to review.",
+  "steps": [
+    {
+      "title": "Add your material (optional)",
+      "text": "Add documents or links to take the facts from. The description below is then written for you.",
+      "shots": [
+        { "hash": "new", "focus": { "css": "#start-link" }, "zoom": 1.3 },
+        { "hash": "new", "focus": { "text": "Add files" }, "zoom": 1.5 }
+      ]
+    },
+    {
+      "title": "Say what the video is about",
+      "text": "Describe the video in your own words. A line or two is enough.",
+      "shots": [
+        { "hash": "new", "focus": { "css": "main textarea" }, "zoom": 1.3 }
+      ]
+    },
+    {
+      "title": "Choose the length and shapes",
+      "text": "Pick how long the video is and which shapes you need: wide, tall, 4:5 or square.",
+      "say": "Choose the length and shapes. Pick how long the video is, and which shapes you need: wide, tall, four by five, or square.",
+      "shots": [
+        { "hash": "new", "focus": { "css": "#start-seconds" }, "zoom": 1.5 },
+        { "hash": "new", "focus": { "text": "9:16 Vertical" }, "zoom": 1.4 }
+      ]
+    },
+    {
+      "title": "More choices (optional)",
+      "text": "Open More choices to steer the audience, style, voice and brand. Leave it closed and Claude decides.",
+      "shots": [
+        { "hash": "new", "focus": { "button": "More choices" }, "zoom": 1.2 }
+      ]
+    },
+    {
+      "title": "Write the script",
+      "text": "Press Write the script. In a minute or two it is ready for you to read and change.",
+      "shots": [
+        { "hash": "new", "focus": { "button": "Write the script" } }
+      ]
+    },
+    {
+      "title": "Have a script already?",
+      "text": "Press Use your own script. Your words are kept exactly and split into scenes.",
+      "shots": [
+        { "hash": "new", "focus": { "button": "Use your own script" }, "zoom": 1.5 }
+      ]
+    }
+  ]
+}

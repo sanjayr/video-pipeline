@@ -1,0 +1,88 @@
+{
+  "id": "voice-studio",
+  "title": "Voice Studio",
+  "intro": "Get the voice-over right, in five steps.",
+  "end": "Line by line.",
+  "outro": "Only the lines you change are recorded again.",
+  "steps": [
+    {
+      "title": "Edit the lines",
+      "text": "Each scene's words are one line. Change the words here. Highlighted words have a pronunciation set.",
+      "shots": [
+        {
+          "hash": "voice-studio/{video}",
+          "focus": {
+            "css": "ol[aria-label='Lines'] > li:nth-child(1)"
+          },
+          "zoom": 1.25
+        }
+      ]
+    },
+    {
+      "title": "Choose the voice",
+      "text": "Pick the voice, then its speaker and speed.",
+      "shots": [
+        {
+          "hash": "voice-studio/{video}",
+          "focus": {
+            "css": "#vs-provider"
+          },
+          "zoom": 1.3
+        },
+        {
+          "hash": "voice-studio/{video}",
+          "focus": {
+            "css": "#vs-builtin-speaker"
+          },
+          "zoom": 1.3
+        }
+      ]
+    },
+    {
+      "title": "Fix pronunciations",
+      "text": "Add a word and how it should be spoken. Use this for names and abbreviations.",
+      "shots": [
+        {
+          "hash": "voice-studio/{video}",
+          "focus": {
+            "button": "Add a word"
+          },
+          "zoom": 1.5
+        }
+      ]
+    },
+    {
+      "title": "Record",
+      "text": "Press Record what is missing, or record a single line again on its own.",
+      "shots": [
+        {
+          "hash": "voice-studio/{video}",
+          "focus": {
+            "button": "Record what is missing"
+          },
+          "zoom": 1.5
+        },
+        {
+          "hash": "voice-studio/{video}",
+          "focus": {
+            "button": "Record this line"
+          },
+          "zoom": 1.5
+        }
+      ]
+    },
+    {
+      "title": "Listen",
+      "text": "Play each attempt and keep the one you like.",
+      "shots": [
+        {
+          "hash": "voice-studio/{video}",
+          "focus": {
+            "button": "Play line 1"
+          },
+          "zoom": 1.6
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import socket
 import threading
 from pathlib import Path
 
-from flask import Flask, abort, send_from_directory
+from flask import Flask, abort, request, send_from_directory
 from werkzeug.serving import make_server
 
 PORT = 8766
@@ -42,6 +42,8 @@ def _label(filename: str) -> str:
 def page(secret, name):
     folder = _folder(secret, name)
     videos = sorted(f.name for f in folder.glob("*.mp4"))
+    if request.args.get("only") == "whatsapp":  # a link for sending on: just the small versions
+        videos = [name_ for name_ in videos if "whatsapp" in name_]
     title = html.escape(name.replace("-", " "))
     cards = "".join(
         f'<section><h2>{html.escape(_label(file))}</h2>'

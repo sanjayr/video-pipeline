@@ -1,0 +1,81 @@
+{
+  "id": "video-editor",
+  "title": "Video Editor",
+  "intro": "See the whole video on a timeline, in five steps.",
+  "end": "Then build it.",
+  "outro": "Save and build makes the video again with your changes.",
+  "steps": [
+    {
+      "title": "See what is in the video",
+      "text": "The list shows its scenes, voice lines, music, logo and captions. Press one to see its settings.",
+      "shots": [
+        {
+          "hash": "video-editor/{video}",
+          "focus": {
+            "css": "main section:has(h2:has-text('In this video'))"
+          },
+          "zoom": 1.15
+        }
+      ]
+    },
+    {
+      "title": "Watch it",
+      "text": "Play the video as it stands.",
+      "shots": [
+        {
+          "hash": "video-editor/{video}",
+          "focus": {
+            "css": "main div:has(> video)"
+          },
+          "zoom": 1.2
+        }
+      ]
+    },
+    {
+      "title": "Work on the timeline",
+      "text": "Drag a scene to move it, or hold a scene longer. Zoom in to see more detail.",
+      "shots": [
+        {
+          "hash": "video-editor/{video}",
+          "focus": {
+            "css": "section[aria-label='Timeline']"
+          },
+          "zoom": 1.15
+        },
+        {
+          "hash": "video-editor/{video}",
+          "focus": {
+            "button": "Zoom in"
+          },
+          "zoom": 1.8
+        }
+      ]
+    },
+    {
+      "title": "Change the properties",
+      "text": "Select something on the timeline, then set its length or the music level here.",
+      "shots": [
+        {
+          "hash": "video-editor/{video}",
+          "focus": {
+            "css": "main section:has(h2:has-text('Properties'))"
+          },
+          "zoom": 1.2
+        }
+      ]
+    },
+    {
+      "title": "Save and build",
+      "text": "Press Save and build to make the video with your changes.",
+      "shots": [
+        {
+          "hash": "video-editor/{video}",
+          "focus": {
+            "button": "Save and build"
+          },
+          "zoom": 1.5
+        }
+      ]
+    }
+  ]
+}

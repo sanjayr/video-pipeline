@@ -69,6 +69,28 @@
       },
       "description": "Formats that also get an under-16 MB WhatsApp version; each must be in formats"
     },
+    "versions": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "16x9",
+          "9x16",
+          "4x5",
+          "1x1"
+        ]
+      },
+      "additionalProperties": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "720p",
+            "480p"
+          ]
+        }
+      },
+      "description": "Smaller versions to make of a format, beside its full-size file; each format must be in formats"
+    },
     "budget": {
       "type": "object",
       "additionalProperties": false,

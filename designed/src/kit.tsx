@@ -5,3 +5,4 @@
 export * from "./base"
 export * from "./craft"
 export * from "./world"
+export * from "./atlas"

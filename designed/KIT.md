@@ -293,9 +293,17 @@ Maps
   latitude. Use coordinates you are sure of (capital and major cities); if unsure, leave the place out.
 - `arc(a, b, lift = 0.22)` an arc between two points: `.d` is its path, `.at(p)` the point part-way along, for a
   travelling tip. `kmBetween(lon1, lat1, lon2, lat2)` the real distance over the Earth's surface.
-- Never draw the outline of a country or a border by hand, and never colour countries: an outline from memory is
-  wrong, and borders are disputed. For a region, enlarge the world map until the region fills the frame. For a
-  town, draw streets as plain strokes (see `city-route.tsx`) and say nothing that makes it a real town.
+- `<Atlas c W H view lit? land? border?>` the world with its countries, filling the stage. `view` is
+  `{ lon, lat, span }`: the place at the centre of the stage and how many degrees of longitude fit across its width
+  (170 the world, 80 a continent, 35 a sea). Move and close in by changing the view: `viewBetween(a, b, p)`.
+  `lit` picks countries out by three-letter code (`{ code: "IND", colour?, p?, fill? }`): a tint and an outline.
+  `atlasPoint(view, W, H, lon, lat)` is where a place is on the stage in that view.
+- `route(view, W, H, places)` one smooth line through places (`[lon, lat]` each): `.d` its path, `.at(p)` the point
+  part-way along. For a sea route give enough places to keep it at sea (straits, capes, mid-ocean points).
+- Never draw the outline of a country or a border by hand: an outline from memory is wrong. Countries come only
+  from `Atlas`, whose outlines show India with its official boundaries; do not bring outlines from anywhere else.
+  When the story is not about countries, prefer the dotted `WorldMap`. For a town, draw streets as plain strokes
+  (see `city-route.tsx`) and say nothing that makes it a real town.
 
 Colours, `c`
 - `c.bg`, `c.text`, `c.muted`, `c.hair` (hairlines), `c.dark`. `c.accent`, `c.accentSoft`, `c.accentDeep`.

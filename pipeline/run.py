@@ -23,6 +23,7 @@ GRAPHICS_RECIPE = 3
 OWN_MEDIA_RECIPE = 1
 DESIGNED_RECIPE = 1
 WHATSAPP_RECIPE = 1
+SMALLER_RECIPE = 1
 THUMBNAIL_RECIPE = 1  # bump when a thumbnail layout in pipeline/graphics.py changes
 
 
@@ -695,6 +696,22 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                 {"format": aspect, "variant": "", "file": f"renders/{name}", "key": sidecar["key"],
                  "sha256": sidecar["sha256"], "bytes": sidecar["bytes"], "cached": cached},
                 lambda p=path, w=width, h=height: qc.check_deliverable(p, w, h, fps, total, tolerance, loudness))
+
+    # Smaller versions (720p, 480p) of a format, each made from that format's full-size file.
+    for aspect in project["formats"]:
+        for version in project.get("versions", {}).get(aspect, []):
+            spec = settings["versions"][version]
+            source, source_key = renders[aspect]
+            plan = media.smaller_plan(*settings["aspects"][aspect], spec)
+            preset = settings["encode"]["preset"]
+            request = {"recipe": SMALLER_RECIPE, "source": source_key, "plan": plan, "fps": fps, "preset": preset}
+            path, sidecar, cached = fetch("smaller", request, "mp4",
+                                          lambda tmp, s=source, p=plan, pr=preset: media.smaller(tmp, s, p, fps, pr))
+            name = deliverable_name(project, aspect, spec["short_side"])
+            deliver(name, path,
+                    {"format": aspect, "variant": version, "file": f"renders/{name}", "key": sidecar["key"],
+                     "sha256": sidecar["sha256"], "bytes": sidecar["bytes"], "cached": cached},
+                    lambda p=path, pl=plan: qc.check_deliverable(p, pl["width"], pl["height"], fps, total, tolerance, loudness))
 
     wa = settings["whatsapp"]
     for aspect in project.get("whatsapp_formats", []):

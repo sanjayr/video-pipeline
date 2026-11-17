@@ -12,6 +12,11 @@ export function shape(format: string): string {
   return format.replace("x", ":")
 }
 
+/** A finished file's version in words: "" for the full-size file, "WhatsApp", or a size such as "720p". */
+export function variantName(variant: string | undefined): string {
+  return !variant ? "" : variant === "whatsapp" ? "WhatsApp" : variant
+}
+
 export const FORMAT_INFO: Record<string, { name: string; use: string; ratio: number }> = {
   "16x9": { name: "Widescreen", use: "YouTube, LinkedIn, websites", ratio: 16 / 9 },
   "9x16": { name: "Vertical", use: "Shorts, Reels, Stories", ratio: 9 / 16 },

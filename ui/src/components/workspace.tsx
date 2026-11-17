@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { ArrowLeft, Clapperboard, FileQuestion, LayoutTemplate, LoaderCircle, Lock, type LucideIcon, Plus, Redo2, Save, Undo2 } from "lucide-react"
 
 import { Pick } from "@/components/fields"
+import { hasGuide, MiniGuide } from "@/components/MiniGuide"
 import { EmptyState, PageHeader, ProjectRow } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -18,7 +19,7 @@ export function PickProject({ page, title, hint }: { page: Workspace; title: str
   const state = useStudio().state!
   return (
     <>
-      <PageHeader title={title} hint={hint} />
+      <PageHeader title={title} hint={hint}>{hasGuide(page) && <MiniGuide id={page} />}</PageHeader>
       {state.projects.length ? (
         <section className="max-w-3xl">
           <h2 className="mb-2 border-b pb-2 text-sm font-semibold">Choose a video</h2>
@@ -94,6 +95,7 @@ export function WorkspaceHeader({
             </Button>
           </>
         )}
+        {hasGuide(page) && <MiniGuide id={page} />}
         {children}
         {projects.length > 1 && (
           <div className="w-52">

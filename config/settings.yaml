@@ -44,6 +44,13 @@ whatsapp:
   min_video_kbps: 250     # below this the video is too long to send at usable quality
   audio_kbps: 96
 
+# Smaller versions of a finished format, for when the full-size file is more than is needed. Each is made from
+# that format's full-size file, so it costs no new pictures or voice. The website offers them shape by shape,
+# beside the WhatsApp version. Add a size here and to "versions" in schemas/project.schema.json to offer another.
+versions:
+  720p: {short_side: 720, crf: 21, audio_kbps: 128, label: "HD (720p)"}
+  480p: {short_side: 480, crf: 23, audio_kbps: 96, label: "SD (480p)"}
+
 qc:
   duration_tolerance: 0.1   # seconds
 
@@ -88,6 +95,11 @@ providers:
     controls:
       pace: [0.5, 2.0, 1.0]
       temperature: [0.01, 1.0, 0.6]
+    # Which speakers are women, by the first part of the name (read from the names; correct any that sound otherwise).
+    # The New video page uses this to honour a Female or Male choice.
+    women: [aarti, aditi, amelia, aparna, chaitra, chandrika, chhavi, ishita, kavitha, kavya, mrunal, neha, nupur,
+      payal, pooja, priya, ritu, roopa, rupali, sanchita, sarika, shabana, shalini, shilpa, shreya, shruti, simran,
+      sophia, suchitra, suhani, tanya, vandana, zarina]
     # Speaker names per model, exactly as the API expects them (docs.sarvam.ai, Nov 2026).
     # v4-flash names are <name>_<language>_<style>; "enhi" voices speak English and Hindi.
     # v4-flash has no Malayalam or Odia voices yet; use bulbul:v3 for those.

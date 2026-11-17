@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { api, type Asset } from "@/lib/api"
-import { day, duration, fileSize, shape } from "@/lib/format"
+import { day, duration, fileSize, shape, variantName } from "@/lib/format"
 import { useStudio } from "@/lib/studio"
 import { useRemembered } from "@/lib/theme"
 import { cn } from "@/lib/utils"
@@ -69,7 +69,7 @@ function Preview({ asset, controls = false, className }: { asset: Asset; control
 }
 
 function label(asset: Asset) {
-  if (asset.type === "final") return `${shape(asset.format ?? "")}${asset.variant === "whatsapp" ? " WhatsApp" : ""} video`
+  if (asset.type === "final") return `${shape(asset.format ?? "")}${asset.variant ? " " + variantName(asset.variant) : ""} video`
   return asset.name
 }
 

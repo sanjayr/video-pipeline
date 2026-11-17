@@ -1756,6 +1756,11 @@ def test_the_description_is_written_from_the_source_material(monkeypatch):
     assert sent["ok"] and sent["brief"].startswith("Subject: FinShield is a cash-control app") and "```" not in sent["brief"]
     assert "FinShield watches every account." in asked[0] and "Mention the free trial." in asked[0] and "Never invent" in asked[0]
     assert site.post("/api/describe", json={"sources": []}).status_code == 400
+    # asking for a change: Claude gets the description as it stands and the change, and still the rules
+    changed = site.post("/api/describe", json={"sources": [{"name": "FinShield site", "text": "FinShield watches every account. " * 5}],
+                                               "typed": sent["brief"], "change": "Make it for shop owners."}).get_json()
+    assert changed["ok"] and "Make it for shop owners." in asked[-1] and "DESCRIPTION SO FAR\nSubject: FinShield is a cash-control app" in asked[-1]
+    assert "asked for a change" in asked[-1] and "Never invent" in asked[-1] and "asked for a change" not in asked[0]
 
 
 def test_social_keys_pasted_on_the_settings_page_go_into_the_keys_file(tmp_path, monkeypatch):
@@ -1811,6 +1816,10 @@ def test_sharing_puts_a_login_in_front_and_limits_what_testers_can_do(project, m
     made = tester.post("/api/projects", json={"name": None, "project": {**data, "product": "testers"}}).get_json()
     assert made["ok"] and [p["name"] for p in tester.get("/api/state").get_json()["projects"]] == [made["name"]]
     assert tester.get(f"/api/projects/{made['name']}").status_code == 200
+    # a tester cannot save a video that could spend the owner's money: a paid voice, or a spending limit
+    for paid in ({"voice": {"provider": "sarvam", "model": "bulbul:v3"}}, {"budget": {"usd": 0, "inr": 20}}):
+        assert tester.post("/api/projects", json={"name": made["name"], "project": {**data, "product": "testers", **paid}}).status_code == 403
+    assert tester.post("/api/projects", json={"name": made["name"], "project": {**data, "product": "testers"}}).status_code == 200
     for closed in ("publish", "post", "footage", "review", "clips"):
         assert tester.post(f"/api/projects/{made['name']}/{closed}", json={}).status_code == 403, closed
     assert tester.post("/api/source", json={"link": "http://127.0.0.1:8765/api/state"}).status_code == 400  # not the studio's own pages
@@ -1879,3 +1888,25 @@ def test_a_film_gets_one_written_direction_and_its_scenes_know_the_beat(project)
     beats = film.beat_times(project, {**data, "music": {"file": "assets/music-studio-upbeat.wav"}})
     assert beats[first] == [0.0, 0.536, 1.071, 1.607] and beats[second] == [0.143, 0.679, 1.214, 1.75]
     assert film.beat_times(project, {**data, "music": {"file": "assets/my-song.mp3"}}) == {}
+
+
+def test_smaller_versions_are_made_from_the_full_size_file(project):
+    edit(project, lambda d: d.update(formats=["9x16"], whatsapp_formats=["9x16"], versions={"9x16": ["720p", "480p"]}))
+    made = run(project, say=quiet)
+    by = {d["variant"]: d for d in made["deliverables"]}
+    assert list(by) == ["", "720p", "480p", "whatsapp"] and all(d["qc"]["passed"] for d in made["deliverables"])
+    renders = project / "renders"
+    assert (renders / "fixture_test5_v001_9x16_en-IN_720p.mp4").is_file()  # beside ..._720p_whatsapp.mp4, a different file
+    assert (renders / "fixture_test5_v001_9x16_en-IN_480p.mp4").is_file()
+    assert by["480p"]["bytes"] < by[""]["bytes"]
+    again = run(project, say=quiet)
+    assert all(d["cached"] for d in again["deliverables"])
+
+
+def test_versions_must_belong_to_a_listed_format(project):
+    edit(project, lambda d: d.update(formats=["16x9"], whatsapp_formats=[], versions={"9x16": ["720p"]}))
+    with pytest.raises(ProjectError, match="versions: 9x16"):
+        load(project)
+    edit(project, lambda d: d.update(versions={"16x9": ["4k"]}))
+    with pytest.raises(ProjectError):
+        load(project)

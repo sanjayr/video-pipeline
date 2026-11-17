@@ -175,6 +175,24 @@ def whatsapp(out: Path, source: Path, plan: dict, fps: int) -> None:
             leftover.unlink(missing_ok=True)
 
 
+def smaller_plan(width: int, height: int, spec: dict) -> dict:
+    """Canvas of a smaller version: the shorter side becomes spec["short_side"], both sides even."""
+    scale = spec["short_side"] / min(width, height)
+    return {"width": round(width * scale / 2) * 2, "height": round(height * scale / 2) * 2,
+            "crf": spec["crf"], "audio_kbps": spec["audio_kbps"]}
+
+
+def smaller(out: Path, source: Path, plan: dict, fps: int, preset: str) -> None:
+    """A smaller copy of a finished file: the same picture and sound with fewer pixels."""
+    ff.ffmpeg([
+        "-i", source, "-vf", f"scale={plan['width']}:{plan['height']}:flags=lanczos",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", plan["crf"], "-preset", preset,
+        "-g", fps // 2, "-bf", 2, "-flags", "+cgop", "-r", fps, *BT709,
+        "-c:a", "aac", "-b:a", f"{plan['audio_kbps']}k", "-ar", 48000,
+        "-movflags", "+faststart", out,
+    ])
+
+
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEO_TYPES = {".mp4", ".mov", ".webm", ".mkv"}
 

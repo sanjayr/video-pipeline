@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { CircleAlert, CircleCheck, CloudUpload, Download, FileText, Film, Hammer, Image as ImageIcon, Layers, LoaderCircle, Music, Package, Send } from "lucide-react"
 import { toast } from "sonner"
 
-import { Field, FormatChecks } from "@/components/fields"
+import { versionWords } from "@/components/Versions"
 import { PublishBar } from "@/components/FinishedFiles"
 import { JobPanel } from "@/components/JobPanel"
 import { ProjectHistory } from "@/components/ProjectOverview"
@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { WorkspaceHeader, WorkspaceLoading, WorkspaceMissing } from "@/components/workspace"
 import { api, type BuiltFile, type JobAction } from "@/lib/api"
 import { useProjectDraft } from "@/lib/draft"
-import { day, duration, fileSize, shape } from "@/lib/format"
+import { day, duration, fileSize, shape, variantName } from "@/lib/format"
 import { useStudio } from "@/lib/studio"
 
 /** What each format is called where it is used. */
@@ -72,7 +72,7 @@ function AllExports() {
                           .map((asset) => (
                             <Badge key={asset.name} className={tone.muted}>
                               {shape(asset.format!)}
-                              {asset.variant ? " " + (asset.variant === "whatsapp" ? "WhatsApp" : asset.variant) : ""}
+                              {asset.variant ? " " + variantName(asset.variant) : ""}
                             </Badge>
                           ))}
                       </span>
@@ -100,7 +100,7 @@ function AllExports() {
 }
 
 function fileLabel(file: BuiltFile) {
-  return file.variant === "whatsapp" ? `WhatsApp (${shape(file.format)})` : `${PRESET[file.format] ?? "Video"} (${shape(file.format)})`
+  return file.variant ? `${variantName(file.variant)} (${shape(file.format)})` : `${PRESET[file.format] ?? "Video"} (${shape(file.format)})`
 }
 
 /** A row of the "also included" list: what it is, and its download buttons. */
@@ -130,7 +130,7 @@ function Get({ href, children }: { href: string; children: ReactNode }) {
 /** Export Studio for one video. */
 function VideoExports({ name }: { name: string }) {
   const { state, job, watch } = useStudio()
-  const { details, draft, built, unsaved, saving, problem, missing, setProject, save } = useProjectDraft(name)
+  const { details, draft, built, unsaved, saving, problem, missing, save } = useProjectDraft(name)
 
   if (missing) return <WorkspaceMissing message={missing} />
   if (!draft || !details) return <WorkspaceLoading />
@@ -147,16 +147,6 @@ function VideoExports({ name }: { name: string }) {
   const media = (file: string) => `/media/${name}/${encodeURIComponent(file)}`
   const project = draft
 
-  function toggle(list: "formats" | "whatsapp_formats", format: string, on: boolean) {
-    if (list === "formats") {
-      const next = options.formats.filter((item) => (item === format ? on : project.formats.includes(item)))
-      setProject({
-        formats: next,
-        whatsapp_formats: project.whatsapp_formats.filter((item) => next.includes(item)),
-        burned_captions: project.burned_captions.filter((item) => next.includes(item)),
-      })
-    } else setProject({ whatsapp_formats: project.formats.filter((item) => (item === format ? on : project.whatsapp_formats.includes(item))) })
-  }
 
   async function run(action: JobAction, approve = false) {
     if (action === "build" && unsaved && !(await save())) return
@@ -196,9 +186,9 @@ function VideoExports({ name }: { name: string }) {
                 Change on the Build step
               </a>
             </p>
-            <Field label="Also make a WhatsApp version (under 16 MB) of">
-              <FormatChecks formats={draft.formats} chosen={draft.whatsapp_formats} onToggle={(format, on) => toggle("whatsapp_formats", format, on)} empty="Choose at least one format above first." />
-            </Field>
+            <p className="text-sm text-muted-foreground">
+              {versionWords(project, options.versions ?? {}) || "Full-size files only."} Lighter copies and the WhatsApp version are chosen with the formats, on the Build step.
+            </p>
             {waiting.length > 0 && files.length > 0 && (
               <p className="text-sm text-warning">
                 Not built yet: {waiting.map(shape).join(", ")}. Press {unsaved ? "Save and build" : "Build"}.

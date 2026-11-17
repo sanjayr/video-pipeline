@@ -30,6 +30,7 @@ import { MusicBlock } from "@/components/MusicBlock"
 import { SceneVisual } from "@/components/SceneVisual"
 import { ScriptWriter } from "@/components/ScriptWriter"
 import { Thumbnails } from "@/components/Thumbnails"
+import { versionsFor, versionWords } from "@/components/Versions"
 import { ProjectHistory, ProjectOverview } from "@/components/ProjectOverview"
 import { EmptyState, PageHeader, Panel, StatusBadge } from "@/components/shared"
 import { Button } from "@/components/ui/button"
@@ -163,6 +164,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
       const next = { ...old, [list]: options.formats.filter((f) => (f === format ? on : old[list].includes(f))) }
       if (list === "formats") {
         next.whatsapp_formats = next.whatsapp_formats.filter((f) => next.formats.includes(f))
+        next.versions = versionsFor(next.versions, next.formats)
         next.burned_captions = next.burned_captions.filter((f) => next.formats.includes(f))
       }
       return next
@@ -452,13 +454,10 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                   <span>
                     {draft.formats.map(shape).join(", ") || "None chosen"}
-                    {draft.whatsapp_formats.length > 0 && ` · WhatsApp version of ${draft.whatsapp_formats.map(shape).join(", ")}`}
+                    {versionWords(draft, options.versions ?? {}) && ` · ${versionWords(draft, options.versions ?? {})}`}
                   </span>
                   <a href={`#make/${name}/build`} className="text-primary-soft underline underline-offset-2">
-                    Change formats on the Build step
-                  </a>
-                  <a href={`#exports/${name}`} className="text-primary-soft underline underline-offset-2">
-                    WhatsApp versions in Export Studio
+                    Change formats and sizes on the Build step
                   </a>
                 </p>
               </Field>

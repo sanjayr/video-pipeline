@@ -46,3 +46,7 @@ designed/.bundle/
 
 # still pictures of finished videos, redrawn when needed
 projects/*/renders/.stills/
+
+# the mini guides' demo videos are part of the website
+!ui/public/assets/guides/*.mp4
+!pipeline/static/assets/guides/*.mp4

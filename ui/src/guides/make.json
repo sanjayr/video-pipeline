@@ -1,0 +1,57 @@
+{
+  "id": "make",
+  "title": "Make a video",
+  "intro": "Six short steps, worked left to right.",
+  "end": "Left to right.",
+  "outro": "That is the whole path. Press Next on each step to move along.",
+  "steps": [
+    {
+      "title": "Pick a video",
+      "text": "Choose a video under Carry on with, or press New video to start a fresh one.",
+      "shots": [
+        { "hash": "make", "focus": { "button": "New video" } },
+        { "hash": "make", "focus": { "css": "main ul > li:nth-child(1)" } }
+      ]
+    },
+    {
+      "title": "Script",
+      "text": "Read what each scene says and shows. Change any words, then press Approve the script.",
+      "shots": [
+        { "hash": "make/{video}/script", "focus": { "css": "nav[aria-label='Steps']" }, "zoom": 1.25 },
+        { "hash": "make/{video}/script", "focus": { "css": "main textarea" }, "zoom": 1.3 },
+        { "hash": "make/{video}/script", "focus": { "button": "Approve the script" } }
+      ]
+    },
+    {
+      "title": "Scenes",
+      "text": "Watch each scene's animation. Ask for a change in plain words, or approve it as final.",
+      "shots": [
+        { "hash": "make/{video}/scenes", "focus": { "css": "main button:has-text('Where Is Your Cash')" }, "zoom": 1.5 },
+        { "hash": "make/{video}/scenes", "focus": { "button": "Reopen to change it" } }
+      ]
+    },
+    {
+      "title": "Voice",
+      "text": "Record the voice-over, then play each line to check how it sounds.",
+      "shots": [
+        { "hash": "make/{video}/voice", "focus": { "button": "Record the" } },
+        { "hash": "make/{video}/voice", "focus": { "button": "Play line 1" }, "zoom": 1.4 }
+      ]
+    },
+    {
+      "title": "Build",
+      "text": "Play the quick preview. When it looks right, press Build the video.",
+      "shots": [
+        { "hash": "make/{video}/build", "focus": { "button": "Play the quick preview" }, "zoom": 1.3 },
+        { "hash": "make/{video}/build", "focus": { "button": "Build the video" } }
+      ]
+    },
+    {
+      "title": "Publish",
+      "text": "Watch the finished video, download it to share, or publish it.",
+      "shots": [
+        { "hash": "make/{video}/publish", "focus": { "css": "main video" }, "zoom": 1.3 }
+      ]
+    }
+  ]
+}

@@ -73,8 +73,8 @@ export function SocialPost({
     }
   }, [name, stamp])
 
-  // Only whole, checked videos can be posted; the small WhatsApp versions are not offered.
-  const videos = files.filter((file) => file.exists && file.passed !== false && file.variant !== "whatsapp" && file.name.endsWith(".mp4"))
+  // Only whole, checked, full-size videos can be posted; the lighter copies and WhatsApp versions are not offered.
+  const videos = files.filter((file) => file.exists && file.passed !== false && !file.variant && file.name.endsWith(".mp4"))
   if (!accounts || !videos.length) return null
   const connected = accounts.filter((account) => account.connected)
   const fileFor = (platform: string) => {

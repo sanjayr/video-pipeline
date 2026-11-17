@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button"
 import { Column, PickProject, pictureKind, ScenePicture, WorkspaceHeader, WorkspaceLoading, WorkspaceMissing } from "@/components/workspace"
 import { api, type Project } from "@/lib/api"
 import { useProjectDraft } from "@/lib/draft"
-import { duration, fileSize, shape } from "@/lib/format"
+import { duration, fileSize, shape, variantName } from "@/lib/format"
 import { DEFAULT_MUSIC_DB, endCardWith } from "@/lib/project"
 import { useStudio } from "@/lib/studio"
 import { layout, matchesBuild, timecode, type Slot } from "@/lib/timeline"
@@ -447,7 +447,7 @@ function EditorView({ name }: { name: string }) {
                   >
                     <span>
                       {shape(item.format)}
-                      {item.variant === "whatsapp" ? " WhatsApp" : ""}
+                      {item.variant ? " " + variantName(item.variant) : ""}
                     </span>
                     <span className="font-mono text-xs text-muted-foreground">{fileSize(item.bytes)}</span>
                   </button>
@@ -460,7 +460,8 @@ function EditorView({ name }: { name: string }) {
         </Column>
 
         <div className="min-w-0 rounded-xl border bg-card">
-          <div className="grid place-items-center rounded-t-xl bg-media" style={{ height: "min(46vh, 430px)" }}>
+          {/* One fixed row and column: without them a tall (9:16) video grows to its own height and covers the timeline. */}
+          <div className="grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-t-xl bg-media" style={{ height: "min(46vh, 430px)" }}>
             {file ? (
               <video
                 ref={video}
@@ -486,7 +487,7 @@ function EditorView({ name }: { name: string }) {
             {file && (
               <span className="font-mono text-xs text-muted-foreground">
                 {file.width} × {file.height} · {timing.fps} fps · {shape(file.format)}
-                {file.variant === "whatsapp" ? " WhatsApp" : ""}
+                {file.variant ? " " + variantName(file.variant) : ""}
               </span>
             )}
           </div>

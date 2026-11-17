@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { MiniGuide } from "@/components/MiniGuide"
 import { EmptyState, ProjectRow } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { STUDIO } from "@/lib/api"
@@ -70,9 +71,12 @@ export function Dashboard() {
               : "Start with your first video."}
           </p>
         </div>
-        <Button size="lg" onClick={() => go("new")}>
-          <Plus /> New video
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <MiniGuide id="home" />
+          <Button size="lg" onClick={() => go("new")}>
+            <Plus /> New video
+          </Button>
+        </div>
       </div>
 
       {job.running && job.action && (

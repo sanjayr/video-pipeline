@@ -1,0 +1,535 @@
+brand:
+  accent: '#F2A33A'
+  background: '#070B10'
+  text: '#EEF1F4'
+budget:
+  inr: 0
+  usd: 0
+cut: pilot
+formats:
+- 16x9
+language: en-IN
+look: cinematic
+music:
+  file: assets/music-studio-cinematic.wav
+picture:
+  model: card
+  provider: dryrun
+product: indiasoilmap
+scenes:
+- final: true
+  id: s01
+  min_duration: 5
+  narration: Picture a tanker loaded with two million barrels of crude oil.
+  plan:
+    title: The tanker
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: 2 million barrels
+      code: film/s01.tsx
+    prompt: Map scene 'The tanker', drawn in code.
+- final: true
+  id: s02
+  narration: It leaves a Russian port, crosses thousands of kilometres of sea, and docks at a refinery in India.
+  plan:
+    title: Russia to India
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: Russia to India
+      code: film/s02.tsx
+    prompt: Map scene 'Russia to India', drawn in code.
+- final: true
+  id: s03
+  narration: Not long ago, that would have been a rare sight. Today, it is part of one of the most important energy relationships in the world.
+  plan:
+    title: The relationship
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: One of the most important energy relationships in the world
+      code: film/s03.tsx
+    prompt: Map scene 'The relationship', drawn in code.
+- final: true
+  id: s04
+  narration: But now another tanker is arriving from Guyana. More are coming from Brazil and Angola. And Washington wants India to buy more oil from Venezuela.
+  plan:
+    title: The Atlantic
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: Guyana, Brazil, Angola, Venezuela
+      code: film/s04.tsx
+    prompt: Map scene 'The Atlantic', drawn in code.
+- final: true
+  id: s05
+  narration: So what is really going on? Is India finally leaving the Middle East behind? Is Russia losing its hold on India's oil market?
+  plan:
+    title: The questions
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: So what is really going on?
+      code: film/s05.tsx
+    prompt: Map scene 'The questions', drawn in code.
+- final: true
+  id: s06
+  narration: 'Or is it something much bigger: a reshuffling of the global oil trade, with India caught right in the middle?'
+  plan:
+    title: The reshuffle
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: India, caught in the middle
+      code: film/s06.tsx
+    prompt: Map scene 'The reshuffle', drawn in code.
+- final: true
+  id: s07
+  narration: Because India's oil story is no longer just about the cheapest barrel. It is about sanctions, wars, shipping routes, refinery economics, and the competing interests of the great powers.
+  plan:
+    title: What it is about
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: Not just the cheapest barrel
+      code: film/s07.tsx
+    prompt: Map scene 'What it is about', drawn in code.
+- final: true
+  id: s08
+  narration: And the surprising part? India may have more suppliers than ever, and still be dangerously exposed to the next shock.
+  plan:
+    title: The paradox
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: More suppliers than ever, and still exposed
+      code: film/s08.tsx
+    prompt: Map scene 'The paradox', drawn in code.
+- final: true
+  id: s09
+  min_duration: 6
+  narration: This is how India's oil map was redrawn.
+  plan:
+    title: Title
+    purpose: 'Pilot: the opening of a map documentary about where India''s oil comes from.'
+  visual:
+    design:
+      template: title
+      headline: India's oil map has been redrawn
+      code: film/s09.tsx
+    prompt: Map scene 'Title', drawn in code.
+- final: true
+  id: s10
+  min_duration: 7
+  narration: To see how much India's oil map has changed, go back to twenty twenty-one.
+  plan:
+    title: 'Act one: back to 2021'
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: '2021'
+      code: film/s10.tsx
+    prompt: 'Map scene ''Act one: back to 2021'', drawn in code.'
+- final: true
+  id: s11
+  narration: Iraq. Saudi Arabia. The United Arab Emirates. Kuwait. These were India's big suppliers.
+  plan:
+    title: The Gulf suppliers
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: Iraq, Saudi, UAE, Kuwait
+      code: film/s11.tsx
+    prompt: Map scene 'The Gulf suppliers', drawn in code.
+- final: true
+  id: s12
+  min_duration: 5
+  narration: Russia, by comparison, hardly mattered.
+  plan:
+    title: Russia then
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: 'Russia: almost irrelevant'
+      code: film/s12.tsx
+    prompt: Map scene 'Russia then', drawn in code.
+- final: true
+  id: s13
+  narration: According to India's petroleum minister, Russian crude was just zero point two percent of India's oil imports before the Ukraine war.
+  plan:
+    title: The figure
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: 0.2%
+      code: film/s13.tsx
+    prompt: Map scene 'The figure', drawn in code.
+- final: true
+  id: s14
+  min_duration: 7
+  narration: Then February twenty twenty-two changed everything. Russia invaded Ukraine.
+  plan:
+    title: February 2022
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: February 2022 changed everything
+      code: film/s14.tsx
+    prompt: Map scene 'February 2022', drawn in code.
+- final: true
+  id: s15
+  narration: Western governments imposed sanctions and restrictions on Russian energy exports.
+  plan:
+    title: Sanctions
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: Sanctions
+      code: film/s15.tsx
+    prompt: Map scene 'Sanctions', drawn in code.
+- final: true
+  id: s16
+  narration: 'Moscow suddenly needed new customers. And it had something those customers wanted: discounts. Russian crude was offered at prices that made it very attractive to refiners willing and able to buy it.'
+  plan:
+    title: The offer
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: Discounts
+      code: film/s16.tsx
+    prompt: Map scene 'The offer', drawn in code.
+- final: true
+  id: s17
+  min_duration: 4.5
+  narration: Indian refiners saw the opportunity.
+  plan:
+    title: The refiners
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: Indian refiners saw the opportunity
+      code: film/s17.tsx
+    prompt: Map scene 'The refiners', drawn in code.
+- final: true
+  id: s18
+  narration: They began buying enormous quantities of Russian oil. A country that had supplied just zero point two percent of India's crude became its biggest supplier.
+  plan:
+    title: The flood
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: 0.2% to No. 1
+      code: film/s18.tsx
+    prompt: Map scene 'The flood', drawn in code.
+- final: true
+  id: s19
+  narration: Sanctions do not always make oil disappear. They change where it goes, who buys it, who carries it, and who makes money from it.
+  plan:
+    title: What sanctions do
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: Sanctions don't make oil disappear
+      code: film/s19.tsx
+    prompt: Map scene 'What sanctions do', drawn in code.
+- final: true
+  id: s20
+  min_duration: 6.5
+  narration: But the next shock would show just how exposed India's supply line still was.
+  plan:
+    title: The next shock
+    purpose: 'Act One: how Russia went from a marginal supplier to India''s largest.'
+  visual:
+    design:
+      template: title
+      headline: The next shock
+      code: film/s20.tsx
+    prompt: Map scene 'The next shock', drawn in code.
+- final: true
+  id: s21
+  min_duration: 5
+  narration: 'Act two: the strait that changed the sums.'
+  plan:
+    title: Act two
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: The strait that changed the sums
+      code: film/s21.tsx
+    prompt: Map scene 'Act two', drawn in code.
+- final: true
+  id: s22
+  min_duration: 4.5
+  narration: Then came the Iran war.
+  plan:
+    title: The Iran war
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Iran war
+      code: film/s22.tsx
+    prompt: Map scene 'The Iran war', drawn in code.
+- final: true
+  id: s23
+  narration: 'And for Indian refiners, the most important question was no longer just: where can we buy cheap oil? It was: can the oil actually reach us?'
+  plan:
+    title: The question changes
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Can it reach us?
+      code: film/s23.tsx
+    prompt: Map scene 'The question changes', drawn in code.
+- final: true
+  id: s24
+  narration: Look at the Strait of Hormuz. This narrow passage between Iran and Oman connects the Persian Gulf with the Gulf of Oman and the wider Indian Ocean. It is one of the world's most important energy chokepoints.
+  plan:
+    title: The strait
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Strait of Hormuz
+      code: film/s24.tsx
+    prompt: Map scene 'The strait', drawn in code.
+- final: true
+  id: s25
+  narration: Saudi Arabia, Iraq, Kuwait, Qatar and the UAE all depend heavily on this water for their energy exports.
+  plan:
+    title: Who depends on it
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Energy exports
+      code: film/s25.tsx
+    prompt: Map scene 'Who depends on it', drawn in code.
+- final: true
+  id: s26
+  narration: And India is particularly exposed. A large share of its crude imports normally passes through, or starts in, the Gulf.
+  plan:
+    title: India's exposure
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Particularly exposed
+      code: film/s26.tsx
+    prompt: Map scene 'India's exposure', drawn in code.
+- final: true
+  id: s27
+  narration: When the conflict disrupted shipping through Hormuz, the consequences went far beyond the supply of oil.
+  plan:
+    title: The disruption
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Disrupted shipping
+      code: film/s27.tsx
+    prompt: Map scene 'The disruption', drawn in code.
+- final: true
+  id: s28
+  min_duration: 5
+  narration: Cargoes faced uncertainty. Shipping schedules changed.
+  plan:
+    title: Cargoes and schedules
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Cargoes, shipping schedules
+      code: film/s28.tsx
+    prompt: Map scene 'Cargoes and schedules', drawn in code.
+- final: true
+  id: s29
+  min_duration: 4.5
+  narration: Insurance and freight costs rose.
+  plan:
+    title: Costs
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Insurance and freight costs rose
+      code: film/s29.tsx
+    prompt: Map scene 'Costs', drawn in code.
+- final: true
+  id: s30
+  narration: And Indian refiners had to rethink where their next shipments would come from.
+  plan:
+    title: Where next?
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Where next?
+      code: film/s30.tsx
+    prompt: Map scene 'Where next?', drawn in code.
+- final: true
+  id: s31
+  min_duration: 4.5
+  narration: Russia became even more important.
+  plan:
+    title: Russia again
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Russia
+      code: film/s31.tsx
+    prompt: Map scene 'Russia again', drawn in code.
+- final: true
+  id: s32
+  narration: In January twenty twenty-six, Russian crude discharges in India averaged about one point one seven million barrels a day. By June, they had surged to around two point four three million, according to S and P Global Commodities at Sea.
+  plan:
+    title: The surge in figures
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: January 1.17 million, June 2.43 million
+      code: film/s32.tsx
+    prompt: Map scene 'The surge in figures', drawn in code.
+- final: true
+  id: s33
+  narration: Think about that. More than two million barrels of Russian crude, arriving every single day.
+  plan:
+    title: Think about that
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: More than 2 million
+      code: film/s33.tsx
+    prompt: Map scene 'Think about that', drawn in code.
+- final: true
+  id: s34
+  narration: Russia's share of India's imports surged. At one point, it accounted for nearly half of India's crude purchases.
+  plan:
+    title: Russia's share
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Nearly half
+      code: film/s34.tsx
+    prompt: Map scene 'Russia's share', drawn in code.
+- final: true
+  id: s35
+  narration: But then the picture began changing again. As the conflict evolved, Middle Eastern supplies started to recover.
+  plan:
+    title: Changing again
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Supplies recovering
+      code: film/s35.tsx
+    prompt: Map scene 'Changing again', drawn in code.
+- final: true
+  id: s36
+  narration: Russian arrivals eased to around one point six four million barrels a day in September, then recovered to nearly two point one million in October.
+  plan:
+    title: Easing and recovering
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: September 1.64 million, October nearly 2.1 million
+      code: film/s36.tsx
+    prompt: Map scene 'Easing and recovering', drawn in code.
+- final: true
+  id: s37
+  narration: 'And October brought another extraordinary milestone. India''s total crude imports reached a record: about five point five four million barrels a day.'
+  plan:
+    title: The record
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: 'Record: about 5.54 million'
+      code: film/s37.tsx
+    prompt: Map scene 'The record', drawn in code.
+- final: true
+  id: s38
+  min_duration: 5
+  narration: The Middle East was recovering too, especially Saudi Arabia and Iraq.
+  plan:
+    title: The Gulf recovers
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Saudi Arabia, Iraq
+      code: film/s38.tsx
+    prompt: Map scene 'The Gulf recovers', drawn in code.
+- final: true
+  id: s39
+  narration: This reversal matters. India was not permanently replacing the Middle East with Russia. It was constantly adjusting its purchases to changing conditions.
+  plan:
+    title: Why it matters
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Constantly adjusting
+      code: film/s39.tsx
+    prompt: Map scene 'Why it matters', drawn in code.
+- final: true
+  id: s40
+  narration: The Gulf's advantage of geography had not gone away. But the reliability and cost of using it had become far less certain.
+  plan:
+    title: Geography and cost
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Reliability and cost
+      code: film/s40.tsx
+    prompt: Map scene 'Geography and cost', drawn in code.
+- id: s41
+  min_duration: 6.5
+  narration: And while the world was watching Russia and the Gulf, something else was happening.
+  plan:
+    title: Something else
+    purpose: 'Act Two: how the Strait of Hormuz changed what India buys and from whom. Figures are those quoted by the film this one follows, with their sources on screen; check them before publishing.'
+  visual:
+    design:
+      template: title
+      headline: Something else was happening
+      code: film/s41.tsx
+    prompt: Map scene 'Something else', drawn in code.
+  final: true
+schema_version: 1
+title: India's oil map has been redrawn
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: am_michael
+  provider: kokoro
+whatsapp_formats:
+- 16x9

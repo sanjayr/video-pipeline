@@ -28,6 +28,7 @@ def problems_in(data) -> list:
                      for s in data["scenes"] for n in s.get("cast", []) if n not in names]
         problems += [f"whatsapp_formats: {f} is not listed in formats"
                      for f in data.get("whatsapp_formats", []) if f not in data["formats"]]
+        problems += [f"versions: {f} is not listed in formats" for f in data.get("versions", {}) if f not in data["formats"]]
         for scene in data["scenes"]:
             if "design" in scene["visual"]:
                 problems += [f"scenes: {scene['id']} design: {p}" for p in designed.problems_in(scene["visual"]["design"])]

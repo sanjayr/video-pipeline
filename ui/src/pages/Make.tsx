@@ -9,8 +9,10 @@ import { FinishedFiles } from "@/components/FinishedFiles"
 import { PhoneReview } from "@/components/PhoneReview"
 import { SocialPost } from "@/components/SocialPost"
 import { JobPanel } from "@/components/JobPanel"
+import { MiniGuide } from "@/components/MiniGuide"
 import { QuickPreview } from "@/components/QuickPreview"
 import { SceneAnimation } from "@/components/SceneAnimation"
+import { VersionChoices, versionsFor } from "@/components/Versions"
 import { ScenePlanFields, ScriptPlanCard } from "@/components/ScriptPlan"
 import { EmptyState, PageHeader, ProjectRow, tone } from "@/components/shared"
 import { Badge } from "@/components/ui/badge"
@@ -33,6 +35,7 @@ export function Make({ name, step }: { name: string | null; step?: string }) {
   return (
     <>
       <PageHeader title="Make a video" hint="Pick up a video where you left it, or start a new one.">
+        <MiniGuide id="make" />
         <Button size="lg" onClick={() => go("new")}>
           <Plus /> New video
         </Button>
@@ -713,9 +716,12 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
               chosen={draft.formats}
               onToggle={(format, on) => {
                 const next = options.formats.filter((item) => (item === format ? on : draft.formats.includes(item)))
-                setProject({ formats: next, whatsapp_formats: draft.whatsapp_formats.filter((item) => next.includes(item)), burned_captions: draft.burned_captions.filter((item) => next.includes(item)) })
+                setProject({ formats: next, whatsapp_formats: draft.whatsapp_formats.filter((item) => next.includes(item)), versions: versionsFor(draft.versions, next), burned_captions: draft.burned_captions.filter((item) => next.includes(item)) })
               }}
             />
+          </Field>
+          <Field label="Sizes of each format" hint="Full HD is the full-size file. Tick a lighter copy for slow connections, or the WhatsApp version for sending in a chat. Each is made from the full-size file, so it adds little time.">
+            <VersionChoices project={draft} sizes={options.sizes} offered={options.versions ?? {}} onChange={setProject} />
           </Field>
           <Field label="Between scenes" htmlFor="make-transition">
             <Pick

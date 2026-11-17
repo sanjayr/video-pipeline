@@ -18,14 +18,14 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { api, type BuiltFile, type ProjectDetails } from "@/lib/api"
-import { fileSize, FORMAT_INFO, shape } from "@/lib/format"
+import { fileSize, FORMAT_INFO, shape, variantName } from "@/lib/format"
 import { go, useStudio } from "@/lib/studio"
 
 const item =
   "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-sm outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
 
 function label(file: BuiltFile) {
-  return shape(file.format) + (file.variant ? " · " + (file.variant === "whatsapp" ? "WhatsApp" : file.variant) : "")
+  return shape(file.format) + (file.variant ? " · " + variantName(file.variant) : "")
 }
 
 function Failure({ file }: { file: BuiltFile }) {
@@ -135,12 +135,12 @@ export function FinishedFiles({
                         <DropdownMenu.Separator className="my-1 h-px bg-border" />
                         <DropdownMenu.Item
                           className={item + " text-destructive [&_svg]:text-destructive"}
-                          disabled={busy || published || (onlyFormat && file.variant !== "whatsapp")}
+                          disabled={busy || published || (onlyFormat && !file.variant)}
                           onSelect={() => setDeleting(file)}
                         >
                           <Trash2 /> Delete this file
                         </DropdownMenu.Item>
-                        {(published || (onlyFormat && file.variant !== "whatsapp")) && (
+                        {(published || (onlyFormat && !file.variant)) && (
                           <p className="max-w-52 px-2.5 pb-1.5 text-xs text-muted-foreground">
                             {published ? "A published version is kept exactly as it is." : "The only format. Delete the whole video from the Videos page."}
                           </p>
@@ -179,8 +179,8 @@ export function FinishedFiles({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete the {deleting ? label(deleting) : ""} file?</AlertDialogTitle>
             <AlertDialogDescription>
-              The video will no longer be made in this {deleting?.variant === "whatsapp" ? "WhatsApp version" : "format"}, and the file leaves this page. It is
-              moved to the studio's trash folder on this computer, not destroyed. You can switch the format on again under Build and rebuild.
+              The video will no longer be made in this {deleting?.variant ? "version" : "format"}, and the file leaves this page. It is
+              moved to the studio's trash folder on this computer, not destroyed. You can switch it on again under Build and rebuild.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

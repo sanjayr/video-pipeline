@@ -1,0 +1,87 @@
+{
+  "id": "storyboard",
+  "title": "Storyboard",
+  "intro": "Plan a video scene by scene, in five steps.",
+  "end": "Scene by scene.",
+  "outro": "Changes save by themselves. Go through every scene the same way.",
+  "steps": [
+    {
+      "title": "Choose a scene",
+      "text": "Press a scene in the list. Drag it, or use the arrows, to change the order.",
+      "shots": [
+        {
+          "hash": "storyboard/{video}",
+          "focus": {
+            "css": "ol[aria-label='Scenes'] > li:nth-child(1)"
+          },
+          "zoom": 1.3
+        },
+        {
+          "hash": "storyboard/{video}",
+          "focus": {
+            "button": "Move this scene down"
+          },
+          "zoom": 1.8
+        }
+      ]
+    },
+    {
+      "title": "Set what is seen",
+      "text": "Choose a layout: a title, bullet points, a big number or your screen. Then fill in its words.",
+      "shots": [
+        {
+          "hash": "storyboard/{video}",
+          "focus": {
+            "css": "main button:has-text('Bullet points')"
+          },
+          "zoom": 1.3
+        },
+        {
+          "hash": "storyboard/{video}",
+          "focus": {
+            "css": "#design-headline-0"
+          },
+          "zoom": 1.3
+        }
+      ]
+    },
+    {
+      "title": "Add direction",
+      "text": "Describe the camera, lighting, setting and people. These are used when the scene is made as AI footage.",
+      "shots": [
+        {
+          "hash": "storyboard/{video}",
+          "focus": {
+            "css": "#direction-camera"
+          },
+          "zoom": 1.4
+        }
+      ]
+    },
+    {
+      "title": "Check the narration",
+      "text": "Edit what is said in this scene, and set its shortest length.",
+      "shots": [
+        {
+          "hash": "storyboard/{video}",
+          "focus": {
+            "css": "#board-narration"
+          },
+          "zoom": 1.4
+        }
+      ]
+    },
+    {
+      "title": "Approve and lock",
+      "text": "When a scene is right, press Approve and lock so it cannot change by accident.",
+      "shots": [
+        {
+          "hash": "storyboard/{video}",
+          "focus": {
+            "button": "Approve and lock"
+          }
+        }
+      ]
+    }
+  ]
+}

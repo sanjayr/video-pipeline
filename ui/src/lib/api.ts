@@ -134,10 +134,14 @@ export interface AppState {
     looks: [string, string, string][]
     /** Pixel size of each format, as [width, height]. */
     sizes: Record<string, [number, number]> & { whatsapp_short_side: number }
+    /** Smaller versions a format can also be made in: id -> [label, shorter side in pixels]. */
+    versions: Record<string, [string, number]>
     /** The built-in voice's speakers for each language it can speak; empty when it is not installed on this computer. */
     builtin_voices: Record<string, string[]>
     /** ElevenLabs: voice names, which of them are women, the steadiness control [lowest, highest, default] and the price of each model. */
     elevenlabs: { voices: string[]; women: string[]; stability: [number, number, number]; usd_per_1000_chars: Record<string, number> }
+    /** The first names of the Sarvam speakers that are women. */
+    sarvam_women: string[]
     /** Sarvam speaker names for each voice model. */
     speakers: Record<string, string[]>
     /** Sarvam voice controls: [lowest, highest, Sarvam's default]. */
@@ -403,6 +407,8 @@ export interface Project {
   language: string
   formats: string[]
   whatsapp_formats: string[]
+  /** Smaller versions to make of a format, beside its full-size file: format -> ["720p", "480p"]. */
+  versions?: Record<string, string[]>
   burned_captions: string[]
   caption_style?: "plain" | "highlight"
   brand_kit?: string
@@ -811,7 +817,9 @@ export const api = {
   /** Asks Claude Code on this computer for a script. Takes 10 to 60 seconds; saves and spends nothing. */
   /** `designed` asks for a detailed script: instructions and an on-screen design for every scene, with no footage needed. */
   /** Writes what the video is about from the source material, as a professional brief. Saves nothing. */
-  describe: (sources: { name: string; text: string }[], typed: string) => post<{ ok: true; brief: string }>("/api/describe", { sources, typed }),
+  /** With `change`, `typed` is the description as it stands and `change` says what should be different about it. */
+  describe: (sources: { name: string; text: string }[], typed: string, change = "") =>
+    post<{ ok: true; brief: string }>("/api/describe", { sources, typed, change }),
   /** Asks Claude Code to suggest answers to the New video questions from what the video is about. Saves nothing. */
   suggest: (brief: string, sources: { name: string; text: string }[], choices: Record<string, string[]>) =>
     post<{ ok: true; answers: Record<string, string> }>("/api/suggest", { brief, sources, choices }),

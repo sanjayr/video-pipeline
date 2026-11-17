@@ -42,6 +42,23 @@ COUNTED = {"/api/write": "claude", "/api/describe": "claude", "/api/suggest": "c
            "/api/import-scenes": "claude", "/api/thumbnail-text": "claude", "/api/brands/suggest": "claude"}
 
 
+FREE_VOICES = ("kokoro", "dryrun")
+
+
+def spends(project) -> bool:
+    """Whether a video, as a tester wants to save it, could spend the owner's money: a paid voice, or a spending
+    limit above nothing (the limit is what lets a build pay for a voice or a clip)."""
+    if not isinstance(project, dict):
+        return False
+    budget = project.get("budget") if isinstance(project.get("budget"), dict) else {}
+    voice = project.get("voice") if isinstance(project.get("voice"), dict) else {}
+    try:
+        limit = any(float(budget.get(currency) or 0) > 0 for currency in ("usd", "inr"))
+    except (TypeError, ValueError):
+        limit = True
+    return limit or voice.get("provider", "dryrun") not in FREE_VOICES
+
+
 def _hash(password: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), 200_000).hex()
 

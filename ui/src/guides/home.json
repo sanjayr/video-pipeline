@@ -1,0 +1,74 @@
+{
+  "id": "home",
+  "title": "Home",
+  "intro": "Four things to know, top to bottom.",
+  "end": "Start anywhere.",
+  "outro": "Home always shows the next thing to do on each of your videos.",
+  "steps": [
+    {
+      "title": "Start a new video",
+      "text": "Press New video to begin a video from a short description.",
+      "shots": [
+        {
+          "hash": "home",
+          "focus": {
+            "button": "New video"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Check the notice",
+      "text": "A strip under the heading tells you when something needs attention, such as videos that are not backed up.",
+      "shots": [
+        {
+          "hash": "home",
+          "focus": {
+            "css": "main a[href*='backups']"
+          },
+          "zoom": 1.25
+        }
+      ]
+    },
+    {
+      "title": "Use the shortcuts",
+      "text": "Open a video, set up a brand kit, or download the versions you have published.",
+      "shots": [
+        {
+          "hash": "home",
+          "focus": {
+            "button": "Open a video"
+          },
+          "zoom": 1.5
+        },
+        {
+          "hash": "home",
+          "focus": {
+            "button": "Set up a brand kit"
+          },
+          "zoom": 1.5
+        }
+      ]
+    },
+    {
+      "title": "Carry on with a video",
+      "text": "Each video shows its next step in orange. Press a video to continue from there.",
+      "shots": [
+        {
+          "hash": "home",
+          "focus": {
+            "css": "main button:has-text('Next:')"
+          },
+          "zoom": 1.3
+        },
+        {
+          "hash": "home",
+          "focus": {
+            "button": "All videos"
+          },
+          "zoom": 1.6
+        }
+      ]
+    }
+  ]
+}
