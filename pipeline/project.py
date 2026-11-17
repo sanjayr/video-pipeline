@@ -29,6 +29,10 @@ def problems_in(data) -> list:
         problems += [f"whatsapp_formats: {f} is not listed in formats"
                      for f in data.get("whatsapp_formats", []) if f not in data["formats"]]
         problems += [f"versions: {f} is not listed in formats" for f in data.get("versions", {}) if f not in data["formats"]]
+        problems += [f"no_full: {f} is not listed in formats" for f in data.get("no_full", []) if f not in data["formats"]]
+        problems += [f"no_full: {f} has no other size ticked, so its full-size file must be made"
+                     for f in data.get("no_full", [])
+                     if f in data["formats"] and f not in data.get("whatsapp_formats", []) and not data.get("versions", {}).get(f)]
         for scene in data["scenes"]:
             if "design" in scene["visual"]:
                 problems += [f"scenes: {scene['id']} design: {p}" for p in designed.problems_in(scene["visual"]["design"])]

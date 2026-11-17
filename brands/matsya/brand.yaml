@@ -1,0 +1,20 @@
+name: Matsya
+colours:
+  accent: '#4080C0'
+  background: '#FAFAFA'
+  text: '#1A1A2E'
+end_card:
+  cta: matsyaai.com
+  headline: Get Started with Matsya
+  subline: One platform. Your business on Auto mode.
+guidelines:
+  tagline: Your Business on Auto mode.
+  about: Matsya is an AI-first business platform that brings finance, compliance,
+    HR, projects and marketing together in five products, each powered by the AI worker
+    BRU.
+  audience: Business owners and teams who want finance, compliance, HR, projects and
+    marketing handled in one platform
+  tone: confident, modern, plain-spoken
+  fonts: clean geometric sans-serif (Inter-style), bold tight headlines
+  palette: '#4080C0, #1A1A2E, #64748B, #0D9488, #D97706, #7C3AED'
+logo: logo.png

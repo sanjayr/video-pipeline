@@ -7,7 +7,18 @@ import { FORMAT_INFO, shape } from "@/lib/format"
 type Sizes = Record<string, [number, number]>
 /** Smaller versions the studio can make: id -> [label, shorter side in pixels] (from `versions` in settings.yaml). */
 type Offered = Record<string, [string, number]>
-type Chosen = Pick<Project, "formats" | "whatsapp_formats" | "versions">
+type Chosen = Pick<Project, "formats" | "whatsapp_formats" | "versions" | "no_full">
+
+/** Does the format have a size ticked other than the full-size file? */
+function hasOther(project: Chosen, format: string): boolean {
+  return project.whatsapp_formats.includes(format) || Boolean(project.versions?.[format]?.length)
+}
+
+/** The formats that can still go without their full-size file: only those with another size ticked. */
+export function noFullFor(project: Chosen): Project["no_full"] {
+  const kept = (project.no_full ?? []).filter((format) => project.formats.includes(format) && hasOther(project, format))
+  return kept.length ? kept : undefined
+}
 
 /** The offered versions, largest first (the studio sends them in alphabetical order). */
 function ordered(offered: Offered): [string, [string, number]][] {
@@ -35,7 +46,7 @@ export function versionWords(project: Chosen, offered: Offered): string {
         ...ordered(offered).filter(([id]) => project.versions?.[format]?.includes(id)).map(([, [label]]) => label),
         ...(project.whatsapp_formats.includes(format) ? ["WhatsApp size"] : []),
       ]
-      return extra.length ? `${shape(format)} also in ${extra.join(" and ")}` : ""
+      return extra.length ? `${shape(format)} ${project.no_full?.includes(format) ? "only" : "also"} in ${extra.join(" and ")}` : ""
     })
     .filter(Boolean)
     .join("; ")
@@ -54,8 +65,8 @@ function Choice({ label, note, checked, disabled, onChange }: { label: string; n
 }
 
 /**
- * For each format the video is made in: which sizes of file to make. The full-size file is always made
- * (every other version is cut from it); the smaller ones and the WhatsApp version are ticked as wanted.
+ * For each format the video is made in: which sizes of file to make. Any may be left out, the full-size file
+ * too, as long as one size stays ticked (the studio still draws the full size, because the others are cut from it).
  */
 export function VersionChoices({
   project,
@@ -66,16 +77,23 @@ export function VersionChoices({
   project: Chosen
   sizes: Sizes & { whatsapp_short_side: number }
   offered: Offered
-  onChange: (patch: Pick<Project, "whatsapp_formats" | "versions">) => void
+  onChange: (patch: Pick<Project, "whatsapp_formats" | "versions" | "no_full">) => void
 }) {
   if (!project.formats.length) return <p className="text-sm text-muted-foreground">Choose at least one format above first.</p>
 
+  /** Send the change; a format left with no other size gets its full-size file back. */
+  function send(next: Chosen) {
+    onChange({ whatsapp_formats: next.whatsapp_formats, versions: next.versions, no_full: noFullFor(next) })
+  }
   function setVersion(format: string, id: string, on: boolean) {
     const list = ordered(offered).map(([item]) => item).filter((item) => (item === id ? on : project.versions?.[format]?.includes(item)))
-    onChange({ whatsapp_formats: project.whatsapp_formats, versions: versionsFor({ ...project.versions, [format]: list }, project.formats) })
+    send({ ...project, versions: versionsFor({ ...project.versions, [format]: list }, project.formats) })
   }
   function setWhatsApp(format: string, on: boolean) {
-    onChange({ whatsapp_formats: project.formats.filter((item) => (item === format ? on : project.whatsapp_formats.includes(item))), versions: project.versions })
+    send({ ...project, whatsapp_formats: project.formats.filter((item) => (item === format ? on : project.whatsapp_formats.includes(item))) })
+  }
+  function setFull(format: string, on: boolean) {
+    send({ ...project, no_full: [...(project.no_full ?? []).filter((item) => item !== format), ...(on ? [] : [format])] })
   }
 
   return (
@@ -88,7 +106,13 @@ export function VersionChoices({
               {shape(format)} <span className="font-normal text-muted-foreground">{FORMAT_INFO[format]?.name}</span>
             </p>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <Choice label={full === 1080 ? "Full HD (1080p)" : `${full}p`} note={`${pixels(sizes, format)} · always made`} checked disabled />
+              <Choice
+                label={full === 1080 ? "Full HD (1080p)" : `${full}p`}
+                note={pixels(sizes, format) + (hasOther(project, format) ? "" : " · tick another size to leave this out")}
+                checked={!project.no_full?.includes(format)}
+                disabled={!hasOther(project, format)}
+                onChange={(on) => setFull(format, on)}
+              />
               {ordered(offered).map(([id, [label, short]]) => (
                 <Choice
                   key={id}

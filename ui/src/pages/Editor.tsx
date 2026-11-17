@@ -30,7 +30,7 @@ import { MusicBlock } from "@/components/MusicBlock"
 import { SceneVisual } from "@/components/SceneVisual"
 import { ScriptWriter } from "@/components/ScriptWriter"
 import { Thumbnails } from "@/components/Thumbnails"
-import { versionsFor, versionWords } from "@/components/Versions"
+import { noFullFor, versionsFor, versionWords } from "@/components/Versions"
 import { ProjectHistory, ProjectOverview } from "@/components/ProjectOverview"
 import { EmptyState, PageHeader, Panel, StatusBadge } from "@/components/shared"
 import { Button } from "@/components/ui/button"
@@ -165,6 +165,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
       if (list === "formats") {
         next.whatsapp_formats = next.whatsapp_formats.filter((f) => next.formats.includes(f))
         next.versions = versionsFor(next.versions, next.formats)
+        next.no_full = noFullFor(next)
         next.burned_captions = next.burned_captions.filter((f) => next.formats.includes(f))
       }
       return next

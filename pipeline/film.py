@@ -392,6 +392,32 @@ REPAIR = """{scene}.tsx exists but could not be drawn. The check reported:
 Fix it."""
 
 
+PLACEHOLDER = "export default function Scene() {\n  return null\n}\n"
+
+TASK_ALL = """You are the motion designer of a short marketing video. Animate these scenes, in this order, as one film:
+
+{scenes}
+
+Start by reading KIT.md (the rules and the tools) and BRIEF.md (the video and every scene). Then read, in full, at
+least two of the finished scenes in examples/ that KIT.md lists under "The reference scenes". They are the standard
+every scene is judged against: how it is built, how much happens in it, how one thing turns into the next. Take
+their method, not their subjects, words or layouts. Read them once; they serve for all the scenes. Then read the
+other sNN.tsx files in this folder that are already animated, if there are any, so the new scenes match them.
+
+Each file named above holds an empty placeholder for now: replace it. Make each a scene a viewer remembers: build
+the real thing the narration talks about and make it move. Build it large and solid: in its main shot the picture
+covers at least half the frame, as it does in the examples (see "Size and substance" in KIT.md). Before any code,
+decide and write as the comment at the top of each file, as the examples do: the motif, what it turns into shot by
+shot, and how the scene ends on it. Put a piece that several scenes need in shared.tsx.
+
+Work one scene at a time: write it, check it exactly as KIT.md says (run `{check} . sNN`, open its six pictures in
+_check/ with Read), fix what is wrong (one round of fixes at most), then go on to the next. Finish every scene: a
+plain finished scene is worth more than a missing one. Work only inside this folder. Do not create any file other
+than the scenes named above and shared.tsx. Do not change other scenes or the examples.
+
+When every scene is right, reply with one line for each: its name, then what it shows."""
+
+
 def run_agent(prompt: str, cwd: Path, say, model: str, minutes: int) -> str:
     """Claude Code as an agent in `cwd`: it may read and write files there and run the still-picture check.
     Says what it is doing as it goes; returns its last words."""
@@ -515,7 +541,7 @@ def animate(project_dir: Path, scene_id: str, note: str = "", say=print, agent=r
     source.parent.mkdir(exist_ok=True)
     _put(source.parent / "film.json", json.dumps(about, indent=1))
     if before is None:
-        source.write_text("export default function Scene() {\n  return null\n}\n", encoding="utf-8")  # a place in the film
+        source.write_text(PLACEHOLDER, encoding="utf-8")  # a place in the film
     work = sync(project_dir, brand, data["language"])
     if before is None or not note.strip():  # new, or being written again from nothing
         (work / f"{scene_id}.tsx").unlink(missing_ok=True)  # the agent writes it; the page that ties scenes together already names it
@@ -596,3 +622,114 @@ def animate(project_dir: Path, scene_id: str, note: str = "", say=print, agent=r
             item.pop("final", None)
     file.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8", newline="\n")
     say(f"animate   {scene_id}  ready to watch" + (f": {said.splitlines()[-1][:160]}" if said else ""))
+
+
+def animate_all(project_dir: Path, scene_ids: list, say=print, agent=run_agent) -> None:
+    """Have Claude Code write several scenes from nothing in ONE sitting: it reads the rules, the brief and the
+    examples once and writes the scenes one after another, as a film. Much quicker than a fresh sitting for each
+    scene, and there is no design review. Scenes that came out right are kept even when others did not; a scene
+    that failed is left exactly as it was."""
+    scene_ids = list(scene_ids)
+    if len(scene_ids) < 2:
+        for one in scene_ids:
+            animate(project_dir, one, "", say, agent)
+        return
+    project_dir = Path(project_dir).resolve()
+    settings = load_settings()
+    file = project_dir / "project.yaml"
+    data = yaml.safe_load(file.read_text(encoding="utf-8"))
+    scenes = {s["id"]: s for s in data["scenes"]}
+    for one in scene_ids:
+        if one not in scenes or not isinstance(scenes[one]["visual"].get("design"), dict):
+            raise WriterError(f"Scene {one} cannot be animated: it has no on-screen design.")
+    from .project import load
+    brand = {**settings["graphics"]["brand"], **load(project_dir).get("brand", {})}
+    folder = project_dir / "film"
+    folder.mkdir(exist_ok=True)
+    before = {one: (scene_file(project_dir, one).read_text(encoding="utf-8") if scene_file(project_dir, one).is_file() else None)
+              for one in scene_ids}
+    about = _about(project_dir)
+    for one in scene_ids:
+        about["planned"][one] = (about["planned"].get(one) if before[one] is not None else None) or planned_seconds(project_dir, scenes[one])
+        if before[one] is None:
+            scene_file(project_dir, one).write_text(PLACEHOLDER, encoding="utf-8")  # a place in the film
+    _put(folder / "film.json", json.dumps(about, indent=1))
+    work = sync(project_dir, brand, data["language"])
+    for one in scene_ids:  # written from nothing; the empty scene keeps the film drawable until its turn comes
+        (work / f"{one}.tsx").write_text(PLACEHOLDER, encoding="utf-8", newline="\n")
+    shutil.copyfile(DESIGNED / "KIT.md", work / "KIT.md")
+    give_examples(work)
+    pictures = sorted(p.name for p in (work / "public").iterdir()) if (work / "public").is_dir() else []
+    planned = {s["id"]: about["planned"].get(s["id"]) or planned_seconds(project_dir, s) for s in data["scenes"]}
+    _put(work / "BRIEF.md", brief({**data, "_look": look_of(project_dir, data), "_voice": voice_times(project_dir, data),
+                                   "_beats": beat_times(project_dir, data),
+                                   "_direction": direction(project_dir, data, brand, say=say) if agent is run_agent else ""},
+                                  brand, planned, pictures))
+    shutil.rmtree(work / "_check", ignore_errors=True)
+
+    def restore(ids) -> None:
+        for one in ids:
+            if before[one] is None:
+                scene_file(project_dir, one).unlink(missing_ok=True)
+                about["planned"].pop(one, None)
+            else:
+                scene_file(project_dir, one).write_text(before[one], encoding="utf-8", newline="\n")
+        _put(folder / "film.json", json.dumps(about, indent=1))
+        sync(project_dir, brand, data["language"])
+
+    model, minutes = settings["film"]["model"], settings["film"]["minutes"]
+    made, failed, placed = {}, {}, False
+    try:
+        say(f"animate   --   Claude Code is writing {len(scene_ids)} scenes in one sitting: {', '.join(scene_ids)}")
+        listed = "\n".join(f"- {one}.tsx lasts {about['planned'][one]} seconds" for one in scene_ids)
+        try:
+            agent(TASK_ALL.format(scenes=listed, check=CHECK), work, say, model, min(minutes * len(scene_ids), 15 + 8 * len(scene_ids)))
+        except WriterError as error:  # what it finished before stopping is still worth keeping
+            say(f"animate   --   {str(error)[:160]}; keeping the scenes it finished")
+        for one in scene_ids:
+            written = work / f"{one}.tsx"
+            if not written.is_file() or written.read_text(encoding="utf-8").strip() == PLACEHOLDER.strip():
+                failed[one] = "it was not written"
+                continue
+            problem = check(work, one)
+            if problem:
+                say(f"animate   {one}  the scene could not be drawn; asking Claude Code to fix it")
+                try:
+                    agent(TASK.format(scene=one, work=REPAIR.format(scene=one, error=problem), check=CHECK), work, say, model, minutes)
+                except WriterError:
+                    pass
+                problem = check(work, one)
+            if problem:
+                failed[one] = problem.splitlines()[-1][:200]
+            else:
+                made[one] = written.read_text(encoding="utf-8")
+        if not made:
+            raise WriterError("No scene could be animated: " + "; ".join(f"{one}: {why}" for one, why in failed.items()))
+        shared = (work / "shared.tsx").read_text(encoding="utf-8") if (work / "shared.tsx").is_file() else None
+        for one, text in made.items():
+            if before[one] is not None:  # the version being replaced is kept, in case the new one is worse
+                history = folder / "history"
+                history.mkdir(exist_ok=True)
+                (history / f"{one}-{len(list(history.glob(one + '-*.tsx'))) + 1}.tsx").write_text(before[one], encoding="utf-8", newline="\n")
+            scene_file(project_dir, one).write_text(text, encoding="utf-8", newline="\n")
+        if shared is not None:
+            _put(folder / "shared.tsx", shared)
+        placed = True
+        restore(list(failed))
+        for one in made:
+            preview(project_dir, one, brand, data["language"], about["planned"][one], say)
+            # Re-read: the owner may have saved other changes while Claude worked.
+            saved = yaml.safe_load(file.read_text(encoding="utf-8"))
+            for item in saved["scenes"]:
+                if item["id"] == one and isinstance(item["visual"].get("design"), dict):
+                    item["visual"]["design"]["code"] = f"film/{one}.tsx"
+                    item.pop("final", None)
+            file.write_text(yaml.safe_dump(saved, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8", newline="\n")
+            say(f"animate   {one}  ready to watch")
+    except BaseException:
+        if not placed:
+            restore(scene_ids)
+        raise
+    if failed:
+        raise WriterError(f"{len(made)} of {len(scene_ids)} scenes are ready to watch. Not animated: "
+                          + "; ".join(f"{one} ({why})" for one, why in failed.items()))

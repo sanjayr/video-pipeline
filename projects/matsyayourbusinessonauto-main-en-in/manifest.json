@@ -1,0 +1,242 @@
+{
+  "project": "matsyayourbusinessonauto-main-en-in",
+  "title": "Matsya: Your Business on Auto Mode",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "4996c1d5cb85c9522fc6257a51d2ac2908411b442fccd8154934fee7c6244d87",
+      "sha256": "2d50e8f0c86556b4d4ccb7cd2f94416fe9c8746e4419fded6bf15c51cf6db55b",
+      "seconds": 10.155,
+      "cached": true,
+      "text": "G S T, payroll, audits, cash. What if they ran themselves? Meet Mat-sya, one AI-first platform for your whole business. Your business on auto mode."
+    },
+    {
+      "scene": "s02",
+      "key": "e56e68ead388fde0423db406f35ef4e8d05bc47548e15209b6c6ea5b48ab40ca",
+      "sha256": "295a046abc26097b9bfca4b1186dd65c8b34f7b1470c01fba637433f4896aa63",
+      "seconds": 8.533,
+      "cached": true,
+      "text": "At its heart is Bru, an AI worker. Describe a task in plain language. Bru picks the right skills, does the work, and sends you the result."
+    },
+    {
+      "scene": "s03",
+      "key": "3511cc6c28588f73995bac76e4a74b3d1529131ab80bf9a19e195512142bfb34",
+      "sha256": "12d8ec93609d40f612455d06dbfc01e48b9ad66bf0a48f31a48587d55964c545",
+      "seconds": 8.811,
+      "cached": true,
+      "text": "Fin Shield protects your cash with a ninety day forecast that warns you before a shortage. Watch runway and burn, and reconcile every bank account."
+    },
+    {
+      "scene": "s04",
+      "key": "b53cba6342728cf46364a15667448859881c310c5351fffde2a591e8b7f50fad",
+      "sha256": "22e2674af2a9c03d4842e9ec96b09df7c44ab9442cc5e32e68a0f15e2ac65f50",
+      "seconds": 13.376,
+      "cached": true,
+      "text": "Audit maps your Tally trial balance to Schedule III. H R M S runs payroll, P F and E S I. G S T filing handles G S T R one and three B. Cream runs your marketing."
+    },
+    {
+      "scene": "s05",
+      "key": "897054f4f6a5833b1cd089cd2328c3cfff56f7a2545446d863f89f54943e7624",
+      "sha256": "e507845ffa10ae6280c5f9233b218a46397816b6248b87171aa73a6fb05fe7d1",
+      "seconds": 10.197,
+      "cached": true,
+      "text": "Brew has fifty plus skills and works while you sleep. A pharma and F M C G company cut a five day expense check to two hours, ninety five percent saved."
+    },
+    {
+      "scene": "s06",
+      "key": "faf71231d643ee4bc3f2a859eff9dfe5a2601566a57c9477cd77b83269f8db95",
+      "sha256": "963b05d6405cf1a21fd84314d23fc943b8ade54036ac9e38e9d00117e20f940f",
+      "seconds": 7.275,
+      "cached": true,
+      "text": "Start with one product, then use all five. Mat-sya, your business on auto mode. Get started at Matsya dot com."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 10.4667
+    },
+    {
+      "scene": "s02",
+      "designed": "bullets",
+      "seconds": 8.8333
+    },
+    {
+      "scene": "s03",
+      "designed": "title",
+      "seconds": 9.1333
+    },
+    {
+      "scene": "s04",
+      "designed": "bullets",
+      "seconds": 13.7
+    },
+    {
+      "scene": "s05",
+      "designed": "stat",
+      "seconds": 10.5
+    },
+    {
+      "scene": "s06",
+      "designed": "title",
+      "seconds": 7.6
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "whatsapp",
+      "file": "renders/matsyayourbusinessonauto_main_v001_16x9_en-IN_720p_whatsapp.mp4",
+      "key": "1464f8462833d40d46fe42ad568dd63e8c521c075155ea8f716f857e949cc5fe",
+      "sha256": "375fc1a846e6e93b1fea618b48247d3e8e6a60427b51199f1c0961f9e0a6553b",
+      "bytes": 15617200,
+      "cached": true,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok",
+          "no_b_frames": "ok",
+          "size": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 12,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/matsyayourbusinessonauto_main_v001_en-IN.srt",
+      "renders/matsyayourbusinessonauto_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 6
+  },
+  "mix": {
+    "key": "bfeea7fb9078e6ed20db06ca10f7106a9c3de600556f6eff3f7c0a55e2789505",
+    "sha256": "6cf4cad9d78c33d8cd79008c70923bed28192cff1ce9b3d5726341c0db1d2941",
+    "cached": true,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/matsyayourbusinessonauto_main_v001_en-IN_thumb1.jpg",
+      "key": "a1df437de04c69efd1fc5ba22ac3de2e668dd0e64e71218adef96a1ec13dd2d8",
+      "sha256": "9800414e86afaafff9978124b9fc099920a9020d021e003f4ff9138c79ca5326",
+      "bytes": 63998,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Matsya: Your Business on Auto Mode",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/matsyayourbusinessonauto_main_v001_en-IN_thumb2.jpg",
+      "key": "9e467c9f0a3795be0e33b6a306aa3ef979b930f0edf234596deb2c724c40cb7d",
+      "sha256": "b23f9b2dc358a8eda25249b0bb218e9ccb45406577ef1d93d8278b2e9c69163e",
+      "bytes": 56575,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "GST, payroll, audits, cash",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/matsyayourbusinessonauto_main_v001_en-IN_thumb3.jpg",
+      "key": "b57b9083942007ac875e2c4df9e4ac4c6dfb699cde55da567e481876a905ac6e",
+      "sha256": "3180d6078b6c02277ddb71e8f65cb60a3490822fb121fa2cd8bc8f19f0d5ca13",
+      "bytes": 79315,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Audit maps your Tally trial balance to Schedule III",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/matsyayourbusinessonauto_main_v001_en-IN_thumb4.jpg",
+      "key": "5e8750b888783b9933faffed63c017845d380026ada54ecd91eca2d2f4229473",
+      "sha256": "7592dc44e4ba30f9f0818fde248e6bec6dca505182acb75ee0f37c4de9c39caf",
+      "bytes": 30401,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Start with one product, then use all five",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/matsyayourbusinessonauto_main_v001_en-IN_thumb5.jpg",
+      "key": "e7d9b390a646835a3eb6c1b19da83c7bd7f9ff0e6973f53233ce31cb6064c65f",
+      "sha256": "382092bb7a9137658b2dc4f41c8d86c913b6c6d5eedf5d42884b4026f52651ad",
+      "bytes": 89387,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Matsya: Your Business on Auto Mode",
+      "cta": ""
+    },
+    {
+      "number": 6,
+      "file": "renders/matsyayourbusinessonauto_main_v001_en-IN_thumb6.jpg",
+      "key": "5004b170f3fb80a4159c5789b72c3fc6387506f1007dd1d98e50a63c4e72a00a",
+      "own": true,
+      "sha256": "8d335655b97060f0f521a45a17bd86e0426c0abf5aead1db9c148e84e244d7a1",
+      "bytes": 120441,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Your own image",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-11-17T11:52:56+00:00",
+    "pipeline": "0.1.0",
+    "commit": "f23ce62",
+    "stopped_after": "qc",
+    "cache_hits": 36,
+    "cache_misses": 0,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

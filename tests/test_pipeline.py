@@ -1153,6 +1153,40 @@ def test_a_scene_is_animated_by_claude_code_one_at_a_time(project, monkeypatch):
     assert refused.status_code == 409 and "not marked final" in refused.get_json()["problems"][0]
 
 
+def test_all_remaining_scenes_are_written_in_one_sitting(project):
+    from pipeline import film
+    from pipeline.settings import ROOT as root
+    if not (root / "designed" / "node_modules").is_dir():
+        pytest.skip("the drawing tools are not installed on this computer")
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    ids = [s["id"] for s in load(project)["scenes"]]
+    if len(ids) < 2:
+        pytest.skip("the fixture has a single scene")
+    ids = ids[:3]
+    broken = ids[-1]
+    asked = []
+
+    def agent(prompt, cwd, say, model, minutes):
+        asked.append(prompt)
+        if len(asked) == 1:  # the one sitting: every scene is named, and starts as an empty placeholder
+            for one in ids:
+                assert f"- {one}.tsx lasts" in prompt and (cwd / f"{one}.tsx").read_text(encoding="utf-8") == film.PLACEHOLDER
+                (cwd / f"{one}.tsx").write_text(GOOD_SCENE if one != broken else "export default function Scene() { return <div>{nothing.here}</div> }",
+                                                encoding="utf-8")
+        return "done"
+
+    # the scenes that came out right are kept; the one that could not be drawn is left as it was, and said so
+    with pytest.raises(writer.WriterError, match=f"{len(ids) - 1} of {len(ids)} scenes are ready"):
+        film.animate_all(project, ids, say=quiet, agent=agent)
+    assert len(asked) == 2 and "could not be drawn" in asked[1]  # one sitting, then one repair of the broken scene
+    saved = {s["id"]: s for s in load(project)["scenes"]}
+    for one in ids[:-1]:
+        assert saved[one]["visual"]["design"]["code"] == f"film/{one}.tsx"
+        assert film.scene_file(project, one).read_text(encoding="utf-8") == GOOD_SCENE
+        assert (project / "film" / "preview" / f"{one}-wide.mp4").stat().st_size > 2000
+    assert "code" not in saved[broken]["visual"]["design"] and not film.scene_file(project, broken).exists()
+
+
 def test_a_video_takes_its_own_logo_and_thumbnail(project, monkeypatch):
     import io
     from PIL import Image
@@ -1901,6 +1935,21 @@ def test_smaller_versions_are_made_from_the_full_size_file(project):
     assert by["480p"]["bytes"] < by[""]["bytes"]
     again = run(project, say=quiet)
     assert all(d["cached"] for d in again["deliverables"])
+
+
+def test_the_full_size_file_can_be_left_out_when_another_size_is_made(project):
+    edit(project, lambda d: d.update(formats=["9x16"], whatsapp_formats=["9x16"]))
+    run(project, say=quiet)
+    full = project / "renders" / "fixture_test5_v001_9x16_en-IN_1080p.mp4"
+    assert full.is_file()
+    edit(project, lambda d: d.update(no_full=["9x16"]))
+    made = run(project, say=quiet)
+    assert [d["variant"] for d in made["deliverables"]] == ["whatsapp"] and made["deliverables"][0]["qc"]["passed"]
+    assert not full.exists() and (project / "renders" / "fixture_test5_v001_9x16_en-IN_720p_whatsapp.mp4").is_file()
+    # with no other size ticked, the full-size file cannot be left out
+    edit(project, lambda d: d.update(whatsapp_formats=[]))
+    with pytest.raises(ProjectError, match="no_full: 9x16 has no other size"):
+        load(project)
 
 
 def test_versions_must_belong_to_a_listed_format(project):

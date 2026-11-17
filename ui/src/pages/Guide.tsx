@@ -104,10 +104,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           </li>
           <li>
             <b>Scenes:</b> this is where the video gets its pictures. Press <b>Animate this scene</b> and Claude Code writes that scene's animation: the
-            real thing the narration talks about, moving on screen (an app in a phone, a chart drawing itself, a total counting up). It takes about three
+            real thing the narration talks about, moving on screen (an app in a phone, a chart drawing itself, a total counting up). It takes a few
             minutes a scene. Watch the clip; use <b>Wide</b> and <b>Tall</b> to see both shapes. To correct it, press <b>Ask for a change</b>, say what to
-            change in your own words, and only that scene is redone. When it is right, press <b>Approve as final</b>. Working one scene at a time keeps
-            corrections quick and uses less of your Claude allowance; <b>Animate all remaining</b> does the rest in one go if you prefer.
+            change in your own words, and only that scene is redone. When it is right, press <b>Approve as final</b>. <b>Animate all remaining</b> is the
+            quickest way to a first version: Claude Code writes every remaining scene in one sitting. Then correct the scenes that need it, one at a time.
           </li>
           <li>
             <b>Brand:</b> a <To hash="brands">brand kit</To> is used by itself only when the video is about that brand: when its name (for example

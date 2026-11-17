@@ -213,7 +213,7 @@ graphics:
 # Sample thumbnails, drawn on every build in the video's first shape (16:9 when the video has it).
 film:                               # coded scenes: Claude Code writes each scene's animation (pipeline/film.py)
   model: opus                       # the Claude model that writes scenes; "sonnet" is cheaper and plainer
-  review: true                      # a second pass judges each new scene's pictures as a design director and asks for changes
+  review: false                     # true: a second pass judges each new scene's pictures as a design director and asks for changes (about three times slower and dearer per scene)
   minutes: 25                       # the longest one scene may take before it is stopped
 
 thumbnails:

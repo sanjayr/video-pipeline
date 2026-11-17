@@ -1,0 +1,52 @@
+{
+  "fps": 30,
+  "duration": 61.2333,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 1.0,
+      "duration": 10.4667,
+      "narration": "GST, payroll, audits, cash. What if they ran themselves? Meet Matsya, one AI-first platform for your whole business. Your business on auto mode.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 11.4667,
+      "duration": 8.8333,
+      "narration": "At its heart is Bru, an AI worker. Describe a task in plain language. Bru picks the right skills, does the work, and sends you the result.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 20.3,
+      "duration": 9.1333,
+      "narration": "Fin Shield protects your cash with a ninety day forecast that warns you before a shortage. Watch runway and burn, and reconcile every bank account.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s04",
+      "start": 29.4333,
+      "duration": 13.7,
+      "narration": "Audit maps your Tally trial balance to Schedule III. HRMS runs payroll, PF and ESI. GST filing handles GSTR-1 and 3B. Cream runs your marketing.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s05",
+      "start": 43.1333,
+      "duration": 10.5,
+      "narration": "Brew has fifty plus skills and works while you sleep. A pharma and FMCG company cut a five day expense check to two hours, ninety five percent saved.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s06",
+      "start": 53.6333,
+      "duration": 7.6,
+      "narration": "Start with one product, then use all five. Matsya, your business on auto mode. Get started at मत्स.com.",
+      "on_screen_text": ""
+    }
+  ],
+  "opening": {
+    "start": 0,
+    "duration": 1.0
+  }
+}

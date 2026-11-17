@@ -409,6 +409,8 @@ export interface Project {
   whatsapp_formats: string[]
   /** Smaller versions to make of a format, beside its full-size file: format -> ["720p", "480p"]. */
   versions?: Record<string, string[]>
+  /** Formats whose full-size file is not wanted as a finished file (each has a smaller or WhatsApp version). */
+  no_full?: string[]
   burned_captions: string[]
   caption_style?: "plain" | "highlight"
   brand_kit?: string

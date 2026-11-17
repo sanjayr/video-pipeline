@@ -103,9 +103,12 @@ export function SceneAnimation({
   const animating = job.running && job.project === name && (job.action === "animate" || job.action === "footage")
   const logged = /^(?:animate|footage)\s+(s\d+)/.exec([...job.log].reverse().find((line) => /^(animate|footage)\s+s\d+/.test(line)) ?? "")?.[1]
   const current = animating ? (logged ?? working) : null
+  /** Scenes being written together in one sitting (named in the job's log), until each is ready to watch. */
+  const sitting = /in one sitting: (.+)$/.exec([...job.log].reverse().find((line) => line.includes("in one sitting: ")) ?? "")?.[1].split(", ") ?? []
   const liveOf = (scene: Scene) =>
     animating &&
     (current === scene.id ||
+      (sitting.includes(scene.id) && !job.log.some((line) => new RegExp(`^animate\\s+${scene.id}\\s+ready to watch`).test(line))) ||
       (current === "all" && makerOf(scene) === "claude" && !clipOf(scene)) ||
       (current === "redo" && redoable.includes(scene) && !logged))
   const hasTall = project.formats.some((format) => format !== "16x9" && format !== "1x1")

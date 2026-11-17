@@ -692,6 +692,9 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                                                                    settings["encode"], g))
         renders[aspect] = (path, sidecar["key"])
         name = deliverable_name(project, aspect, min(width, height))
+        if aspect in project.get("no_full", []):  # made, because the smaller versions are cut from it, but not a finished file
+            (renders_dir / name).unlink(missing_ok=True)
+            continue
         deliver(name, path,
                 {"format": aspect, "variant": "", "file": f"renders/{name}", "key": sidecar["key"],
                  "sha256": sidecar["sha256"], "bytes": sidecar["bytes"], "cached": cached},

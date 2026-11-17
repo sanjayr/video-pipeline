@@ -696,6 +696,11 @@ def delete_file(name, filename):
             del versions[chosen["format"]]
     if "versions" in data and not versions:
         del data["versions"]
+    if "no_full" in data:  # a format left with no smaller version gets its full-size file back at the next build
+        data["no_full"] = [f for f in data["no_full"] if f in data["formats"]
+                           and (f in data.get("whatsapp_formats", []) or versions.get(f))]
+        if not data["no_full"]:
+            del data["no_full"]
     manifest["deliverables"] = [d for d in manifest["deliverables"] if d not in going]
     (folder / "project.yaml").write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000),
                                          encoding="utf-8", newline="\n")
@@ -1171,8 +1176,10 @@ def animate_scene(name):
             todo = [s["id"] for s in saved if isinstance(s["visual"].get("design"), dict) and s["visual"]["design"].get("code")
                     and not s.get("final") and s.get("made_with") not in footage.CLIPS]
         try:
-            for one in todo:
-                film.animate(folder, one, note if scene not in ("all", "redo") else "", say)
+            if scene in ("all", "redo"):  # one sitting for all of them: far quicker than a fresh start for each scene
+                film.animate_all(folder, todo, say)
+            else:
+                film.animate(folder, scene, note, say)
         except writer.WriterError as error:
             raise Stop(str(error), 1) from None
     return _start("animate", name, work)

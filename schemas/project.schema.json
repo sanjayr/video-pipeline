@@ -91,6 +91,19 @@
       },
       "description": "Smaller versions to make of a format, beside its full-size file; each format must be in formats"
     },
+    "no_full": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "16x9",
+          "9x16",
+          "4x5",
+          "1x1"
+        ]
+      },
+      "description": "Formats whose full-size file is not wanted as a finished file; each must be in formats and have a smaller or WhatsApp version"
+    },
     "budget": {
       "type": "object",
       "additionalProperties": false,

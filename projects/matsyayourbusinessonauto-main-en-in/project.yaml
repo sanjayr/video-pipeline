@@ -1,28 +1,23 @@
-schema_version: 1
-product: matsyayourbusinessonauto
-cut: main
-version: 1
-title: 'Matsya: Your Business on Auto Mode'
-language: en-IN
-formats:
-- 16x9
-burned_captions:
-- 16x9
 brand:
   accent: '#C75F00'
   background: '#FBF6EA'
   text: '#0F4C4C'
 budget:
-  usd: 0
   inr: 0
-voice:
-  provider: kokoro
-  model: kokoro-v1
-  params:
-    speaker: af_heart
+  usd: 0
+cut: main
+formats:
+- 16x9
+language: en-IN
+look: minimal
+music:
+  file: assets/music-studio-calm.wav
+no_full:
+- 16x9
 picture:
-  provider: dryrun
   model: card
+  provider: dryrun
+product: matsyayourbusinessonauto
 pronunciation:
   3B: three B
   ESI: E S I
@@ -36,14 +31,10 @@ pronunciation:
   TDS: T D S
   मत्स.com: Matsya dot com
 scenes:
-- id: s01
+- approved: true
+  final: true
+  id: s01
   narration: GST, payroll, audits, cash. What if they ran themselves? Meet Matsya, one AI-first platform for your whole business. Your business on auto mode.
-  visual:
-    prompt: Show GST, Payroll, Audits and Cash one after another, then the headline Your business on auto mode with auto mode emphasised. Calm, curious voice at an even pace.
-    design:
-      template: title
-      headline: Your business on auto mode
-      subline: Meet Matsya
   plan:
     title: What If They Ran Themselves
     purpose: Hook the viewer with their own monthly problem and introduce Matsya.
@@ -55,17 +46,17 @@ scenes:
     prompt: A calm, bright, minimal studio scene in warm white with soft even light, a single clean surface with deep teal and saffron orange accents, a sense of quiet order, no people, no text.
     sound: A soft office hum fades under a gentle piano note.
     transition: Straight cut to the next scene.
-- id: s02
-  narration: At its heart is Brew, an AI worker. Describe a task in plain language. Brew picks the right skills, does the work, and sends you the result.
   visual:
-    prompt: Heading Brew, your AI worker, then the points Describe the task, Brew picks the skills, You get the result, one by one with Brew in saffron. Clear and steady voice.
     design:
-      template: bullets
-      heading: Brew, your AI worker
-      items:
-      - Describe the task
-      - Brew picks the skills
-      - You get the result
+      template: title
+      headline: Your business on auto mode
+      subline: Meet Matsya
+      code: film/s01.tsx
+    prompt: Show GST, Payroll, Audits and Cash one after another, then the headline Your business on auto mode with auto mode emphasised. Calm, curious voice at an even pace.
+- approved: true
+  final: true
+  id: s02
+  narration: At its heart is Bru, an AI worker. Describe a task in plain language. Bru picks the right skills, does the work, and sends you the result.
   plan:
     title: Meet Brew
     purpose: Explain that Brew does the work from a plain-language request.
@@ -77,14 +68,21 @@ scenes:
     prompt: A tidy, bright workspace in warm white with soft light and teal and saffron accents, calm and organised, no people, no text.
     sound: A light tick as each point lands.
     transition: Straight cut to the next scene.
-- id: s03
-  narration: Fin Shield protects your cash with a ninety day forecast that warns you before a shortage. Watch runway and burn, and reconcile every bank account.
   visual:
-    prompt: 'Show Fin Shield with the headline 90 days of cash, seen ahead, with 90 in saffron. Subline: Runway, burn and every bank account. Confident, reassuring voice.'
+    backdrop: assets/backdrop-s02-1.png
     design:
-      template: title
-      headline: 90 days of cash, seen ahead
-      subline: 'Fin Shield: runway, burn, every bank account'
+      template: bullets
+      heading: Brew, your AI worker
+      items:
+      - Describe the task
+      - Brew picks the skills
+      - You get the result
+      code: film/s02.tsx
+    prompt: Heading Brew, your AI worker, then the points Describe the task, Brew picks the skills, You get the result, one by one with Brew in saffron. Clear and steady voice.
+- approved: true
+  final: true
+  id: s03
+  narration: Fin Shield protects your cash with a ninety day forecast that warns you before a shortage. Watch runway and burn, and reconcile every bank account.
   plan:
     title: Fin Shield Protects Cash
     purpose: Show how Fin Shield gives early warning on cash.
@@ -96,18 +94,18 @@ scenes:
     prompt: A clean, softly lit surface in warm white with a long calm line gently rising across it in saffron and deep teal, minimal, no text.
     sound: A soft rising tone under the number.
     transition: Straight cut to the next scene.
-- id: s04
-  narration: Audit maps your Tally trial balance to Schedule III. HRMS runs payroll, PF and ESI. GST filing handles GSTR-1 and 3B. Cream runs your marketing.
   visual:
-    prompt: Heading One platform, then Audit, HRMS, GST filing and Cream one by one, each with a short phrase. Brisk, even voice.
+    backdrop: assets/backdrop-s03-1.png
     design:
-      template: bullets
-      heading: One platform
-      items:
-      - 'Audit: Tally to Schedule III'
-      - 'HRMS: payroll, PF, ESI'
-      - 'GST filing: GSTR-1 and 3B'
-      - 'Cream: marketing studio'
+      template: title
+      headline: 90 days of cash, seen ahead
+      subline: 'Fin Shield: runway, burn, every bank account'
+      code: film/s03.tsx
+    prompt: 'Show Fin Shield with the headline 90 days of cash, seen ahead, with 90 in saffron. Subline: Runway, burn and every bank account. Confident, reassuring voice.'
+- approved: true
+  final: true
+  id: s04
+  narration: Audit maps your Tally trial balance to Schedule III. HRMS runs payroll, PF and ESI. GST filing handles GSTR-1 and 3B. Cream runs your marketing.
   plan:
     title: Four More Products
     purpose: Show that audit, people, GST and marketing live in the same platform.
@@ -119,15 +117,21 @@ scenes:
     prompt: A bright, orderly grid of four calm panels in warm white with fine teal lines and saffron highlights, minimal, no text.
     sound: A soft chime on each product name.
     transition: Straight cut to the next scene.
-- id: s05
-  narration: Brew has fifty plus skills and works while you sleep. A pharma and FMCG company cut a five day expense check to two hours, ninety five percent saved.
   visual:
-    prompt: 'Show 95% large in saffron with the label of the time saved. Note: Pharma and FMCG, 500+ employees, five days to about two hours. Warm, confident voice, slightly slower on the number.'
     design:
-      template: stat
-      value: 95%
-      label: of the time saved
-      note: 'Pharma and FMCG company, 500+ employees: monthly expense check from five days to about two hours'
+      template: bullets
+      heading: One platform
+      items:
+      - 'Audit: Tally to Schedule III'
+      - 'HRMS: payroll, PF, ESI'
+      - 'GST filing: GSTR-1 and 3B'
+      - 'Cream: marketing studio'
+      code: film/s04.tsx
+    prompt: Heading One platform, then Audit, HRMS, GST filing and Cream one by one, each with a short phrase. Brisk, even voice.
+- approved: true
+  final: true
+  id: s05
+  narration: Brew has fifty plus skills and works while you sleep. A pharma and FMCG company cut a five day expense check to two hours, ninety five percent saved.
   plan:
     title: Works While You Sleep
     purpose: Prove the value with the pharma and FMCG result.
@@ -140,14 +144,17 @@ scenes:
     lower_third: 'Source: a pharma and FMCG company with over 500 employees'
     sound: A soft rising tone that resolves as the number lands.
     transition: Straight cut to the closing scene.
-- id: s06
-  narration: Start with one product, then use all five. Matsya, your business on auto mode. Get started at मत्स.com.
   visual:
-    prompt: Show Start with one product, then use all five with all five in saffron. Then the address मत्स.com. Warm, confident voice, music resolving.
     design:
-      template: title
-      headline: Start with one. Use all five.
-      subline: Get started at मत्स.com
+      template: stat
+      value: 95%
+      label: of the time saved
+      note: 'Pharma and FMCG company, 500+ employees: monthly expense check from five days to about two hours'
+      code: film/s05.tsx
+    prompt: 'Show 95% large in saffron with the label of the time saved. Note: Pharma and FMCG, 500+ employees, five days to about two hours. Warm, confident voice, slightly slower on the number.'
+- approved: true
+  id: s06
+  narration: Start with one product, then use all five. Matsya, your business on auto mode. Get started at मत्स.com.
   plan:
     title: Get Started Today
     purpose: Close with a clear call to action.
@@ -159,7 +166,14 @@ scenes:
     prompt: A calm, bright warm white scene with soft even light and a final deep teal and saffron accent, clean and confident, no text.
     sound: Music resolves with a warm final chord.
     transition: The video ends on the address and fades out with the music.
-caption_style: plain
+  visual:
+    design:
+      template: title
+      headline: Start with one. Use all five.
+      subline: Get started at मत्स.com
+      code: film/s06.tsx
+    prompt: Show Start with one product, then use all five with all five in saffron. Then the address मत्स.com. Warm, confident voice, music resolving.
+schema_version: 1
 script:
   overview:
     objective: Show that Matsya and its AI worker Brew bring compliance, payroll, cash and marketing into one place, so viewers start with one product and get started.
@@ -228,6 +242,15 @@ script:
   - 'Spelling: captions match the narration sentence for sentence.'
   - 'Resolution: the 16:9 film is 1920x1080 with sharp text and nothing cut off at the edges.'
 sound_effects: true
-look: minimal
-music:
-  file: assets/music-studio-corporate.wav
+thumbnail:
+  file: assets/thumbnail-deff4ce0e0.png
+  in_video: true
+title: 'Matsya: Your Business on Auto Mode'
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+  provider: kokoro
+whatsapp_formats:
+- 16x9

@@ -12,7 +12,7 @@ import { JobPanel } from "@/components/JobPanel"
 import { MiniGuide } from "@/components/MiniGuide"
 import { QuickPreview } from "@/components/QuickPreview"
 import { SceneAnimation } from "@/components/SceneAnimation"
-import { VersionChoices, versionsFor } from "@/components/Versions"
+import { noFullFor, VersionChoices, versionsFor } from "@/components/Versions"
 import { ScenePlanFields, ScriptPlanCard } from "@/components/ScriptPlan"
 import { EmptyState, PageHeader, ProjectRow, tone } from "@/components/shared"
 import { Badge } from "@/components/ui/badge"
@@ -114,6 +114,19 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
       window.clearInterval(timer)
     }
   }, [imageFirst, footageScenes, flowJob, flowStep])
+
+  // A build that finishes while its step is on screen moves on to the finished files, by itself.
+  const building = job.running && job.project === name && job.action === "build"
+  const wasBuilding = useRef(false)
+  useEffect(() => {
+    if (wasBuilding.current && !building && job.project === name && job.action === "build" && job.status === "done" && (!wanted || wanted === "build")) {
+      toast.success("Build finished. Every file passed its checks.")
+      window.location.hash = `make/${name}/publish`
+      window.scrollTo({ top: 0 })
+    }
+    wasBuilding.current = building
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [building, job.status])
 
   // Lines of voice played one after another.
   useEffect(() => {
@@ -716,11 +729,13 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
               chosen={draft.formats}
               onToggle={(format, on) => {
                 const next = options.formats.filter((item) => (item === format ? on : draft.formats.includes(item)))
-                setProject({ formats: next, whatsapp_formats: draft.whatsapp_formats.filter((item) => next.includes(item)), versions: versionsFor(draft.versions, next), burned_captions: draft.burned_captions.filter((item) => next.includes(item)) })
+                const whatsapp_formats = draft.whatsapp_formats.filter((item) => next.includes(item))
+                const versions = versionsFor(draft.versions, next)
+                setProject({ formats: next, whatsapp_formats, versions, no_full: noFullFor({ formats: next, whatsapp_formats, versions, no_full: draft.no_full }), burned_captions: draft.burned_captions.filter((item) => next.includes(item)) })
               }}
             />
           </Field>
-          <Field label="Sizes of each format" hint="Full HD is the full-size file. Tick a lighter copy for slow connections, or the WhatsApp version for sending in a chat. Each is made from the full-size file, so it adds little time.">
+          <Field label="Sizes of each format" hint="Tick the sizes you want as finished files. If you only want a lighter copy or the WhatsApp version, tick it and untick Full HD.">
             <VersionChoices project={draft} sizes={options.sizes} offered={options.versions ?? {}} onChange={setProject} />
           </Field>
           <Field label="Between scenes" htmlFor="make-transition">
