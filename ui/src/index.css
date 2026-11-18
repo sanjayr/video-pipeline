@@ -1,16 +1,22 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/manrope";
+
+/* Fonts: Switzer (Indian Type Foundry, ITF Free Font License, fontshare.com) and
+   Fragment Mono (SIL OFL), self-hosted; same type as the Knobly Studio landing page. */
+@font-face { font-family: "Switzer"; src: url("./fonts/switzer-300.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("./fonts/switzer-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("./fonts/switzer-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("./fonts/switzer-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("./fonts/switzer-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Fragment Mono"; src: url("./fonts/fragment-mono-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: "Manrope Variable", "Geist Variable", "Segoe UI", system-ui, sans-serif;
-  --font-sans: "Geist Variable", "Segoe UI", "Nirmala UI", system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", Consolas, "Cascadia Mono", ui-monospace, monospace;
+  --font-heading: "Switzer", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Switzer", "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  --font-mono: "Fragment Mono", Consolas, "Cascadia Mono", ui-monospace, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
