@@ -368,6 +368,13 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
           )}
           {state ? <Page route={route} /> : !error && <Loading />}
         </main>
+        <footer className="mx-auto flex w-full max-w-[1360px] items-center gap-2.5 px-4 pb-6 text-[13px] text-muted-foreground sm:px-6 side:px-10">
+          Powered by
+          {/* The logo file has a white ground: on the dark theme it sits on a white chip so it looks as designed. */}
+          <a href="https://knobly.com/" target="_blank" rel="noopener" className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+            <img src="/assets/knobly-consulting.png" width={200} height={83} alt="Knobly Consulting (opens knobly.com)" className="h-8 w-auto mix-blend-multiply transition-opacity hover:opacity-80 dark:mix-blend-normal dark:box-content dark:rounded-md dark:bg-white dark:px-1.5 dark:py-0.5" />
+          </a>
+        </footer>
       </div>
     </div>
   )
