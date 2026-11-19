@@ -35,12 +35,34 @@ export function StatusBadge({ status, className }: { status: Status; className?:
   )
 }
 
-export function PageHeader({ title, hint, children }: { title: ReactNode; hint?: ReactNode; children?: ReactNode }) {
+/**
+ * A heading in the landing-page style: when it is plain words, the last word carries the brand gradient
+ * ("Every version, every <grad>format</grad>"). One word alone stays plain ink.
+ */
+export function Headline({ children }: { children: ReactNode }) {
+  if (typeof children !== "string") return <>{children}</>
+  const at = children.trimEnd().lastIndexOf(" ")
+  if (at < 1) return <>{children}</>
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <>
+      {children.slice(0, at + 1)}
+      <span className="grad">{children.slice(at + 1)}</span>
+    </>
+  )
+}
+
+/** Size and weight of every page's main heading. */
+export const pageTitle = "font-heading text-[clamp(1.9rem,3.2vw,2.75rem)] leading-[1.06] font-medium tracking-[-0.032em]"
+
+export function PageHeader({ title, label, hint, children }: { title: ReactNode; label?: ReactNode; hint?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <h1 className="flex flex-wrap items-center gap-3 font-heading text-2xl font-bold tracking-tight">{title}</h1>
-        {hint && <p className="mt-1 text-muted-foreground">{hint}</p>}
+        {label && <p className="label-mono mb-3">{label}</p>}
+        <h1 className={cn("flex flex-wrap items-center gap-3", pageTitle)}>
+          <span><Headline>{title}</Headline></span>
+        </h1>
+        {hint && <p className="mt-2 max-w-2xl text-muted-foreground">{hint}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -65,12 +87,12 @@ export function Panel({
   id?: string
 }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 rounded-xl border bg-card p-5 sm:p-6", className)}>
+    <section id={id} className={cn("scroll-mt-24 rounded-2xl bg-card p-5 shadow-card sm:p-7", className)}>
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-2.5">
-          {Icon && <Icon className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" />}
+          {Icon && <Icon className="text-brand mt-0.5 size-[18px] shrink-0" />}
           <div className="min-w-0">
-            <h2 className="font-heading text-lg leading-tight font-semibold tracking-tight">{title}</h2>
+            <h2 className="font-heading text-[1.15rem] leading-tight font-medium tracking-[-0.015em]">{title}</h2>
             {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
           </div>
         </div>
@@ -93,7 +115,7 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-input bg-card/50 px-6 py-12 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
         <Icon className="size-6" />
       </span>
@@ -134,9 +156,9 @@ export function ProjectCard({ project, languages, menu }: { project: ProjectSumm
     <button
       type="button"
       onClick={() => go("make/" + project.name)}
-      className="group block w-full overflow-hidden rounded-xl border bg-card text-left transition hover:border-primary/70 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="group block w-full rounded-2xl bg-card p-2.5 text-left shadow-card transition duration-300 hover:-translate-y-0.5 hover:shadow-deep focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
-      <div className={cn("relative grid aspect-video place-items-center overflow-hidden", thumb.src && ratio < 1.7 ? "bg-muted py-2.5" : "bg-media")}>
+      <div className={cn("relative grid aspect-video place-items-center overflow-hidden rounded-xl", thumb.src && ratio < 1.7 ? "bg-muted py-2.5" : "bg-media")}>
         {thumb.src && ratio < 1.7 ? (
           <span className="relative h-full overflow-hidden rounded-md bg-media shadow-md ring-1 ring-black/10" style={{ aspectRatio: String(ratio) }}>
             <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="absolute inset-0 size-full object-cover" />
@@ -150,13 +172,13 @@ export function ProjectCard({ project, languages, menu }: { project: ProjectSumm
           </span>
         )}
         {project.duration != null && (
-          <span className="absolute right-2 bottom-2 rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-xs font-medium text-white tabular-nums">
+          <span className="absolute right-2.5 bottom-2.5 rounded-md bg-black/70 px-1.5 py-0.5 font-mono text-xs font-medium text-white tabular-nums">
             {duration(project.duration)}
           </span>
         )}
       </div>
-      <div className="space-y-2 p-3.5">
-        <p className={cn("truncate font-medium", menu && "pr-8")} title={project.title}>
+      <div className="space-y-2 px-2 pt-3.5 pb-2">
+        <p className={cn("truncate text-[1.02rem] tracking-[-0.01em]", menu && "pr-8")} title={project.title}>
           {project.title}
         </p>
         <StatusBadge status={project.status} />
@@ -165,7 +187,7 @@ export function ProjectCard({ project, languages, menu }: { project: ProjectSumm
         </p>
       </div>
     </button>
-    {menu && <div className="absolute right-2 bottom-[4.6rem]">{menu}</div>}
+    {menu && <div className="absolute right-3 bottom-[5rem]">{menu}</div>}
     </div>
   )
 }
@@ -191,9 +213,9 @@ export function ProjectRow({
       <button
         type="button"
         onClick={() => go(hash ?? "make/" + project.name)}
-        className="flex w-full items-center gap-3.5 rounded-lg px-2 py-2 text-left transition outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex w-full items-center gap-3.5 rounded-xl px-2.5 py-2.5 text-left transition outline-none hover:bg-card hover:shadow-card focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className={cn("relative grid aspect-video w-32 shrink-0 place-items-center overflow-hidden rounded-md text-media-foreground", thumb.src && ratio < 1.7 ? "bg-muted py-1" : "bg-media")}>
+        <span className={cn("relative grid aspect-video w-32 shrink-0 place-items-center overflow-hidden rounded-lg text-media-foreground", thumb.src && ratio < 1.7 ? "bg-muted py-1" : "bg-media")}>
           {thumb.src && ratio < 1.7 ? (
             <span className="relative h-full overflow-hidden rounded bg-media shadow ring-1 ring-black/10" style={{ aspectRatio: String(ratio) }}>
               <img src={thumb.src} alt="" loading="lazy" onError={thumb.onError} className="absolute inset-0 size-full object-cover" />
@@ -208,7 +230,7 @@ export function ProjectRow({
           <span className="block truncate font-medium" title={project.title}>
             {project.title}
           </span>
-          {note && <span className="mt-0.5 block truncate text-sm text-primary-soft">{note}</span>}
+          {note && <span className="mt-0.5 block truncate text-sm text-highlight">{note}</span>}
           <span className={cn("mt-0.5 block truncate text-sm text-muted-foreground", note && "max-sm:hidden")}>
             {project.duration != null ? duration(project.duration) + " · " : ""}{languages[project.language] || project.language} ·{" "}
             {project.scenes} {project.scenes === 1 ? "scene" : "scenes"} · {shapesOf(project)}
@@ -226,7 +248,7 @@ export function ProjectRow({
 function Integration({ icon: Icon, name, about, ok, missing, okLabel = "Connected" }: { icon: LucideIcon; name: string; about: ReactNode; ok: boolean; missing: string; okLabel?: string }) {
   return (
     <li className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+      <span className="text-brand grid size-9 shrink-0 place-items-center rounded-xl bg-muted">
         <Icon className="size-[18px]" />
       </span>
       <div className="min-w-0 flex-1">

@@ -33,6 +33,7 @@
   --color-primary: var(--primary);
   --color-primary-soft: var(--primary-soft);
   --color-brand: var(--brand);
+  --color-highlight: var(--highlight);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -43,14 +44,17 @@
   --color-media-foreground: var(--media-foreground);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  /* 10 to 12 px corners everywhere: large shapes do not get rounder than 12 px. */
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.2);
-  --radius-2xl: calc(var(--radius) * 1.2);
-  --radius-3xl: calc(var(--radius) * 1.2);
-  --radius-4xl: calc(var(--radius) * 1.2);
+  /* Landing-page (Welocity) corners: rows 10 px, tiles 14 px, cards 18 px, the one hero object 22 px;
+     everything you press is a full pill (see components/ui/button.tsx). */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+  --radius-3xl: 26px;
+  --radius-4xl: 999px;
+  --shadow-card: var(--elev-card);
+  --shadow-deep: var(--elev-deep);
 }
 
 @theme {
@@ -68,64 +72,81 @@
  */
 :root {
   color-scheme: light;
-  --background: #f5f3ef;
-  --foreground: #242424;
+  --background: #fbfaf9;
+  --foreground: #211f1c;
   --card: #ffffff;
-  --card-foreground: #242424;
-  --panel: #f8f7f4;
-  --sidebar: #fbfaf7;
+  --card-foreground: #211f1c;
+  --panel: #f6f5f1;
+  --sidebar: transparent;
   --popover: #ffffff;
-  --popover-foreground: #242424;
+  --popover-foreground: #211f1c;
   --primary: #ef852f;
   --primary-foreground: #1f1305;
   --primary-soft: #a9520c;
   /* Knobly's own orange (its brand kit's accent): the colour of every icon that sits beside a button's or a link's words. */
   --brand: #db5919;
+  /* The landing page's purple: readable as text, for labels, step numbers and links. */
+  --highlight: #6a3fa0;
   --secondary: #efeee9;
-  --secondary-foreground: #242424;
+  --secondary-foreground: #211f1c;
   --muted: #efeee9;
-  --muted-foreground: #6a6a6a;
+  --muted-foreground: #645f58;
   --accent: #efeee9;
-  --accent-foreground: #242424;
+  --accent-foreground: #211f1c;
   --destructive: #b5493d;
   --success: #4f6b57;
   --warning: #7a6200;
-  --border: #e5e2dc;
-  --input: #d6d2ca;
+  --border: #e9e6e0;
+  --input: #d9d5cd;
   --ring: #ef852f;
   --media: #17191d;
   --media-foreground: #a4a8b0;
   --radius: 0.625rem;
+  /* One gradient phrase per page heading (class "grad"), and the soft glow at the top of every page. */
+  --grad: linear-gradient(90deg, #233a8c, #6a3fa0 50%, #c33a86 100%);
+  --glow-1: rgba(205, 185, 255, .50);
+  --glow-2: rgba(255, 196, 220, .42);
+  --glow-3: rgba(196, 236, 222, .32);
+  --sh: 40 30 16;
+  --elev-card: 0 0 0 1px rgb(var(--sh) / .05), 0 2px 4px rgb(var(--sh) / .04), 0 8px 20px rgb(var(--sh) / .06);
+  --elev-deep: 0 0 0 1px rgb(var(--sh) / .05), 0 2px 4px rgb(var(--sh) / .04), 0 12px 24px rgb(var(--sh) / .06), 0 32px 64px rgb(var(--sh) / .10);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #17191d;
+  --background: #121318;
   --foreground: #f5f3ef;
-  --card: #202329;
+  --card: #1c1f25;
   --card-foreground: #f5f3ef;
-  --panel: #272b31;
-  --sidebar: #1b1d22;
-  --popover: #272b31;
+  --panel: #23262d;
+  --sidebar: transparent;
+  --popover: #23262d;
   --popover-foreground: #f5f3ef;
   --primary: #ef852f;
   --primary-foreground: #1f1305;
   --primary-soft: #f2a160;
   --brand: #f08a52;
-  --secondary: #272b31;
+  --highlight: #c3a6ff;
+  --secondary: #272a31;
   --secondary-foreground: #f5f3ef;
-  --muted: #272b31;
+  --muted: #272a31;
   --muted-foreground: #a4a8b0;
-  --accent: #2e333a;
+  --accent: #2c3038;
   --accent-foreground: #f5f3ef;
   --destructive: #d97870;
   --success: #91aa95;
   --warning: #ecd06a;
-  --border: #343840;
-  --input: #424751;
+  --border: #2c2f37;
+  --input: #3b3f48;
   --ring: #ef852f;
-  --media: #0f1114;
+  --media: #0b0c0f;
   --media-foreground: #a4a8b0;
+  --grad: linear-gradient(90deg, #8fa6ff, #b48cf0 50%, #f08cc0 100%);
+  --glow-1: rgba(140, 110, 230, .20);
+  --glow-2: rgba(220, 90, 160, .14);
+  --glow-3: rgba(90, 200, 170, .08);
+  --elev-card: 0 0 0 1px #ffffff12, 0 8px 24px rgb(0 0 0 / .35);
+  --elev-deep: 0 0 0 1px #ffffff1c, 0 30px 60px rgb(0 0 0 / .5);
 }
 
 @layer base {
@@ -139,6 +160,9 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-size: 15px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled),
@@ -165,5 +189,44 @@
   input[type="color"]::-webkit-color-swatch {
     border: 0;
     border-radius: 6px;
+  }
+}
+
+/* ---- Landing-page (Welocity) look ---- */
+
+/* The words of a heading that carry the point. Padding keeps descenders from being cropped. */
+.grad {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0 0.04em 0.08em 0;
+}
+
+/* The studio's "system voice": small mono capitals above headings and inside panel headers. */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+/* The soft colour wash at the top of every page. */
+.page-glow {
+  background:
+    radial-gradient(620px 340px at 62% -6%, var(--glow-1), transparent 70%),
+    radial-gradient(520px 300px at 92% 4%, var(--glow-2), transparent 70%),
+    radial-gradient(520px 320px at 34% 6%, var(--glow-3), transparent 70%);
+}
+
+/* Cards lift off the page by shadow instead of a drawn border. This catches the panels written by hand
+   across the pages ("rounded-xl border bg-card") as well as the Card and Panel components. */
+@layer components {
+  .rounded-xl.border.bg-card,
+  .rounded-2xl.border.bg-card {
+    border-color: transparent;
+    box-shadow: var(--elev-card);
   }
 }

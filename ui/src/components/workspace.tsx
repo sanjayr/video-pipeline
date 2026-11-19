@@ -3,7 +3,7 @@ import { ArrowLeft, Clapperboard, FileQuestion, LayoutTemplate, LoaderCircle, Lo
 
 import { Pick } from "@/components/fields"
 import { hasGuide, MiniGuide } from "@/components/MiniGuide"
-import { EmptyState, PageHeader, ProjectRow } from "@/components/shared"
+import { EmptyState, Headline, PageHeader, pageTitle, ProjectRow } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Scene, SceneClips } from "@/lib/api"
@@ -22,7 +22,7 @@ export function PickProject({ page, title, hint }: { page: Workspace; title: str
       <PageHeader title={title} hint={hint}>{hasGuide(page) && <MiniGuide id={page} />}</PageHeader>
       {state.projects.length ? (
         <section className="max-w-3xl">
-          <h2 className="mb-2 border-b pb-2 text-sm font-semibold">Choose a video</h2>
+          <h2 className="label-mono mb-3">Choose a video</h2>
           <ul>
             {state.projects.map((project) => (
               <ProjectRow key={project.name} project={project} languages={state.options.languages} hash={`${page}/${project.name}`} />
@@ -70,11 +70,11 @@ export function WorkspaceHeader({
 }) {
   const projects = useStudio().state!.projects
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-primary-soft">{title}</p>
-        <h1 className="mt-0.5 line-clamp-2 font-heading text-2xl font-bold tracking-tight">{projectTitle}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="label-mono mb-3">{title}</p>
+        <h1 className={cn("line-clamp-2", pageTitle)}><Headline>{projectTitle}</Headline></h1>
+        <p className="mt-2 text-sm text-muted-foreground">
           {problem ? (
             <span className="text-warning">not saved yet: {problem}</span>
           ) : unsaved ? (
@@ -261,18 +261,18 @@ export function SceneList({
       {scenes.map((scene, index) => {
         const on = scene.id === selected
         return (
-          <li key={scene.id} {...rowProps?.(scene, index)} className={cn("rounded-lg border border-transparent", on && "border-primary/60 bg-primary/10", rowProps?.(scene, index).className)}>
+          <li key={scene.id} {...rowProps?.(scene, index)} className={cn("rounded-xl border border-transparent", on && "border-primary/70 bg-card shadow-card", rowProps?.(scene, index).className)}>
             <div className="flex items-center gap-1 pr-1">
               <button
                 type="button"
                 aria-current={on ? "true" : undefined}
                 onClick={() => onSelect(scene.id)}
                 className={cn(
-                  "flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   !on && "hover:bg-muted",
                 )}
               >
-                <span className="w-5 shrink-0 text-center font-mono text-xs text-muted-foreground">{index + 1}</span>
+                <span className={cn("w-6 shrink-0 text-center font-mono text-xs", on ? "text-highlight" : "text-muted-foreground")}>{String(index + 1).padStart(2, "0")}</span>
                 <ScenePicture project={project} scene={scene} clipKey={clips[scene.id]?.in_use} className="w-[4.5rem] shrink-0 rounded-md" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{scene.narration.trim() || "No narration yet"}</span>
@@ -298,14 +298,14 @@ export function SceneList({
 /** A bordered column of a workspace with a small heading. */
 export function Column({ icon: Icon, title, action, children, className }: { icon: LucideIcon; title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("min-w-0 rounded-xl border bg-card", className)}>
-      <header className="flex h-11 items-center justify-between gap-2 border-b px-3.5">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Icon className="size-4 text-muted-foreground" /> {title}
+    <section className={cn("min-w-0 rounded-2xl bg-card shadow-card", className)}>
+      <header className="flex h-12 items-center justify-between gap-2 px-4 pt-1">
+        <h2 className="label-mono flex items-center gap-2">
+          <Icon className="text-brand size-3.5" /> {title}
         </h2>
         {action}
       </header>
-      <div className="p-3.5">{children}</div>
+      <div className="px-4 pb-4">{children}</div>
     </section>
   )
 }

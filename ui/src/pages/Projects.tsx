@@ -88,7 +88,7 @@ export function Projects() {
 
   return (
     <>
-      <PageHeader title="Videos" hint={count ? `${count} ${count === 1 ? "video" : "videos"}. Click one to open it; use ··· on a card to archive or delete it.` : undefined}>
+      <PageHeader label={`Videos · ${count} ${count === 1 ? "video" : "videos"}`} title="Every version, every format." hint={count ? "Click one to open it; use ··· on a card to archive or delete it." : undefined}>
         <Button onClick={() => go("new")}>
           <Plus /> New video
         </Button>

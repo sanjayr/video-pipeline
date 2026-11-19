@@ -34,7 +34,7 @@ const work = mkdtempSync(path.join(os.tmpdir(), 'guide-'));
 const outDir = path.join(ui, 'public', 'assets', 'guides');
 mkdirSync(outDir, { recursive: true });
 /* Fonts go in as data: a page made with setContent cannot load files. */
-const font = (pkg, file) => 'data:font/woff2;base64,' + readFileSync(path.join(ui, 'node_modules', '@fontsource-variable', pkg, 'files', file)).toString('base64');
+const font = (file) => 'data:font/woff2;base64,' + readFileSync(path.join(ui, 'src', 'fonts', file)).toString('base64');
 
 let browser;
 for (const channel of ['chrome', 'msedge']) { try { browser = await chromium.launch({ channel }); break; } catch {} }
@@ -52,19 +52,21 @@ function find(page, focus) {
 
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const css = `
-  @font-face{font-family:Manrope;src:url(${font('manrope', 'manrope-latin-wght-normal.woff2')});font-weight:200 800}
-  @font-face{font-family:Geist;src:url(${font('geist', 'geist-latin-wght-normal.woff2')});font-weight:100 900}
-  *{box-sizing:border-box;margin:0} body{width:${OUT.width}px;height:${OUT.height}px;overflow:hidden;background:#f5f3ef;font-family:Geist,sans-serif;color:#242424}
+  @font-face{font-family:Switzer;src:url(${font('switzer-400.woff2')});font-weight:400}
+  @font-face{font-family:Switzer;src:url(${font('switzer-500.woff2')});font-weight:500}
+  @font-face{font-family:Switzer;src:url(${font('switzer-600.woff2')});font-weight:600}
+  @font-face{font-family:Fragment Mono;src:url(${font('fragment-mono-latin.woff2')});font-weight:400}
+  *{box-sizing:border-box;margin:0} body{width:${OUT.width}px;height:${OUT.height}px;overflow:hidden;background:#fbfaf9;font-family:Switzer,sans-serif;color:#211f1c}
   .shot{position:absolute;left:0;top:0;width:${OUT.width}px;height:${OUT.height}px;transform-origin:0 0}
   .shot img{width:100%;height:100%;display:block}
   .ring{position:absolute;border:4px solid #ef852f;border-radius:14px;box-shadow:0 0 0 6px rgba(239,133,47,.25),0 0 0 9999px rgba(23,25,29,.28)}
   .bar{position:absolute;left:0;right:0;bottom:0;padding:70px 44px 30px;background:linear-gradient(transparent,rgba(23,25,29,.92) 55%);color:#f5f3ef;display:flex;align-items:flex-end;gap:20px}
-  .n{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#ef852f;color:#1f1305;font:700 26px Manrope}
-  .t b{display:block;font:700 30px/1.15 Manrope;letter-spacing:-.02em} .t span{display:block;margin-top:6px;font-size:23px;line-height:1.3;color:#e2ded6;max-width:1010px}
+  .n{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#ef852f;color:#1f1305;font:600 26px Switzer}
+  .t b{display:block;font:500 30px/1.15 Switzer;letter-spacing:-.02em} .t span{display:block;margin-top:6px;font-size:23px;line-height:1.3;color:#e2ded6;max-width:1010px}
   .card{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:0 120px;
-        background:radial-gradient(60% 70% at 50% 0%,rgba(239,133,47,.2),transparent 70%),#f5f3ef}
-  .card small{font:500 17px Geist;letter-spacing:.12em;text-transform:uppercase;color:#a9520c}
-  .card h1{font:700 76px/1.03 Manrope;letter-spacing:-.045em} .card p{font-size:30px;line-height:1.35;color:#5a5650;max-width:820px}
+        background:radial-gradient(50% 60% at 62% 0%,rgba(205,185,255,.55),transparent 70%),radial-gradient(40% 50% at 92% 8%,rgba(255,196,220,.45),transparent 70%),#fbfaf9}
+  .card small{font:400 17px 'Fragment Mono';letter-spacing:.12em;text-transform:uppercase;color:#6a3fa0}
+  .card h1{font:500 76px/1.03 Switzer;letter-spacing:-.04em} .card p{font-size:30px;line-height:1.35;color:#5a5650;max-width:820px}
   .mark{width:64px;height:64px;border-radius:18px;background:#ef852f;display:grid;place-items:center}
   .mark i{border-left:22px solid #1f1305;border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}`;
 
