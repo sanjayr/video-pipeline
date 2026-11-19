@@ -84,7 +84,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             left alone until you ask for a rewrite.
           </li>
           <li>
-            You land on <To hash="make">Make a video</To>, a short row of steps: <b>Script</b>, <b>Voice</b>, <b>Build</b>, <b>Publish</b>. A tick shows what is
+            You land on <To hash="make">Make a video</To>, a short row of steps: <b>Script</b>, <b>Voice</b>, <b>Build</b>, <b>Share</b>. A tick shows what is
             done; the orange number is where you are. Work left to right with <b>Next</b>. For a quick reminder, press <b>How it works</b> at the top
             of the page: it shows the steps to read on the left and a one-minute demo to watch on the right, with a voice-over and captions. Press a
             step to jump the video to that part.
@@ -165,7 +165,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             and the Flow Connector side panel open while a clip is being made. Veo clips are always 8 seconds; a longer scene holds its last moment.
           </li>
           <li>
-            A video is <b>published only when every scene is final</b>. You can build it at any time to see the whole thing; a scene that is not animated
+            <b>Approve each scene as final</b> once you are happy with it. You can build at any time to see the whole thing; a scene that is not animated
             shows its plain text layout.
           </li>
           <li>
@@ -181,7 +181,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             <b>Build:</b> press play on the <b>quick preview</b> to judge the pacing straight away, then <b>Build the video</b>.
           </li>
           <li>
-            <b>Publish:</b> watch the finished files, download them, and press <b>Publish to GitHub</b> when you are happy.
+            <b>Share:</b> watch the finished files, download them, post them to social media or send a phone review link.
           </li>
         </ol>
         <p>
@@ -506,7 +506,6 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             <b>Show the chosen thumbnail at the start of the video</b> makes every format open with it for about a second. Apps that use the first frame as the
             cover (WhatsApp, LinkedIn and others) then show your thumbnail. The voice and captions start after it.
           </li>
-          <li>When you publish, the chosen thumbnail is published with the video.</li>
         </ul>
       </>
     ),
@@ -534,7 +533,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   },
   {
     id: "publish",
-    title: "Publishing and versions",
+    title: "Finished files and versions",
     body: (
       <>
         <p>
@@ -543,12 +542,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           the project's settings and build record.
         </p>
         <p>
-          <b>Publish to GitHub</b> uploads every format, the caption files, the thumbnail and a checksum list as one version. Export Studio lists every published
-          version with download links, and each video's History tab lists its own.
-        </p>
-        <p>
-          A published version is final and cannot be changed or removed. To change a published video, raise the <b>Version</b> number on its Brief tab, build, and publish
-          again. <b>Check published copy</b> downloads the published files and confirms they match the ones on this computer.
+          Finished files stay on this computer and in your <To hash="backups">backups</To>. Building again replaces them, so download a version you want to keep
+          as it is, or raise the <b>Version</b> number on the Brief tab before you change the video.
         </p>
       </>
     ),
@@ -575,13 +570,13 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           </li>
           <li>
             When you have finished, export from Resolve's Deliver page as MP4 and press <b>Add the edited video</b> in Export Studio. It is kept with the video
-            and published with its other files, with <Code>edited</Code> at the end of its name.
+            and listed with its other files, with <Code>edited</Code> at the end of its name.
           </li>
         </ol>
         <ul>
           <li>There is one timeline for each format you built. After building again, press <b>Make the timeline again</b> so it matches.</li>
           <li>Adding a second edited video of the same shape replaces the first; the first is moved to the trash folder, not destroyed.</li>
-          <li>The studio does not check an edited video's loudness or length, as it does its own files. What you export is what is published.</li>
+          <li>The studio does not check an edited video's loudness or length, as it does its own files. What you export is what you deliver.</li>
         </ul>
       </>
     ),
@@ -616,33 +611,34 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         </p>
         <ul>
           <li>
-            <b>Services and programs</b> lists Sarvam, Google Flow, fal.ai, Claude Code, GitHub and FFmpeg, whether each is ready, and how much has been made
+            <b>Services and programs</b> lists Sarvam, Google Flow, fal.ai, Claude Code and FFmpeg, whether each is ready, and how much has been made
             and spent with it. <b>Check now</b> asks Google Flow whether it is connected and its window visible.
           </li>
           <li>
             <b>Recent activity</b> lists the jobs the studio ran, newest first, with the reason for any that stopped.
           </li>
-          <li>Publishing is never automatic. The one thing you can switch on is a backup after every successful build.</li>
+          <li>The one thing you can switch on is a backup after every successful build.</li>
         </ul>
       </>
     ),
   },
   {
     id: "backups",
-    title: "Backups and GitHub",
+    title: "Backups",
     body: (
       <>
         <p>
-          <To hash="backups">Backups &amp; GitHub</To> is where you make sure your work exists somewhere besides this computer.
+          <To hash="backups">Backups</To> is where you make sure your work exists somewhere besides this computer.
         </p>
         <ul>
           <li>
-            <b>Save video projects to GitHub</b> sends every video's script, settings and records to your private repository. Finished videos go there when you
-            publish.
+            <b>Google Drive, OneDrive or Dropbox:</b> install the service's app on this computer and sign in; it then shows as Ready. Press <b>Use Google Drive</b>
+            (or the others), then Save these settings and <b>Back up now</b>. The studio copies into a "Knobly Studio Backup" folder inside it and the app uploads it.
+            The copy waits on this computer's drive until it is uploaded, so the studio skips a place that would leave less than 5 GB free.
           </li>
           <li>
-            <b>Backup folders:</b> type the path of a folder on another drive (for example <Code>E:\KnoblyStudioBackup</Code> on an external disk), press Save these
-            settings, then <b>Back up now</b>. Everything generated is copied there and checked; later backups only add what is new.
+            <b>External drive or folder:</b> press Add a folder and type its path (for example <Code>E:\KnoblyStudioBackup</Code> on an external disk). Everything
+            generated is copied there and checked; later backups only add what is new.
           </li>
           <li>
             <b>Check every backed-up file</b> reads the whole backup again and compares it with the originals. Do this now and then.
@@ -654,7 +650,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             <b>Download .zip</b> gives you one video complete in a single file, to keep or to move to another computer.
           </li>
         </ul>
-        <p>Until a backup folder is chosen, the only copies outside this computer are what is on GitHub.</p>
+        <p>Until a backup place is chosen, nothing the studio makes exists anywhere but this computer.</p>
       </>
     ),
   },
@@ -702,7 +698,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         </ol>
         <p>
           The studio only ever receives permission to post. Your passwords are typed on the platform's own page, never in the studio, and the sign-in
-          details are kept beside the keys file, not in the video projects or on GitHub.
+          details are kept beside the keys file, not in the video projects.
         </p>
       </>
     ),
@@ -728,7 +724,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             build, watch and download. They see only videos made by testers, never yours.
           </li>
           <li>
-            <b>What testers cannot do:</b> open Settings, keys, brand kits, the Media Library, Automations or Backups; publish to GitHub; post to
+            <b>What testers cannot do:</b> open Settings, keys, brand kits, the Media Library, Automations or Backups; post to
             social media; use Google Flow, Veo or paid generation; read your private Google files; or delete anything of yours.
           </li>
           <li>
@@ -788,9 +784,6 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <b>"Key needed"</b>: add the key shown in <To hash="settings">Settings</To> to the keys file and restart the studio.
         </li>
         <li>
-          <b>"Version is already published"</b>: raise the version number on the Brief tab.
-        </li>
-        <li>
           <b>Buttons are greyed out</b>: the studio works on one video at a time. Wait for the job shown at the top of the page to finish.
         </li>
       </ul>
@@ -803,10 +796,10 @@ export function Guide() {
     <>
         <p>
           <b>Stopping something that is running:</b> while a video is being built, a scene animated, or clips, images or voice made, the progress box has a{" "}
-          <b>Stop</b> button. Everything finished before you stop is kept, and the rest is simply made the next time. Publishing and backups have no Stop
-          button: they always run to the end so nothing is left half-sent.
+          <b>Stop</b> button. Everything finished before you stop is kept, and the rest is simply made the next time. Backups have no Stop
+          button: they always run to the end so nothing is left half-copied.
         </p>
-      <PageHeader title="User Guide" hint="How to make, check and publish videos with the studio." />
+      <PageHeader title="User Guide" hint="How to make, check and share videos with the studio." />
       <div className="grid items-start gap-8 wide:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Guide contents" className="top-20 rounded-xl border bg-card p-3 wide:sticky">
           <ol className="space-y-0.5 text-sm">

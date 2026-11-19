@@ -65,6 +65,27 @@ def backup_to(destination: Path, verify_all: bool = False, say=print) -> dict:
     return result
 
 
+# Space a backup must leave free on the drive it writes to. Cloud folders (OneDrive, Google Drive, Dropbox)
+# keep a copy on this computer's own drive until it is uploaded, and that drive also runs Windows.
+KEEP_FREE = 5 * 1024 ** 3
+
+
+def still_to_copy(destination: Path) -> int:
+    """Bytes of generated media not yet at this destination."""
+    source_root, target_root = cache_dir(), destination / "cache"
+    total = 0
+    for source in source_root.rglob("*"):
+        if source.is_file() and ".tmp." not in source.name:
+            target = target_root / source.relative_to(source_root)
+            if not (target.is_file() and target.stat().st_size == source.stat().st_size):
+                total += source.stat().st_size
+    return total
+
+
+def _gb(n: int) -> str:
+    return f"{n / 1024 ** 3:.1f} GB"
+
+
 def backup(destinations: list, verify_all: bool = False, say=print) -> bool:
     """Back up to every configured destination. Returns True only if all succeeded."""
     ok = True
@@ -73,6 +94,68 @@ def backup(destinations: list, verify_all: bool = False, say=print) -> bool:
             say(f"backup    SKIP {destination}: drive is not connected")
             ok = False
             continue
+        need = still_to_copy(destination)
+        free = shutil.disk_usage(destination.anchor).free
+        if need and free - need < KEEP_FREE:
+            say(f"backup    SKIP {destination}: needs {_gb(need)} but only {_gb(free)} is free on {destination.anchor}; "
+                f"the backup must leave {_gb(KEEP_FREE)} free. Free some space or choose another place.")
+            ok = False
+            continue
         destination.mkdir(parents=True, exist_ok=True)
         ok = not backup_to(destination, verify_all, say)["problems"] and ok
     return ok
+
+
+BACKUP_FOLDER = "Knobly Studio Backup"
+
+
+def _google_drive() -> dict:
+    """Google Drive for desktop shows Drive as a drive letter with a "My Drive" folder in it."""
+    installed = any(Path(p).is_dir() for p in (r"C:\Program Files\Google\Drive File Stream",
+                                               os.path.expandvars(r"%LOCALAPPDATA%\Google\DriveFS")))
+    for letter in "GHIJKLMNOPQRSTUVWXYZ":
+        mine = Path(f"{letter}:\\My Drive")
+        try:
+            if mine.is_dir():
+                return {"installed": True, "folder": str(mine / BACKUP_FOLDER), "note": f"Signed in: Drive is at {letter}:"}
+        except OSError:
+            continue
+    return {"installed": installed, "folder": None,
+            "note": "Installed, but Drive is not showing: open Google Drive from the Start menu and sign in." if installed
+            else "Install Google Drive for desktop (free, from Google) and sign in; it appears here by itself."}
+
+
+def _onedrive() -> dict:
+    for name in ("OneDriveConsumer", "OneDriveCommercial", "OneDrive"):
+        path = os.environ.get(name)
+        if path and Path(path).is_dir():
+            return {"installed": True, "folder": str(Path(path) / BACKUP_FOLDER), "note": f"Signed in: {path}"}
+    return {"installed": False, "folder": None, "note": "Sign in to OneDrive (built into Windows); it appears here by itself."}
+
+
+def _dropbox() -> dict:
+    for base in ("%APPDATA%", "%LOCALAPPDATA%"):
+        info = Path(os.path.expandvars(base)) / "Dropbox" / "info.json"
+        if info.is_file():
+            try:
+                data = json.loads(info.read_text(encoding="utf-8"))
+                path = next((v["path"] for v in data.values() if isinstance(v, dict) and v.get("path")), None)
+            except (ValueError, KeyError):
+                path = None
+            if path and Path(path).is_dir():
+                return {"installed": True, "folder": str(Path(path) / BACKUP_FOLDER), "note": f"Signed in: {path}"}
+    return {"installed": False, "folder": None, "note": "Install the Dropbox app and sign in; it appears here by itself."}
+
+
+def places() -> list:
+    """Cloud services whose desktop app keeps a folder on this computer. The studio copies into that folder
+    and the app uploads it, so no password or key ever passes through the studio."""
+    found = []
+    for key, name, look in (("gdrive", "Google Drive", _google_drive), ("onedrive", "OneDrive", _onedrive), ("dropbox", "Dropbox", _dropbox)):
+        place = {"id": key, "name": name, **look()}
+        if place["folder"]:
+            anchor = Path(place["folder"]).anchor
+            place["free"] = shutil.disk_usage(anchor).free
+            place["local_drive"] = anchor
+        found.append(place)
+    return found

@@ -2,8 +2,8 @@ import type { ReactNode } from "react"
 import {
   ArrowRight,
   Clapperboard,
-  CloudUpload,
-  ExternalLink,
+  
+  
   FolderOpen,
   HardDrive,
   LoaderCircle,
@@ -17,15 +17,15 @@ import { MiniGuide } from "@/components/MiniGuide"
 import { EmptyState, pageTitle, ProjectRow } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { STUDIO } from "@/lib/api"
-import { day, fileSize } from "@/lib/format"
+import { fileSize } from "@/lib/format"
 import { go, useStudio } from "@/lib/studio"
 
 const JOB_WORDS = { social: "Posting to social media", build: "Building", animate: "Animating a scene", footage: "Making footage", clips: "Making clips", images: "Making images", characters: "Making characters", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking the backup", sync: "Saving to GitHub", publish: "Publishing", verify: "Checking the published copy of" }
 
 const ACTIONS: { icon: LucideIcon; title: string; about: string; hash: string }[] = [
-  { icon: FolderOpen, title: "Open a video", about: "Edit, rebuild or publish", hash: "projects" },
+  { icon: FolderOpen, title: "Open a video", about: "Edit, rebuild or share", hash: "projects" },
   { icon: Palette, title: "Set up a brand kit", about: "Logo, colours and end card", hash: "brands" },
-  { icon: Send, title: "Published versions", about: "Download every format", hash: "exports" },
+  { icon: Send, title: "Export Studio", about: "Download every format", hash: "exports" },
 ]
 
 function greeting() {
@@ -57,12 +57,11 @@ function today() {
 export function Dashboard() {
   const { state: loaded, job } = useStudio()
   const state = loaded!
-  const { storage, releases, projects } = state
+  const { storage, projects } = state
   const languages = state.options.languages
   // Worth a warning: under 10 GB, or under a twentieth of the drive, left for new videos.
   const lowSpace = storage.free < 10 * 1073741824 || storage.free < storage.total / 20
-  const inProgress = projects.filter((project) => project.status !== "Released")
-  const published = projects.filter((project) => project.status === "Released")
+  const inProgress = projects
   const jobProject = job.project ? (job.project === STUDIO ? "The whole studio" : (projects.find((project) => project.name === job.project)?.title ?? job.project)) : null
 
   return (
@@ -75,7 +74,8 @@ export function Dashboard() {
           </h1>
           <p className="mt-2 text-muted-foreground">
             {projects.length
-              ? `${projects.length} ${projects.length === 1 ? "video" : "videos"} · ${inProgress.length} in progress · ${releases.length} published ${releases.length === 1 ? "version" : "versions"}`
+              ? `${projects.length} ${projects.length === 1 ? "video" : "videos"}` +
+                (projects.some((project) => project.status === "Draft") ? ` · ${projects.filter((project) => project.status === "Draft").length} not built yet` : "")
               : "Start with your first video."}
           </p>
         </div>
@@ -151,7 +151,7 @@ export function Dashboard() {
 
           {inProgress.length > 0 && (
             <Section
-              title="Carry on with"
+              title="Your videos"
               count={inProgress.length}
               action={
                 <Button variant="link" className="h-auto p-0" onClick={() => go("projects")}>
@@ -167,50 +167,6 @@ export function Dashboard() {
             </Section>
           )}
 
-          {published.length > 0 && (
-            <Section title="Recently completed" count={published.length}>
-              <ul>
-                {published.slice(0, 5).map((project) => (
-                  <ProjectRow key={project.name} project={project} languages={languages} />
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          {releases.length > 0 && (
-            <Section
-              title="Recent activity"
-              action={
-                <Button variant="link" className="h-auto p-0" onClick={() => go("exports")}>
-                  Export Studio <ArrowRight />
-                </Button>
-              }
-            >
-              <ul className="divide-y">
-                {releases.slice(0, 5).map((release) => (
-                  <li key={release.tag || release.url} className="flex items-center gap-3 px-2.5 py-3">
-                    <CloudUpload className="size-4 shrink-0 text-muted-foreground" />
-                    <p className="min-w-0 flex-1 truncate">
-                      Published <span className="font-medium">{release.title}</span>{" "}
-                      <span className="font-mono text-xs text-muted-foreground">
-                        v{release.version} · {languages[release.language] || release.language}
-                      </span>
-                    </p>
-                    <span className="shrink-0 text-sm text-muted-foreground">{day(release.released)}</span>
-                    <a
-                      href={release.url}
-                      target="_blank"
-                      rel="noopener"
-                      aria-label={`Open ${release.title} version ${release.version} on GitHub`}
-                      className="rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <ExternalLink className="size-4" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
       </div>
     </>
   )

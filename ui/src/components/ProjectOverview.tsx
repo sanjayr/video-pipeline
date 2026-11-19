@@ -1,10 +1,9 @@
 import type { ReactNode } from "react"
-import { Check, CloudUpload, Download, ExternalLink, FileText, History, ListChecks } from "lucide-react"
+import { Check, FileText, ListChecks } from "lucide-react"
 
-import { EmptyState, Panel } from "@/components/shared"
-import { Button } from "@/components/ui/button"
-import type { AppState, Project, ProjectDetails, Release } from "@/lib/api"
-import { day, duration, fileSize, shape } from "@/lib/format"
+import { Panel } from "@/components/shared"
+import type { AppState, Project, ProjectDetails } from "@/lib/api"
+import { duration, shape } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -51,7 +50,6 @@ export function ProjectOverview({
       note: built.length ? `${built.length} ${built.length === 1 ? "file" : "files"} built${failed ? `, ${failed} with problems` : ""}` : "Not built yet",
       tab: "deliverables" as const,
     },
-    { title: "Publish", done: status === "Released", note: details.release ? `Published ${day(details.release.released)}` : "Not published", tab: "deliverables" as const },
   ]
   const next = steps.find((step) => !step.done)
 
@@ -101,42 +99,5 @@ export function ProjectOverview({
         </p>
       </Panel>
     </div>
-  )
-}
-
-/** Every published version of this video, newest first. */
-export function ProjectHistory({ draft, releases, languages }: { draft: Project; releases: Release[]; languages: Record<string, string> }) {
-  const prefix = `${draft.product}-${draft.cut}-v`
-  const mine = releases.filter((release) => release.tag?.startsWith(prefix) && release.language === draft.language)
-  return (
-    <Panel icon={History} title="Published versions" hint="A published version is final. To change the video, raise the version on the Brief tab and publish again.">
-      {mine.length ? (
-        <ul className="divide-y">
-          {mine.map((release) => (
-            <li key={release.tag} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-              <CloudUpload className="size-4 shrink-0 text-muted-foreground" />
-              <div className="min-w-0 flex-1 basis-48">
-                <p className="font-medium">
-                  Version {release.version} <span className="font-normal text-muted-foreground">· {languages[release.language] || release.language}</span>
-                </p>
-                <p className="truncate font-mono text-xs text-muted-foreground">
-                  {release.tag} · {release.assets.length} files · {fileSize(release.assets.reduce((sum, asset) => sum + asset.bytes, 0))}
-                </p>
-              </div>
-              <span className="text-sm text-muted-foreground">{day(release.released)}</span>
-              <Button asChild variant="outline" size="sm">
-                <a href={release.url} target="_blank" rel="noopener">
-                  <Download /> Files <ExternalLink />
-                </a>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EmptyState icon={CloudUpload} title="Nothing published yet">
-          Build the video, then press Publish to GitHub on the Finished files tab.
-        </EmptyState>
-      )}
-    </Panel>
   )
 }

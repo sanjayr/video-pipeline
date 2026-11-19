@@ -31,7 +31,7 @@ import { SceneVisual } from "@/components/SceneVisual"
 import { ScriptWriter } from "@/components/ScriptWriter"
 import { Thumbnails } from "@/components/Thumbnails"
 import { noFullFor, versionsFor, versionWords } from "@/components/Versions"
-import { ProjectHistory, ProjectOverview } from "@/components/ProjectOverview"
+import { ProjectOverview } from "@/components/ProjectOverview"
 import { EmptyState, PageHeader, Panel, StatusBadge } from "@/components/shared"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -57,7 +57,6 @@ const TABS = [
   { id: "finish", label: "Captions & branding", saved: false },
   { id: "thumbnails", label: "Thumbnails", saved: false },
   { id: "deliverables", label: "Finished files", saved: true },
-  { id: "history", label: "History", saved: true },
 ] as const
 type Tab = (typeof TABS)[number]["id"]
 
@@ -444,7 +443,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                 <Input id="language" disabled value={options.languages[draft.language] || draft.language} />
               )}
             </Field>
-            <Field label="Version" htmlFor="version" hint="Raise it to change a published video.">
+            <Field label="Version" htmlFor="version" hint="Raise it when you make a new version of this video.">
               <NumberInput id="version" whole min={1} value={draft.version} onChange={(version) => set({ version })} />
             </Field>
           </div>
@@ -902,18 +901,12 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               </Panel>
             </div>
           )}
-          <FinishedFiles details={details} busy={busy} unsaved={unsaved} onPublish={() => void run("publish")} onVerify={() => void run("verify")} />
+          <FinishedFiles details={details} busy={busy} />
           {!mine && details.files.length === 0 && (
             <EmptyState icon={Clapperboard} title="Nothing built yet">
               Press Save and build video below. Every format, the caption files and the checks appear here.
             </EmptyState>
           )}
-        </div>
-      )}
-
-      {details && (
-        <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden={tab !== "history"}>
-          <ProjectHistory draft={current} releases={state!.releases} languages={options.languages} />
         </div>
       )}
 

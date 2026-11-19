@@ -171,7 +171,7 @@ export function Resolve({ name, built, busy, published }: { name: string; built:
               </Button>
             </div>
             {published && state.edited.length === 0 && (
-              <p className="mt-2 text-sm text-muted-foreground">This version is published. Raise the version number to add an edited video.</p>
+              <p className="mt-2 text-sm text-muted-foreground">This version is locked. Raise the version number to add an edited video.</p>
             )}
             {state.edited.length > 0 && (
               <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">

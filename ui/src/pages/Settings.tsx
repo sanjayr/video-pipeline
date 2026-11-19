@@ -26,7 +26,7 @@ export function Settings() {
           title="Social accounts"
           hint={
             <>
-              For posting finished videos from the Publish step. Each needs a one-time setup, described step by step in the{" "}
+              For posting finished videos from the Share step. Each needs a one-time setup, described step by step in the{" "}
               <a href="#guide" className="text-primary-soft underline underline-offset-2">
                 User Guide
               </a>

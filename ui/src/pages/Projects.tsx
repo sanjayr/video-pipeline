@@ -105,7 +105,7 @@ export function Projects() {
             </Button>
           }
         >
-          Every video you make is kept here so you can reopen, rebuild or publish it.
+          Every video you make is kept here so you can reopen, rebuild or share it.
         </EmptyState>
       )}
 
@@ -150,7 +150,7 @@ export function Projects() {
             <AlertDialogTitle>Delete "{deleting?.title}"?</AlertDialogTitle>
             <AlertDialogDescription>
               It leaves your videos and goes to the Deleted list at the bottom of this page, where you can put it back.
-              {deleting?.status === "Released" ? " The copy already published on GitHub is not removed." : ""} To only tidy it out of the way, archive it instead.
+              To only tidy it out of the way, archive it instead.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

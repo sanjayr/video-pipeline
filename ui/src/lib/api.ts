@@ -3,7 +3,7 @@ import type { ScenePlan, ScriptPlan } from "./script"
 
 export type Status = "Draft" | "Built" | "Released"
 /** "clips" is Scene Studio's run (up to and including the pictures); "voice" is Voice Studio's (the voice lines only). Neither makes finished files. */
-/** "backup", "backup-check" and "sync" are about the whole studio, not one video: their job's project is STUDIO. */
+/** "backup", "backup-check" and (in old history only) "sync" are about the whole studio, not one video: their job's project is STUDIO. */
 export type JobAction = "social" | "build" | "animate" | "footage" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
 export const STUDIO = "studio"
 
@@ -332,13 +332,26 @@ export interface System {
   backup_ready: boolean
 }
 
-/** What the Backups & GitHub page shows. */
+/** A cloud service whose desktop app keeps a folder on this computer (the studio copies there; the app uploads). */
+export interface BackupPlace {
+  id: "gdrive" | "onedrive" | "dropbox"
+  name: string
+  installed: boolean
+  /** The backup folder inside the service's folder, when the app is signed in. */
+  folder: string | null
+  note: string
+  /** Bytes free on the drive that folder is on, and that drive ("C:\"). */
+  free?: number
+  local_drive?: string
+}
+
+/** What the Backups page shows. */
 export interface Backups {
   destinations: { path: string; connected: boolean; history: string[] }[]
+  places: BackupPlace[]
   auto: boolean
   /** Folders written in settings.yaml, which the page cannot remove. */
   from_settings: string[]
-  repository: { url: string; branch: string; last_commit: string; last_commit_at: string; unpushed: number | null; changed: number; changed_videos: number }
 }
 
 /** One caption as it is shown: start and end in seconds. */
@@ -732,7 +745,7 @@ export const api = {
   backups: () => call<Backups>("/api/backups"),
   saveBackups: (destinations: string[], auto: boolean) => post("/api/backups/settings", { destinations, auto }),
   /** Starts a studio-wide job: back up now, check every backed-up file, or save the video projects to GitHub. */
-  studioJob: (action: "backup" | "verify" | "sync") => post(`/api/backups/${action}`, {}),
+  studioJob: (action: "backup" | "verify") => post(`/api/backups/${action}`, {}),
   images: (name: string) => call<{ scenes: Record<string, SceneImages> }>(`/api/projects/${encodeURIComponent(name)}/images`),
   /** Starts making still images with Google Flow: for these scenes, or for every scene without an approved image. */
   makeImages: (name: string, scenes: string[] | null, again: boolean) =>

@@ -93,7 +93,7 @@ def _next_step(folder: Path, data: dict, status: str) -> dict:
     if status == "Draft" and all("design" in s["visual"] or "file" in s["visual"] for s in data["scenes"]):
         return {"text": "Check the script, then build", "step": "script"}
     made = [s for s in data["scenes"] if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.CLIPS]
-    if made:  # same rule as the publish action: every scene approved as final first
+    if made:  # every scene approved as final first
         unmade = len(data["scenes"]) - len(made)
         if unmade:
             return {"text": f"Animate {unmade} more {'scene' if unmade == 1 else 'scenes'}", "step": "scenes"}
@@ -101,7 +101,7 @@ def _next_step(folder: Path, data: dict, status: str) -> dict:
         if waiting:
             return {"text": f"{waiting} {'scene is' if waiting == 1 else 'scenes are'} waiting for your approval", "step": "scenes"}
     if status == "Built":
-        return {"text": "Built: watch it, then publish", "step": "publish"}
+        return {"text": "Built: watch it and share it", "step": "publish"}
     return {"text": "Ready to build", "step": "build"}
 
 
@@ -1065,25 +1065,6 @@ def clip(key):
     return send_from_directory(cache_dir() / "clip" / key[:2], f"{key}.mp4", conditional=True)
 
 
-def _publish(folder: Path, say) -> None:
-    """Commit and push this video's files, publish the release, then record it."""
-    def commit(message: str) -> None:
-        _git("add", "--", str(folder), "CATALOGUE.md")
-        if _git("diff", "--cached", "--quiet").returncode != 0:
-            done = _git("commit", "-m", message)
-            if done.returncode != 0:
-                raise Stop("Could not save to the repository: " + (done.stderr or done.stdout).strip()[-400:], 5)
-        pushed = _git("push")
-        if pushed.returncode != 0:
-            raise Stop("Could not push to GitHub: " + pushed.stderr.strip()[-400:], 5)
-
-    commit(f"Update video project {folder.name}")
-    say("publish   project saved to GitHub")
-    release_module.release(folder, say=say)
-    commit(f"Record release of {folder.name}")
-    say("publish   release record and catalogue saved to GitHub")
-
-
 def _start(action: str, name: str, work) -> tuple:
     with JOB_LOCK:
         if JOB["running"]:
@@ -1130,7 +1111,7 @@ def act(name, action):
     def build(say) -> None:
         run(folder, approve=approve, say=say)
         settings = load_settings()
-        if load_local().get("auto_backup") and settings["backup"]["destinations"]:  # switched on under Backups & GitHub
+        if load_local().get("auto_backup") and settings["backup"]["destinations"]:  # switched on under Backups
             say("")
             backup_module.backup(settings["backup"]["destinations"], say=say)
 
@@ -1138,19 +1119,9 @@ def act(name, action):
         "build": build,
         "clips": lambda say: run(folder, until="picture", approve=approve, say=say),  # Scene Studio: pictures only
         "voice": lambda say: run(folder, until="voice", say=say),  # Voice Studio: the voice lines only
-        "publish": lambda say: _publish(folder, say),
-        "verify": lambda say: release_module.verify_release(folder, say=say),
     }
-    if action not in actions:
+    if action not in actions:  # publishing to GitHub was removed on the owner's request (2026-11-19)
         abort(404)
-    if action == "publish":
-        scenes = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
-        animated = [s for s in scenes if (s["visual"].get("design") or {}).get("code") or s.get("made_with") in footage.CLIPS]
-        waiting = [str(number) for number, s in enumerate(scenes, 1) if not s.get("final")]
-        if animated and waiting:  # only a video whose every scene has been approved as final is published
-            return jsonify({"ok": False, "problems": [
-                f"Scene{'s' if len(waiting) > 1 else ''} {', '.join(waiting)} {'are' if len(waiting) > 1 else 'is'} not marked "
-                "final yet. Approve every scene on the Scenes step, then publish."]}), 409
     return _start(action, name, actions[action])
 
 
@@ -1353,12 +1324,12 @@ def system():
 
 @app.get("/api/backups")
 def backups():
-    return jsonify({**library.backups(load_settings()), "repository": library.repository()})
+    return jsonify(library.backups(load_settings()))
 
 
 @app.post("/api/backups/settings")
 def backup_settings():
-    """Choose the backup folders (on this computer or a connected drive) and whether to back up after every build."""
+    """Choose where backups go (a folder, a connected drive, or a cloud app's folder) and whether to back up after every build."""
     body = request.get_json() or {}
     problems, folders = [], []
     for text in body.get("destinations", []):
@@ -1387,23 +1358,7 @@ def backup_action(action):
         if not backup_module.backup(settings["backup"]["destinations"], verify_all=verify, say=say):
             raise Stop("The backup did not finish cleanly. The lines above say which folder and why.", 6)
 
-    def sync(say) -> None:
-        """Save every video's settings, script and records to GitHub. Media is not part of this: finished
-        videos go to GitHub when they are published, everything else is covered by the backup."""
-        _git("add", "--", "projects", "brands", "CATALOGUE.md")
-        if _git("diff", "--cached", "--quiet").returncode == 0:
-            say("sync      nothing new to save")
-        else:
-            done = _git("commit", "-m", "Save video projects")
-            if done.returncode != 0:
-                raise Stop("Could not save to the repository: " + (done.stderr or done.stdout).strip()[-400:], 5)
-            say("sync      video projects saved")
-        pushed = _git("push")
-        if pushed.returncode != 0:
-            raise Stop("Could not send to GitHub: " + pushed.stderr.strip()[-400:], 5)
-        say("sync      sent to GitHub")
-
-    actions = {"backup": lambda say: backup(say, False), "verify": lambda say: backup(say, True), "sync": sync}
+    actions = {"backup": lambda say: backup(say, False), "verify": lambda say: backup(say, True)}
     if action not in actions:
         abort(404)
     return _start({"verify": "backup-check"}.get(action, action), STUDIO, actions[action])

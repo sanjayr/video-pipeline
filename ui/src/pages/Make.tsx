@@ -202,7 +202,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
       : []),
     { id: "voice", name: "Voice", done: unrecorded.length === 0 && !testVoice, note: testVoice ? "test tone" : `${scenes.length - unrecorded.length} of ${scenes.length} recorded` },
     { id: "build", name: "Build", done: status !== "Draft", note: status === "Draft" ? "not built" : "built" },
-    { id: "publish", name: "Publish", done: status === "Released", note: status === "Released" ? "published" : "not yet" },
+    { id: "publish", name: "Share", done: false, note: status === "Draft" ? "not yet" : "watch, download, post" },
   ]
   const optional = (id: StepId) => id === "characters" && characters.length === 0
   const firstOpen = steps.find((item) => !item.done && !optional(item.id)) ?? steps[steps.length - 1]
@@ -843,8 +843,8 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
               <p className="mb-3 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                 <span>
-                  {notFinal.length === 1 ? "One scene is" : `${notFinal.length} scenes are`} not marked final. You can build to see the whole video, but it can
-                  be published only when every scene is final.{" "}
+                  {notFinal.length === 1 ? "One scene is" : `${notFinal.length} scenes are`} not marked final yet. You can build to see the whole video; approve
+                  each scene once you are happy with it.{" "}
                   <button type="button" className="font-medium underline underline-offset-2" onClick={() => open("scenes")}>
                     Go to Scenes
                   </button>
@@ -868,7 +868,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
   else
     panel = details.files.length ? (
       <>
-        <FinishedFiles details={details} busy={busy} unsaved={unsaved} onPublish={() => void start("publish")} onVerify={() => void start("verify")} />
+        <FinishedFiles details={details} busy={busy} />
         {status !== "Draft" && owner && (
           <SocialPost
             name={name}
@@ -893,7 +893,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
       </>
     ) : (
       <EmptyState icon={Clapperboard} title="Nothing built yet" action={<Button onClick={() => open("build")}>Go to Build <ArrowRight /></Button>}>
-        Build the video first; its files then appear here to watch, download and publish.
+        Build the video first; its files then appear here to watch, download and share.
       </EmptyState>
     )
 
@@ -971,7 +971,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
           <JobPanel job={job} name={name} estimate={details.estimate?.total} busy={busy} onApprove={() => void start(job.action === "clips" ? "clips" : "build", true)} />
         </section>
       )}
-      {mine && current.id === "publish" && (job.action === "publish" || job.action === "verify" || job.action === "social") && (
+      {mine && current.id === "publish" && job.action === "social" && (
         <section className="mt-5 rounded-xl border bg-card p-4">
           <JobPanel job={job} name={name} estimate={details.estimate?.total} busy={busy} onApprove={() => undefined} />
         </section>

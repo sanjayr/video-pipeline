@@ -1,11 +1,9 @@
 import type { ReactNode } from "react"
-import { CircleAlert, CircleCheck, CloudUpload, Download, FileText, Film, Hammer, Image as ImageIcon, Layers, LoaderCircle, Music, Package, Send } from "lucide-react"
+import { CircleAlert, CircleCheck, Download, FileText, Film, Hammer, Image as ImageIcon, Layers, LoaderCircle, Music, Package, Send } from "lucide-react"
 import { toast } from "sonner"
 
 import { versionWords } from "@/components/Versions"
-import { PublishBar } from "@/components/FinishedFiles"
 import { JobPanel } from "@/components/JobPanel"
-import { ProjectHistory } from "@/components/ProjectOverview"
 import { Resolve } from "@/components/Resolve"
 import { EmptyState, PageHeader, Panel, ProjectRow, tone } from "@/components/shared"
 import { Badge } from "@/components/ui/badge"
@@ -14,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { WorkspaceHeader, WorkspaceLoading, WorkspaceMissing } from "@/components/workspace"
 import { api, type BuiltFile, type JobAction } from "@/lib/api"
 import { useProjectDraft } from "@/lib/draft"
-import { day, duration, fileSize, shape, variantName } from "@/lib/format"
+import { duration, fileSize, shape, variantName } from "@/lib/format"
 import { useStudio } from "@/lib/studio"
 
 /** What each format is called where it is used. */
@@ -24,14 +22,14 @@ export function Exports({ name }: { name: string | null }) {
   return name ? <VideoExports key={name} name={name} /> : <AllExports />
 }
 
-/** Export Studio without a video chosen: pick one, or look through everything published so far. */
+/** Export Studio without a video chosen: pick one. */
 function AllExports() {
-  const { releases, options, projects } = useStudio().state!
+  const { options, projects } = useStudio().state!
   return (
     <>
-      <PageHeader title="Export Studio" hint="Choose a video to export its files, or download any version you have published." />
+      <PageHeader title="Export Studio" hint="Choose a video to export its files." />
       <div className="space-y-5">
-        <Panel icon={Send} title="Export a video" hint="Formats, downloads, captions, thumbnails and publishing for one video.">
+        <Panel icon={Send} title="Export a video" hint="Formats, downloads, captions and thumbnails for one video.">
           {projects.length ? (
             <ul>
               {projects.map((project) => (
@@ -45,55 +43,6 @@ function AllExports() {
           )}
         </Panel>
 
-        <Panel icon={CloudUpload} title="Published versions" hint="Each one is stored on GitHub and cannot be changed afterwards.">
-          {releases.length ? (
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="text-muted-foreground">Video</TableHead>
-                  <TableHead className="text-muted-foreground">Version</TableHead>
-                  <TableHead className="text-muted-foreground">Language</TableHead>
-                  <TableHead className="text-muted-foreground">Published</TableHead>
-                  <TableHead className="text-muted-foreground">Formats</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {releases.map((release) => (
-                  <TableRow key={release.tag || release.url}>
-                    <TableCell className="py-3 font-medium whitespace-normal">{release.title}</TableCell>
-                    <TableCell className="font-mono text-xs">v{release.version}</TableCell>
-                    <TableCell>{options.languages[release.language] || release.language}</TableCell>
-                    <TableCell>{day(release.released)}</TableCell>
-                    <TableCell className="whitespace-normal">
-                      <span className="flex max-w-md flex-wrap gap-1.5">
-                        {release.assets
-                          .filter((asset) => asset.format)
-                          .map((asset) => (
-                            <Badge key={asset.name} className={tone.muted}>
-                              {shape(asset.format!)}
-                              {asset.variant ? " " + variantName(asset.variant) : ""}
-                            </Badge>
-                          ))}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button asChild variant="outline" size="sm">
-                        <a href={release.url} target="_blank" rel="noopener">
-                          <Download /> Download
-                        </a>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : (
-            <EmptyState icon={CloudUpload} title="Nothing published yet">
-              Choose a video above, build it, then press Publish to GitHub.
-            </EmptyState>
-          )}
-        </Panel>
       </div>
     </>
   )
@@ -255,7 +204,7 @@ function VideoExports({ name }: { name: string }) {
           )}
           {files.length > 0 && (
             <p className="mt-4 text-sm text-muted-foreground">
-              Building again replaces these files. A published version is never replaced.
+              Building again replaces these files; keep a backup or download them to keep this version.
             </p>
           )}
         </Panel>
@@ -309,13 +258,6 @@ function VideoExports({ name }: { name: string }) {
           <Resolve name={name} built={files.map((file) => `${file.name}:${file.bytes}`).join()} busy={busy} published={Boolean(details.release)} />
         )}
 
-        {files.length > 0 && (
-          <Panel icon={CloudUpload} title="Publish" hint="Uploads this version's videos, captions and thumbnail to GitHub, where they are kept for good.">
-            <PublishBar details={details} busy={busy} unsaved={unsaved} onPublish={() => void run("publish")} onVerify={() => void run("verify")} />
-          </Panel>
-        )}
-
-        <ProjectHistory draft={draft} releases={state!.releases} languages={options.languages} />
       </div>
     </>
   )

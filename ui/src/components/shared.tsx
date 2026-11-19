@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react"
-import { CircleCheck, CircleDashed, Clapperboard, FolderGit2, Image as ImageIcon, ImageOff, Mic, TriangleAlert, type LucideIcon } from "lucide-react"
+import { CircleCheck, CircleDashed, Clapperboard, Image as ImageIcon, ImageOff, Mic, TriangleAlert, type LucideIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import type { AppState, ProjectSummary, Status } from "@/lib/api"
@@ -304,13 +304,6 @@ export function Integrations({ state, detailed = false }: { state: AppState; det
         about={detailed ? (state.integrations.fal ? found : key("FAL_KEY")) : "AI video clips"}
         ok={state.integrations.fal}
         missing="Key needed"
-      />
-      <Integration
-        icon={FolderGit2}
-        name="GitHub"
-        about={detailed ? state.repo.replace("https://", "") || "No repository connected yet" : "Published versions and repository"}
-        ok={state.integrations.github}
-        missing="Not set up"
       />
     </ul>
   )

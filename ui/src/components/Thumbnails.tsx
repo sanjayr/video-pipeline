@@ -117,7 +117,7 @@ export function Thumbnails({
         {built.length > 0 && (
           <p className="mt-4 text-sm text-muted-foreground">
             These show the words and pictures of the last build. After changing the words below, the scenes, the logo or the colours, build again to redraw
-            them. When you publish, the chosen thumbnail is published with the video (all five if none is chosen).
+            them.
           </p>
         )}
       </Panel>

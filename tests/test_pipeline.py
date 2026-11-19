@@ -184,6 +184,37 @@ def test_unconnected_backup_drive_is_reported(project):
     assert backup.backup(["Q:/nowhere"], say=quiet) is False
 
 
+def test_backup_skips_a_place_that_would_fill_its_drive(project, tmp_path, monkeypatch):
+    import shutil
+    from collections import namedtuple
+    run(project, until="picture", say=quiet)
+    destination = tmp_path / "cloud"
+    need = backup.still_to_copy(destination)
+    assert need > 0
+    usage = namedtuple("usage", "total used free")
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: usage(0, 0, backup.KEEP_FREE + need - 1))
+    lines = []
+    assert backup.backup([str(destination)], say=lines.append) is False
+    assert "SKIP" in lines[0] and "must leave" in lines[0] and not destination.exists()   # nothing written
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: usage(0, 0, backup.KEEP_FREE + need + 1))
+    assert backup.backup([str(destination)], say=quiet) is True and backup.still_to_copy(destination) == 0
+
+
+def test_cloud_places_are_found_from_their_apps_folders(tmp_path, monkeypatch):
+    import json as _json
+    monkeypatch.setenv("OneDriveConsumer", str(tmp_path / "OneDrive"))
+    monkeypatch.delenv("OneDriveCommercial", raising=False)
+    (tmp_path / "OneDrive").mkdir()
+    (tmp_path / "Dropbox").mkdir()
+    (tmp_path / "AppData" / "Dropbox").mkdir(parents=True)
+    (tmp_path / "AppData" / "Dropbox" / "info.json").write_text(_json.dumps({"personal": {"path": str(tmp_path / "Dropbox")}}))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "AppData"))
+    found = {place["id"]: place for place in backup.places()}
+    assert set(found) == {"gdrive", "onedrive", "dropbox"}
+    assert found["onedrive"]["folder"] == str(tmp_path / "OneDrive" / backup.BACKUP_FOLDER) and found["onedrive"]["free"] > 0
+    assert found["dropbox"]["folder"] == str(tmp_path / "Dropbox" / backup.BACKUP_FOLDER)
+
+
 def test_logo_captions_and_end_card(project):
     from PIL import Image
     (project / "assets").mkdir()
@@ -767,8 +798,10 @@ def test_media_library_system_and_backups_pages_have_their_facts(project, monkey
     with zipfile.ZipFile(BytesIO(site.get("/download/fixture-5s/project.zip").data)) as archive:
         assert "fixture-5s/project.yaml" in archive.namelist() and "fixture-5s/manifest.json" in archive.namelist()
 
-    # backups: choose a folder, back up, see it in the folder's own log
-    assert site.get("/api/backups").get_json()["destinations"] == []
+    # backups: choose a folder, back up, see it in the folder's own log; GitHub is no longer part of this page
+    first = site.get("/api/backups").get_json()
+    assert first["destinations"] == [] and "repository" not in first and {p["id"] for p in first["places"]} == {"gdrive", "onedrive", "dropbox"}
+    assert site.post("/api/backups/sync").status_code == 404
     refused = site.post("/api/backups/settings", json={"destinations": ["backups", str(web.ROOT / "inside")]})
     assert refused.status_code == 400 and len(refused.get_json()["problems"]) == 2
     target = tmp_path / "backup-disk"
@@ -792,7 +825,7 @@ def test_dip_transition_keeps_every_length_and_home_says_what_is_next(project, m
     edit(project, lambda d: d.update(formats=["16x9"], whatsapp_formats=[]))
     assert web._summary(project)["next"] == {"text": "Choose a voice, then build", "step": "voice"}
     plain = run(project, say=quiet)
-    assert web._summary(project)["next"] == {"text": "Built: watch it, then publish", "step": "publish"}
+    assert web._summary(project)["next"] == {"text": "Built: watch it and share it", "step": "publish"}
 
     edit(project, lambda d: d.update(transition="dip"))
     dipped = run(project, say=quiet)
@@ -1148,9 +1181,9 @@ def test_a_scene_is_animated_by_claude_code_one_at_a_time(project, monkeypatch):
     run(project, say=said.append)
     assert any("WARN s01" in line and "plain layout" in line for line in said)
 
-    # only a video whose every scene is final is published
-    refused = site.post("/api/projects/fixture-5s/publish")
-    assert refused.status_code == 409 and "not marked final" in refused.get_json()["problems"][0]
+    # publishing to GitHub was removed (2026-11-19): there is no such action any more
+    assert site.post("/api/projects/fixture-5s/publish").status_code == 404
+    assert site.post("/api/projects/fixture-5s/verify").status_code == 404
 
 
 def test_all_remaining_scenes_are_written_in_one_sitting(project):
@@ -1320,12 +1353,11 @@ def test_a_scene_can_be_made_with_google_flow_or_veo_instead(project, monkeypatc
         footage.make(project, "s02", "flow", say=quiet, provider=Refuses())
     assert "made_with" not in load(project)["scenes"][1]
 
-    # the build uses the clip for that scene and the plain layout for the other; publishing waits for final scenes
+    # the build uses the clip for that scene and the plain layout for the other
     said = []
     manifest = run(project, say=said.append)
     assert [("designed" in clip) for clip in manifest["clips"]] == [False, True]
     assert sum(line.startswith("design    MISS s02") for line in said) >= 1 and not any(line.startswith("design    MISS s01") for line in said)
-    assert site.post("/api/projects/fixture-5s/publish").status_code == 409
     edit(project, lambda d: d["scenes"][0].pop("made_with"))  # back to Claude Code: the layout is drawn again
     said.clear()
     run(project, say=said.append)
@@ -1426,10 +1458,9 @@ def test_a_script_and_clips_made_outside_the_studio_can_be_used(project, monkeyp
     assert send("s02", "broken.mp4", b"not a video").status_code == 400
     assert "made_with" not in load(project)["scenes"][1] and not list((project / "assets").glob("own-s02-*"))
 
-    # the build uses the clip for that scene; publishing still waits for every scene to be final
+    # the build uses the clip for that scene
     manifest = run(project, say=quiet)
     assert [("designed" in c) for c in manifest["clips"]] == [False, True]
-    assert site.post("/api/projects/fixture-5s/publish").status_code == 409
 
     # removing it brings the layout back; the file is kept
     assert send("s01").get_json() == {"ok": True}

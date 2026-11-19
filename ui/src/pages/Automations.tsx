@@ -113,7 +113,7 @@ export function Automations() {
     ["Every format", "Each ticked format, and the WhatsApp versions, are put together from the same parts.", tools.ffmpeg],
     ["Checks", "Size, length, loudness and picture of every file. A file that fails is not offered.", tools.ffmpeg],
     ["Thumbnails", "Five sample thumbnails are drawn.", true],
-    ["Backup", system.auto_backup ? "Runs after every successful build." : system.backup_ready ? "Off. Switch it on under Backups & GitHub." : "No backup folder is chosen yet.", system.auto_backup && system.backup_ready],
+    ["Backup", system.auto_backup ? "Runs after every successful build." : system.backup_ready ? "Off. Switch it on under Backups." : "No backup folder is chosen yet.", system.auto_backup && system.backup_ready],
   ]
 
   return (
@@ -135,7 +135,7 @@ export function Automations() {
           <p className="mt-4 border-t pt-4 text-sm text-muted-foreground">
             Publishing is never automatic: a published version cannot be changed, so it always waits for you. Automatic backup is switched on or off under{" "}
             <a href="#backups" className="text-primary-soft underline underline-offset-2">
-              Backups &amp; GitHub
+              Backups
             </a>
             .
           </p>

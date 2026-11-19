@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { BookOpen, ChevronDown, SquarePlay, Clapperboard, DatabaseBackup, ExternalLink, Film, FolderGit2, FolderOpen, Home as HomeIcon, Images, LayoutPanelLeft, LoaderCircle, LogOut, type LucideIcon, Mic, Moon, Palette, PanelLeftClose, PanelLeftOpen, Play, Plus, Search, Send, Settings as SettingsIcon, Sun, TriangleAlert, Wand2, Workflow } from "lucide-react"
+import { BookOpen, ChevronDown, SquarePlay, Clapperboard, DatabaseBackup, Film, FolderOpen, Home as HomeIcon, Images, LayoutPanelLeft, LoaderCircle, LogOut, type LucideIcon, Mic, Moon, Palette, PanelLeftClose, PanelLeftOpen, Play, Plus, Search, Send, Settings as SettingsIcon, Sun, TriangleAlert, Wand2, Workflow } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 import { Toaster } from "@/components/ui/sonner"
@@ -51,7 +51,7 @@ const LIBRARY: NavItem[] = [
 const MANAGE: NavItem[] = [
   { hash: "media", label: "Media Library", icon: Images },
   { hash: "automations", label: "Automations", icon: Workflow },
-  { hash: "backups", label: "Backups & GitHub", icon: DatabaseBackup },
+  { hash: "backups", label: "Backups", icon: DatabaseBackup },
 ]
 const SETTINGS: NavItem = { hash: "settings", label: "Settings", icon: SettingsIcon }
 const GUIDE: NavItem = { hash: "guide", label: "User Guide", icon: BookOpen }
@@ -260,7 +260,6 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
   const { state, error, route, job } = useStudio()
   const [collapsed, setCollapsed] = useRemembered("studio-menu-collapsed", false)
   const active = activeHash(route)
-  const repo = state?.repo
   const tester = state?.role === "tester"
   const studioJob = job.project === STUDIO
   const jobTitle = job.running && job.project ? (studioJob ? "" : state?.projects.find((p) => p.name === job.project)?.title || job.project) : null
@@ -304,23 +303,6 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
           <NavLink item={SAMPLES} on={active === "samples"} collapsed={collapsed} />
           <NavLink item={GUIDE} on={active === "guide"} collapsed={collapsed} />
           {!tester && <NavLink item={SETTINGS} on={active === "settings"} collapsed={collapsed} />}
-          {repo && !tester && (
-            <a
-              href={repo}
-              target="_blank"
-              rel="noopener"
-              title={collapsed ? "Repository on GitHub" : undefined}
-              aria-label={collapsed ? "Repository on GitHub" : undefined}
-              className={cn(
-                "flex h-10 items-center gap-3 rounded-xl px-3 text-[0.92rem] text-muted-foreground outline-none hover:bg-card/70 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
-                collapsed && "justify-center px-0",
-              )}
-            >
-              <FolderGit2 className="size-[18px] shrink-0" />
-              {!collapsed && <span className="flex-1">Repository</span>}
-              {!collapsed && <ExternalLink className="size-3.5 opacity-60" />}
-            </a>
-          )}
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}

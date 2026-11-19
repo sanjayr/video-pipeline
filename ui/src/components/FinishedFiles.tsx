@@ -1,9 +1,9 @@
 import { useState } from "react"
-import { CircleAlert, CircleCheck, CloudUpload, Download, Ellipsis, ExternalLink, FileText, Film, Pencil, Scissors, ShieldCheck, Trash2 } from "lucide-react"
+import { CircleAlert, Download, Ellipsis, FileText, Film, Pencil, Scissors, Trash2 } from "lucide-react"
 import { DropdownMenu } from "radix-ui"
 import { toast } from "sonner"
 
-import { Panel, tone } from "@/components/shared"
+import { Panel } from "@/components/shared"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,13 +13,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
+  
 } from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { api, type BuiltFile, type ProjectDetails } from "@/lib/api"
 import { fileSize, FORMAT_INFO, shape, variantName } from "@/lib/format"
-import { go, useStudio } from "@/lib/studio"
+import { go } from "@/lib/studio"
 
 const item =
   "flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-sm outline-none select-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground"
@@ -54,19 +53,12 @@ function Failure({ file }: { file: BuiltFile }) {
 export function FinishedFiles({
   details,
   busy,
-  unsaved,
-  onPublish,
-  onVerify,
 }: {
   details: ProjectDetails
   busy: boolean
-  unsaved: boolean
-  onPublish: () => void
-  onVerify: () => void
+  unsaved?: boolean
 }) {
   const { name, files, captions } = details
-  /** Publishing to GitHub is the owner's: a tester only watches and downloads. */
-  const owner = useStudio().state?.role !== "tester"
   /** The finished file the owner has asked to delete, until they confirm or cancel. */
   const [deleting, setDeleting] = useState<BuiltFile | null>(null)
   if (!files.length) return null
@@ -168,12 +160,6 @@ export function FinishedFiles({
         </div>
       )}
 
-      {owner && (
-        <div className="mt-6 border-t pt-5">
-          <PublishBar details={details} busy={busy} unsaved={unsaved} onPublish={onPublish} onVerify={onVerify} />
-        </div>
-      )}
-
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -195,73 +181,3 @@ export function FinishedFiles({
   )
 }
 
-/** Publish this version to GitHub, or, once it is published, open it and check the published copy. */
-export function PublishBar({
-  details,
-  busy,
-  unsaved,
-  onPublish,
-  onVerify,
-}: {
-  details: ProjectDetails
-  busy: boolean
-  unsaved: boolean
-  onPublish: () => void
-  onVerify: () => void
-}) {
-  const { release, summary } = details
-  const version = (details.project.version as number) ?? summary?.version
-  const ready = summary?.status === "Built"
-  return (
-      <div className="flex flex-wrap items-center gap-3">
-        {release ? (
-          <>
-            <Badge className={tone.success}>
-              <CircleCheck /> Published
-            </Badge>
-            <Button asChild variant="outline">
-              <a href={release.url} target="_blank" rel="noopener">
-                Open on GitHub <ExternalLink />
-              </a>
-            </Button>
-            <Button variant="outline" disabled={busy} onClick={onVerify}>
-              <ShieldCheck /> Check published copy
-            </Button>
-            <p className="basis-full text-sm text-muted-foreground">
-              The check downloads the published files and confirms they match the ones on this computer.
-            </p>
-          </>
-        ) : (
-          <>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button size="lg" disabled={busy || !ready || unsaved}>
-                  <CloudUpload /> Publish to GitHub
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Publish version {version}?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Every file is uploaded to GitHub as version {version}. A published version cannot be changed or removed. To change
-                    the video later, you raise the version number and publish again.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Not yet</AlertDialogCancel>
-                  <AlertDialogAction onClick={onPublish}>Publish</AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-            <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
-              {unsaved
-                ? "You have changes that are not saved. Press Save and build video first, then publish."
-                : ready
-                  ? `Uploads every file as version ${version}. A published version cannot be changed.`
-                  : "Publishing is available once every file has been built and has passed its checks."}
-            </p>
-          </>
-        )}
-      </div>
-  )
-}

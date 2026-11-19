@@ -170,7 +170,8 @@ def backups(settings: dict) -> dict:
         log = destination / "BACKUP_LOG.txt"
         lines = log.read_text(encoding="utf-8").splitlines() if connected and log.is_file() else []
         result.append({"path": text, "connected": connected, "history": list(reversed(lines[-12:]))})
-    return {"destinations": result, "auto": bool(load_local().get("auto_backup")),
+    from .backup import places
+    return {"destinations": result, "places": places(), "auto": bool(load_local().get("auto_backup")),
             "from_settings": [d for d in settings["backup"]["destinations"] if d not in load_local().get("backup_destinations", [])]}
 
 
