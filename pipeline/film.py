@@ -475,13 +475,16 @@ def check(work: Path, scene_id: str) -> str:
     return "" if result.returncode == 0 else (result.stderr or result.stdout).strip()[-1500:] or "the check failed"
 
 
-def preview(project_dir: Path, scene_id: str, brand: dict, language: str, seconds: float, say=print) -> None:
+def preview(project_dir: Path, scene_id: str, brand: dict, language: str, seconds: float, say=print,
+            shapes=("wide", "tall")) -> None:
     """Small clips of one coded scene, wide and tall, to watch on the website before the video is built."""
     project_dir = Path(project_dir).resolve()
     work = sync(project_dir, brand, language)
     out = project_dir / "film" / "preview"
     out.mkdir(parents=True, exist_ok=True)
     for shape, (width, height) in {"wide": (960, 540), "tall": (540, 960)}.items():
+        if shape not in shapes:
+            continue
         job = out / f"{scene_id}-{shape}.job.json"
         job.write_text(json.dumps({"template": "coded", "film": str(work), "props": {"scene": scene_id}, "width": width,
                                    "height": height, "fps": 30, "seconds": seconds, "brand": brand, "language": language}),

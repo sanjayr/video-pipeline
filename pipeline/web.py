@@ -1147,10 +1147,13 @@ def animate_scene(name):
             todo = [s["id"] for s in saved if isinstance(s["visual"].get("design"), dict) and s["visual"]["design"].get("code")
                     and not s.get("final") and s.get("made_with") not in footage.CLIPS]
         try:
-            if scene in ("all", "redo"):  # one sitting for all of them: far quicker than a fresh start for each scene
-                film.animate_all(folder, todo, say)
-            else:
+            if scene not in ("all", "redo"):
                 film.animate(folder, scene, note, say)
+            elif load_settings()["film"].get("review"):  # the design review looks at one scene at a time, so each is written by itself
+                for one in todo:
+                    film.animate(folder, one, "", say)
+            else:  # one sitting for all of them: far quicker than a fresh start for each scene, but nothing reviews them
+                film.animate_all(folder, todo, say)
         except writer.WriterError as error:
             raise Stop(str(error), 1) from None
     return _start("animate", name, work)
@@ -1215,12 +1218,76 @@ def scene_backdrop(name):
     return jsonify({"ok": True, "file": saved})
 
 
+_preview_lock = threading.Lock()
+
+
+def _preview_clip(folder: Path, scene: str, shape: str) -> Path:
+    """Where a coded scene's small clip is. A scene written by hand, or a sample, may never have had one drawn:
+    then it is cut from the finished video, so the film strip never shows an empty frame. A studio set up from
+    the repository has neither the small clips nor the finished videos (both stay out of git): there the clip is
+    drawn from the scene's own code, once."""
+    clip = folder / "film" / "preview" / f"{scene}-{shape}.mp4"
+    code = folder / "film" / f"{scene}.tsx"
+    if clip.is_file() or not code.is_file():
+        return clip
+    with _preview_lock:  # one at a time: cutting and drawing are heavy, and the page asks for several at once
+        if not clip.is_file() and not _cut_preview(folder, scene, shape, clip, code):
+            _draw_preview(folder, scene, shape, clip, code)
+    return clip
+
+
+def _cut_preview(folder: Path, scene: str, shape: str, clip: Path, code: Path) -> bool:
+    """Cut the scene's small clip from the finished video, when there is one made after the scene was last changed."""
+    try:
+        slot = next(s for s in json.loads((folder / "build" / "timeline.json").read_text(encoding="utf-8"))["scenes"]
+                    if s["scene"] == scene)
+        made = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))["deliverables"]
+        full = next(folder / d["file"] for d in made
+                    if d["format"] == ("16x9" if shape == "wide" else "9x16") and not d["variant"])
+    except (OSError, ValueError, KeyError, StopIteration):
+        return False
+    if not full.is_file() or full.stat().st_mtime < code.stat().st_mtime:  # the scene was changed after the build
+        return False
+    clip.parent.mkdir(parents=True, exist_ok=True)
+    fresh = clip.with_name(f"{scene}-{shape}.new.mp4")
+    try:
+        ff.ffmpeg(["-ss", slot["start"], "-t", slot["duration"], "-i", full, "-an",
+                   "-vf", "scale=960:540" if shape == "wide" else "scale=540:960",
+                   "-c:v", "libx264", "-crf", 23, "-pix_fmt", "yuv420p", "-movflags", "+faststart", fresh])
+        os.replace(fresh, clip)
+    except (OSError, subprocess.CalledProcessError, RuntimeError):
+        fresh.unlink(missing_ok=True)
+    return clip.is_file()
+
+
+_undrawable: dict = {}  # scene code that could not be drawn, by when it was last changed: not tried again until it changes
+
+
+def _draw_preview(folder: Path, scene: str, shape: str, clip: Path, code: Path) -> None:
+    """Draw the scene's small clip in the shape asked for, from its code as it stands. Never while the video is
+    being worked on: the code may be half written, and the job draws the clips itself when it finishes."""
+    changed = code.stat().st_mtime
+    if _busy(folder.name) or _undrawable.get(str(clip)) == changed:
+        return
+    try:
+        data = load(folder)
+        about = next(s for s in data["scenes"] if s["id"] == scene)
+        seconds = film._about(folder)["planned"].get(scene) or film.planned_seconds(folder, about)
+        brand = {**load_settings()["graphics"]["brand"], **data.get("brand", {})}
+        film.preview(folder, scene, brand, data["language"], seconds, say=lambda line: None, shapes=(shape,))
+    except (ProjectError, writer.WriterError, OSError, ValueError, KeyError, StopIteration):
+        pass
+    if not clip.is_file():
+        _undrawable[str(clip)] = changed
+
+
 @app.get("/film/<name>/<scene>-<shape>.mp4")
 def film_preview(name, scene, shape):
     """The small clip of one coded scene, to watch before the video is built."""
     if not re.fullmatch(r"s\d{2,3}", scene) or shape not in ("wide", "tall"):
         abort(400)
-    return send_from_directory(_project_dir(name) / "film" / "preview", f"{scene}-{shape}.mp4", conditional=True, max_age=0)
+    clip = _preview_clip(_project_dir(name), scene, shape)
+    return send_from_directory(clip.parent, clip.name, conditional=True, max_age=0)
 
 
 @app.get("/poster/<name>/<scene>-<shape>.jpg")
@@ -1230,7 +1297,7 @@ def scene_poster(name, scene, shape):
     if not re.fullmatch(r"s\d{2,3}", scene) or shape not in ("wide", "tall", "footage"):
         abort(400)
     folder = _project_dir(name)
-    clip = folder / "film" / "preview" / f"{scene}-{shape}.mp4"
+    clip = folder / "film" / "preview" / f"{scene}-{shape}.mp4" if shape == "footage" else _preview_clip(folder, scene, shape)
     if shape == "footage":
         data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8")) if (folder / "project.yaml").is_file() else {}
         file = next((s["visual"].get("file") for s in data.get("scenes", []) if s["id"] == scene), None)
