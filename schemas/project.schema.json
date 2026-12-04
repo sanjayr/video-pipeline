@@ -263,6 +263,9 @@
               "title": { "type": "string", "minLength": 1 },
               "progression": { "type": "string", "minLength": 1 },
               "purpose": { "type": "string", "minLength": 1 },
+              "content": { "type": "string", "minLength": 1 },
+              "animation": { "type": "string", "minLength": 1 },
+              "continuity": { "type": "string", "minLength": 1 },
               "shot": { "type": "string", "minLength": 1 },
               "camera_angle": { "type": "string", "minLength": 1 },
               "shot_type": { "type": "string", "minLength": 1 },
@@ -274,7 +277,7 @@
               "sound": { "type": "string", "minLength": 1 },
               "transition": { "type": "string", "minLength": 1 }
             },
-            "description": "The script's notes for this scene (purpose, shot, generation prompt, sound, transition). For people; changing them never remakes a clip or a voice line"
+            "description": "The script's notes for this scene (purpose, content, animation, continuity, shot, generation prompt, sound, transition). For people; changing them never remakes a clip or a voice line"
           },
           "notes": {
             "type": "string",

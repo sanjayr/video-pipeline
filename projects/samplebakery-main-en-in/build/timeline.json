@@ -1,0 +1,27 @@
+{
+  "fps": 30,
+  "duration": 17.2667,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 5.8333,
+      "narration": "What's inside our gift box? A lid, a note, fresh bakes, butter paper and a sturdy base.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 5.8333,
+      "duration": 5.4333,
+      "narration": "Here's how it reaches you. You order online. We bake it, pack it with care, and deliver it.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 11.2667,
+      "duration": 6.0,
+      "narration": "Saturday evening is our busiest time of the week. So plan ahead, and order your gift box early!",
+      "on_screen_text": ""
+    }
+  ]
+}

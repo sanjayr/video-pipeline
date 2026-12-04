@@ -20,7 +20,7 @@ from pathlib import Path
 
 import yaml
 
-from . import skills
+from . import skills, sound
 from .settings import ROOT, cache_dir, load_settings
 from .writer import CHARS_PER_SECOND, PLAN, WriterError
 
@@ -148,9 +148,14 @@ about (the production line with its carriers and the one empty place; the three 
 chart of the figures; the dotted world map with arcs). It fills at least half the frame. Name the kind of picture:
 a product screen, a diagram of a thing, a line chart, a bar chart, a ring of shares, a grid of counted dots, a
 world map, a street map. A scene that has a number gets a chart of it; a scene with a place gets a map.
+No two scenes in a row are the same kind of picture, and the scale changes from scene to scene (one very large
+thing, then many small ones; a close view, then the whole). The first scene is the hook: say what is fully on
+screen within its first two seconds.
 For an advert, instead: one line for each scene id naming its full-frame composition: which word or figure is set
 huge, what the ground is (page colour, a flood of the accent, a photograph), and which real offer detail appears
-(the date block, the time, the price with the later price struck through, the button). If a scene is about a named
+(the date block, the time, the price with the later price struck through, the button). An advert set in type
+throughout still changes from scene to scene: the ground (page, then a flood of the accent), where the type sits,
+and its size, so that no two scenes in a row could be mistaken for each other. If a scene is about a named
 person, say that it needs their photograph and that without one their name is set large in type.
 
 ## Techniques
@@ -158,7 +163,10 @@ One line for each scene id, in the form "- s01: charts, morph": one or two techn
 ones that will draw what that scene builds best. Choose from what the scene is about, not for variety: a scene
 with figures gets `charts`, places on the Earth get `maps` or `space`, the motif changing into another object
 gets `morph`, an advert's offer gets `type`. Use only ids from the list, only ones that suit this film's kind,
-and give `space` to at most one scene in three. Use `sketch` for every scene or for none.
+and give `space` to at most one scene in three. Use `sketch` for every scene or for none. A film needs variety
+the eye can feel: the first technique named is the scene's lead, and no two scenes in a row have the same lead,
+unless the film is an advert led by `type` or is drawn in `sketch` throughout. `light` is never a lead: it is
+the surface under another technique.
 {techniques}
 
 ## Type
@@ -331,6 +339,15 @@ def brief(data: dict, brand: dict, planned: dict, pictures: list) -> str:
         if techniques:
             lines.append("- Techniques chosen for this scene (read each page, and the finished scene it names, before writing): "
                          + ", ".join(f"`skills/{one}.md`" for one in techniques))
+        if scene is data["scenes"][0]:
+            lines.append("- This scene opens the film: it is the hook. Its strongest picture (the largest word or the thing itself) "
+                         "is fully on screen within the first second and a half and something has already changed by two "
+                         "seconds. No slow build from an empty frame, no logo first, no title card.")
+        heard = sound.pick_effects(detail) if data.get("sound_effects") else []
+        if heard and planned.get(scene["id"]):
+            lines.append("- Sound effects are heard at (seconds): " + ", ".join(
+                f"{name}@{sound.when(where, scene['narration'], float(planned[scene['id']])):.1f}" for name, where in heard)
+                + ". Land a move on each: a sound with nothing happening is a mistake.")
         beats = (data.get("_beats") or {}).get(scene["id"])
         if beats:
             lines.append("- The music's beats fall at (seconds): " + " ".join(f"{beat:.2f}" for beat in beats))
@@ -338,7 +355,10 @@ def brief(data: dict, brand: dict, planned: dict, pictures: list) -> str:
         if spoken:
             lines.append("- When each word is spoken (seconds): " + " ".join(f"{word['w']}@{word['s']:.1f}" for word in spoken))
         lines += [f"- {label}: {detail[field]}" for field, label in (
-            ("purpose", "Purpose"), ("prompt", "What the picture shows"), ("progression", "How it develops"),
+            ("purpose", "Purpose"), ("content", "Content (the facts this scene may draw on)"),
+            ("animation", "Animation (the script's plan for this scene: follow it unless the film's direction says otherwise)"),
+            ("continuity", "Continuity (what it takes from the scene before and leaves for the next)"),
+            ("prompt", "What the picture shows"), ("progression", "How it develops"),
             ("shot_type", "Shot"), ("camera_angle", "Camera angle"), ("composition", "Composition"),
             ("movement", "Camera movement (move the whole picture this way, slowly: a push-in is a gentle scale-up, "
                          "a pan a sideways drift, a tilt a vertical one; \"static\" means none)"),
@@ -391,6 +411,10 @@ or asks for and the scene does not do (its motif, its camera rule, its entrances
 - an attempt to draw a photograph (perspective rooms, lighting, reflections) instead of a flat, exact drawing
 - a chart or map sketched by eye instead of worked out from its figures or its longitudes and latitudes
 - glows, particle bursts, lens flares, gradients on interface chrome, mismatched icon strokes, fake dashboard filler
+  (the soft ground light, single sweep and grain of `skills/light.md` are none of these when the brief chose it)
+- in the film's first scene only: the early picture not yet showing the scene's strongest word or thing at full
+  size (the opening is the hook: it may not build slowly from an empty frame)
+- a sound effect listed for the scene in BRIEF.md with nothing landing at that moment
 - a product screen that changes by itself with no pointer driving it
 - the tall stage squeezed from the wide one, or its lower part left empty
 - anything cut off, overlapping, in the keep-clear areas, or too small to read on a phone

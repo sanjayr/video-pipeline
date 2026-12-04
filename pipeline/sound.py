@@ -28,7 +28,8 @@ def bpm_of(music_file: str | None) -> int | None:
     return BPM.get(found.group(1)) if found else None
 
 
-NO_MUSIC = re.compile(r"\b(no music|without music|none|silence|silent)\b", re.I)
+NO_MUSIC = re.compile(r"\b(no music|without music|no background music)\b", re.I)
+NOTHING = re.compile(r"\W*(none|no|nil|silence|silent)\W*", re.I)
 
 # Effect -> the words in a scene's sound or transition notes that ask for it.
 EFFECTS = {
@@ -49,11 +50,13 @@ def _words(text: str) -> set:
 
 def pick_music(direction) -> str | None:
     """The studio style a script's audio direction asks for: a dict of its audio fields, or plain text. None when it
-    asks for no music; "corporate" when it names nothing the studio knows."""
+    asks for no music; "corporate" when it names nothing the studio knows. A video has music unless its direction
+    says "no music" in words or gives "none" as the genre: "none" under ambient sounds is not a wish for silence."""
     text = " ".join(str(v) for v in direction.values()) if isinstance(direction, dict) else str(direction or "")
     if not text.strip():
         return None
-    if NO_MUSIC.search(text):
+    genre = str(direction.get("genre") or "") if isinstance(direction, dict) else text
+    if NO_MUSIC.search(text) or NOTHING.fullmatch(genre):
         return None
     said = _words(text)
     score = {style: len(said & set(words.split())) for style, (_, words) in MUSIC.items()}
@@ -62,17 +65,34 @@ def pick_music(direction) -> str | None:
 
 
 def pick_effects(plan: dict | None) -> list:
-    """What a scene's notes ask to hear: [(effect, "start" or "end")]. Its sound design plays as the scene begins;
-    a sound named in its transition plays as it gives way to the next. At most two a scene."""
+    """What a scene's notes ask to hear: [(effect, "start", "mid" or "end")]. Its sound design plays as the scene
+    begins; a second, different sound named there plays at the scene's moment (`moment`); a sound named in its
+    transition plays as it gives way to the next. At most three a scene."""
     plan = plan or {}
     found = []
-    for field, where in (("sound", "start"), ("transition", "end")):
-        said = _words(plan.get(field, ""))
-        for effect, words in EFFECTS.items():
-            if said & set(words.split()) and effect not in [name for name, _ in found]:
-                found.append((effect, where))
-                break
-    return found[:2]
+    for field, places in (("sound", ("start", "mid")), ("transition", ("end",))):
+        text = str(plan.get(field, "")).lower()
+        said = _words(text)
+        asked = [effect for effect, words in EFFECTS.items() if said & set(words.split()) and effect not in [name for name, _ in found]]
+        asked.sort(key=lambda effect: min(text.find(word) for word in EFFECTS[effect].split() if word in said))  # in the order written
+        found += list(zip(asked, places))
+    return found
+
+
+def moment(narration: str) -> float:
+    """The share of the way through a scene (0 to 1) at which its moment falls: where its last sentence begins, since
+    the line a scene ends on is its point. A scene of one sentence has it half way."""
+    text = str(narration or "").strip()
+    starts = [found.end() for found in re.finditer(r"[.!?\u0964]+\s+", text)]
+    share = starts[-1] / len(text) if starts and text else 0.5
+    return round(min(0.8, max(0.3, share)), 3)
+
+
+def when(where: str, narration: str, seconds: float) -> float:
+    """Seconds into a scene of `seconds` at which an effect placed "start", "mid" or "end" is heard."""
+    if where == "start":
+        return 0.15
+    return max(seconds - 0.3, 0) if where == "end" else round(seconds * moment(narration), 3)
 
 
 def make(kind: str, name: str, out: Path, settings: dict) -> None:

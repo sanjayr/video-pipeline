@@ -212,6 +212,13 @@ dot becomes a button, the button a field, the field a chart. Inside your scene, 
 `morph` the motif into its next form, `Flood` the frame with a colour from the thing the eye is on, open an `Iris`,
 or bring type up through a mask line (`Rise`). A blur swap or a hard cut between shots is the fallback, not the plan.
 
+**The first scene is the hook.** When BRIEF.md says a scene opens the film, its strongest picture is fully on
+screen within a second and a half and has already changed by two seconds. Every other scene may build; this one
+may not.
+
+**A sound is a moment.** If BRIEF.md lists sound effects for your scene with their times, something lands on
+each: a figure arrives, a button is pressed, a shape closes. A sound with nothing happening is a mistake.
+
 **Something happens on every beat.** If BRIEF.md lists the music's beats for your scene, land moves on them
 (`onBeat(beats, wanted)` gives the beat nearest a moment, a hair early so the move arrives on it). What follows a
 spoken word keeps the word's time; everything else sits on a beat. No stretch longer than a second and a half with
@@ -291,6 +298,10 @@ file. Do not reach for a technique the brief did not choose unless the scene pla
 | `type.md` | Type as the picture: lines fitted to the measure, letter by letter | `fitType`, `Letters`, `textWidth` |
 | `organic.md` | Movement that is alive: waves, drift | `wave`, `wander` |
 | `sketch.md` | Hand-drawn strokes that draw themselves | `sketch`, `Sketch` |
+| `layers.md` | A thing taken apart into named layers | `apart`, `seen` (with `Space`, `Solid`) |
+| `flow.md` | A process as one line through its steps | `stations`, `link` (with `drawn`, `along`) |
+| `time.md` | A ranking that changes; a heat map of hours, days or months | `race`, `heat` |
+| `light.md` | A lit, printed surface: drifting light, one sweep, living grain | `Light`, `Sweep`, `Grain` |
 | `maps.md`, `product.md`, `counts.md`, `photo.md` | Which part of the basic kit and which reference scene to use | see each page |
 
 A scene with no "Techniques" line is drawn with the basic kit alone.

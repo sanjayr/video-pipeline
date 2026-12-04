@@ -364,7 +364,7 @@ def run(project_dir: Path, until: str = "qc", approve: bool = False, say=print) 
                 path, sidecar, _ = fetch("sfx", {"recipe": sound.RECIPE, "effect": name}, "wav",
                                          lambda tmp, n=name: sound.make("sfx", n, tmp, settings))
                 # at a scene's end the effect straddles the cut; never before the video starts
-                at = slot["start"] + 0.15 if where == "start" else max(slot["start"] + slot["duration"] - 0.3, 0)
+                at = max(slot["start"] + sound.when(where, scene.get("narration"), slot["duration"]), 0)
                 effects.append({"path": path, "at": round(at, 3), "volume_db": level})
                 mix_request.setdefault("effects", []).append([sidecar["key"], round(at, 3), level])
         say(f"mix       ok   {len(effects)} sound {'effect' if len(effects) == 1 else 'effects'} from the script")

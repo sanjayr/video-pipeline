@@ -156,12 +156,12 @@ export function ScenePlanFields({ id, plan, disabled, onChange }: { id: string; 
   return (
     <div className="grid gap-3 rounded-lg border bg-panel p-3 sm:grid-cols-2">
       {SCENE_PLAN_FIELDS.filter(([field]) => field !== "shot" || plan.shot).map(([field, label, hint]) => (
-        <div key={field} className={field === "prompt" || field === "purpose" || field === "dialogue" ? "sm:col-span-2" : undefined}>
+        <div key={field} className={field === "prompt" || field === "purpose" || field === "dialogue" || field === "content" || field === "animation" || field === "continuity" ? "sm:col-span-2" : undefined}>
           <Field label={label} htmlFor={`scene-plan-${id}-${field}`} hint={hint}>
             <Textarea
               id={`scene-plan-${id}-${field}`}
               disabled={disabled}
-              className="min-h-16"
+              className={field === "content" || field === "animation" || field === "continuity" ? "min-h-28" : "min-h-16"}
               value={plan[field] ?? ""}
               onChange={(event) => onChange({ ...plan, [field]: event.target.value })}
             />

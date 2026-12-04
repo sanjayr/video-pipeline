@@ -408,6 +408,18 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                       {detail === scene.id ? "Hide details" : "Details"}
                     </button>
                   </div>
+                  {detail !== scene.id && (scene.plan?.content || scene.plan?.animation || scene.plan?.continuity) && (
+                    <dl className="mt-2 grid gap-2 rounded-lg border bg-panel p-3 text-sm">
+                      {([["content", "Content"], ["animation", "Animation"], ["continuity", "Continuity"]] as const).map(([field, label]) =>
+                        scene.plan?.[field] ? (
+                          <div key={field}>
+                            <dt className="font-medium">{label}</dt>
+                            <dd className="text-muted-foreground">{scene.plan[field]}</dd>
+                          </div>
+                        ) : null,
+                      )}
+                    </dl>
+                  )}
                   {detail === scene.id && (
                     <div className="mt-3 space-y-3">
                       <Field label="Scene instructions" htmlFor={`make-see-${scene.id}`} hint="What the animation should show. The studio follows this when it makes the scene.">

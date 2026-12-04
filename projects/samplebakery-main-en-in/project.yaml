@@ -1,0 +1,163 @@
+brand:
+  accent: '#4F6A93'
+  background: '#F4E8C1'
+  text: '#2E3548'
+budget:
+  inr: 0
+  usd: 0
+cut: main
+formats:
+- 16x9
+language: en-IN
+look: minimal
+picture:
+  model: card
+  provider: dryrun
+product: samplebakery
+scenes:
+- id: s01
+  narration: What's inside our gift box? A lid, a note, fresh bakes, butter paper and a sturdy base.
+  plan:
+    camera_angle: Top down
+    composition: The open box sits in the centre with its layers lifted apart in a neat line.
+    lower_third: Sample bakery
+    movement: Slow push in
+    progression: The question appears first, then the five layers arrive one by one from top to bottom and stack into one whole.
+    prompt: 'Top-down close-up of a handmade kraft gift box on a butter cream table, its parts separating in layers: lid, blank note card, assorted home-baked treats, butter paper and sturdy base, soft warm daylight, muted blue string, paper textures, cosy handmade style.'
+    purpose: Hook the viewer and show every part of the gift box.
+    shot_type: Close-up
+    sound: Soft lid lift and paper rustle over faint kitchen ambience.
+    title: Layer by Layer
+    transition: A straight cut from the finished box to the first order step.
+  visual:
+    design:
+      heading: Inside every gift box
+      items:
+      - Lid
+      - Note
+      - Fresh bakes
+      - Butter paper
+      - Sturdy base
+      template: bullets
+      code: film/s01.tsx
+    prompt: Show the heading 'Inside every gift box', then reveal 'Lid', 'Note', 'Fresh bakes', 'Butter paper' and 'Sturdy base' one by one as each is spoken. Emphasise 'Fresh bakes', with a warm, curious voice at an easy pace.
+- id: s02
+  narration: Here's how it reaches you. You order online. We bake it, pack it with care, and deliver it.
+  plan:
+    camera_angle: Eye level
+    composition: The baker's hands and the work sit in the centre, moving from left to right.
+    movement: Gentle sideways track
+    progression: A path starts at the order and moves step by step through baking and packing until it ends at delivery.
+    prompt: Eye-level medium shot in a bright home kitchen, a home baker's hands taking a tray of fresh bakes, then packing them into a kraft box with butter paper and muted blue string, ready for delivery, warm daylight, butter cream tones, handmade feel.
+    purpose: Make the journey of an order clear and reassuring.
+    shot_type: Medium
+    sound: A phone chime, a baking tray set down and string being pulled tight.
+    title: Order to Doorstep
+    transition: A straight cut from delivery to the busiest time of the week.
+  visual:
+    design:
+      heading: From order to doorstep
+      items:
+      - Order
+      - Bake
+      - Pack
+      - Deliver
+      template: bullets
+      code: film/s02.tsx
+    prompt: Show the heading 'From order to doorstep', then reveal 'Order', 'Bake', 'Pack' and 'Deliver' in sequence with the voice. Emphasise each step as it is named, keeping the voice upbeat and steady.
+- id: s03
+  narration: Saturday evening is our busiest time of the week. So plan ahead, and order your gift box early!
+  plan:
+    camera_angle: Slightly high angle
+    composition: Several packed boxes fill the table, with one finished box in front.
+    movement: Slow pull back
+    progression: '''Saturday evening'' lands large, the busiest-time line follows, and the invitation to order early settles and stays.'
+    prompt: Slightly high wide shot of a home kitchen table in warm evening light, several packed kraft gift boxes tied with muted blue string, a home baker's hands placing one more box in front, butter cream walls, cosy handmade style.
+    purpose: Tell the viewer when orders peak and prompt them to order early.
+    shot_type: Wide
+    sound: A few cheerful order chimes, then one soft bell.
+    title: Saturday Evening Rush
+    transition: The video ends holding on the invitation to order early as the music resolves.
+  visual:
+    design:
+      headline: Saturday evening
+      subline: Our busiest time. Order early!
+      template: title
+      code: film/s03.tsx
+    prompt: Show 'Saturday evening' very large as the emphasised words, then the smaller line 'Our busiest time. Order early!'. Keep the voice bright and friendly, slowing slightly on the final invitation.
+schema_version: 1
+script:
+  audio:
+    ambience: Faint home kitchen sounds.
+    bpm: '90'
+    genre: Light acoustic.
+    instruments: Acoustic guitar, ukulele, soft hand claps and a small bell.
+    mood: Warm and cheerful.
+    progression: Starts gently, adds a light rhythm for the order steps and resolves warmly on the call to action.
+    transitions: Soft paper rustles and a gentle chime between scenes.
+  checklist:
+  - 'Continuity: the box layers and the order steps appear in the order the voice names them.'
+  - 'Continuity: all three scenes keep the same butter cream, blue and ink colours.'
+  - 'Audio: the female voice is clear above the music, and ''Saturday evening'' is easy to hear.'
+  - 'Branding: the bakery is presented as a sample, with no invented name, logo, price or claim.'
+  - 'Spelling: check ''Order'', ''Bake'', ''Pack'', ''Deliver'' and ''Saturday evening''.'
+  - 'Resolution: the video is 16:9 at full size, with all text sharp and inside the frame.'
+  consistency:
+    characters: No named characters; any footage shows only a home baker's hands.
+    locations: A bright home kitchen and a doorstep.
+    logos: No logo is given, so none is shown.
+    products: One sample gift box with a lid, a note card, assorted bakes, butter paper and a base.
+    props: Kraft box, cotton string, butter paper, blank note card and baking tray.
+  creative:
+    concept: Open the gift box layer by layer, then follow it on its way from order to doorstep.
+    mood: Warm, homely and cheerful.
+    storytelling: 'A simple walk-through in three parts: the box, the journey and the busy time.'
+    theme: Made by hand, packed with care.
+  editing:
+    continuity: The same colours and box idea carry through all three scenes.
+    cuts: Straight cuts between scenes.
+    effects: Layers and steps appear one by one in time with the voice.
+    overlays: Only the headings, layer names and order steps.
+    pacing: Three even scenes of about seven seconds each.
+    typography: Large, rounded, friendly type with strong contrast.
+  messaging:
+    cta: Place your order online, ahead of the Saturday evening rush.
+    key_message: Every gift box is built layer by layer and follows clear steps from order to delivery.
+    pain_points: Buyers ordering a gift online cannot see what is inside or how it is prepared.
+    talking_points: The layers of the box; the steps of order, bake, pack and deliver; Saturday evening as the busiest time of the week.
+  overview:
+    audience: People who buy baked gifts online for family, friends and occasions.
+    category: Explainer
+    objective: Show what goes into every gift box from this sample home bakery, how an order travels, and when orders peak, then invite viewers to order.
+    platform: Online and social video in 16:9.
+  story:
+    beginning: 'The box is opened layer by layer: lid, note, bakes, liner and base.'
+    climax: Saturday evening is revealed as the busiest time of the week.
+    conclusion: The video closes on a clear invitation to order online.
+    ending: The viewer is asked to order early.
+    hook: A question about what is inside the gift box.
+    middle: The order moves through bake, pack and deliver.
+  style:
+    camera: Slow, gentle moves with top-down views of the box and eye-level views of the work.
+    lighting: Soft, warm daylight in any footage made later; flat, even tone in the designed scenes.
+    palette: Soft butter cream background (#F4E8C1), muted blue accent (#4F6A93) and deep ink text (#2E3548).
+    references: Hand-written recipe cards and neatly packed home gift boxes.
+    textures: Kraft paper, butter paper, cotton string and a light paper grain.
+    video_style: Designed animated scenes with large type and a handmade feel.
+  voiceover:
+    accent: Indian English.
+    age: Young adult to middle-aged.
+    delivery: Warm, personal and inviting.
+    gender: Female
+    pacing: Relaxed and clear, in short sentences.
+    voice: Friendly narrator.
+sound_effects: true
+title: Inside Every Gift Box
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+  provider: kokoro
+music:
+  file: assets/music-studio-calm.wav

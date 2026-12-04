@@ -8,7 +8,7 @@ export type ScriptPlan = { checklist?: string[] } & { [section: string]: Record<
 
 /** What the script says about one scene, beside its narration, instructions and on-screen design. */
 export type ScenePlan = Partial<
-  Record<"title" | "progression" | "purpose" | "shot" | "camera_angle" | "shot_type" | "composition" | "movement" | "prompt" | "dialogue" | "lower_third" | "sound" | "transition", string>
+  Record<"title" | "progression" | "purpose" | "content" | "animation" | "continuity" | "shot" | "camera_angle" | "shot_type" | "composition" | "movement" | "prompt" | "dialogue" | "lower_third" | "sound" | "transition", string>
 >
 
 export const PLAN_SECTIONS: [key: string, title: string, fields: [field: string, label: string][]][] = [
@@ -26,6 +26,9 @@ export const PLAN_SECTIONS: [key: string, title: string, fields: [field: string,
 export const SCENE_PLAN_FIELDS: [field: keyof ScenePlan, label: string, hint: string][] = [
   ["title", "Scene title", "A short name for the scene"],
   ["purpose", "Purpose", "What this scene must achieve"],
+  ["content", "Content", "The facts, figures, steps and examples this scene tells, written out in full"],
+  ["animation", "Animation", "What is drawn and how it moves, in the order it happens"],
+  ["continuity", "Continuity", "What it takes from the scene before and leaves for the next"],
   ["progression", "Visual progression", "How the picture develops from the first moment to the last"],
   ["dialogue", "Dialogue", "Words spoken on camera by a person, not the narrator. Empty when only the narrator speaks"],
   ["camera_angle", "Camera angle", "Eye level, low angle, top down…"],

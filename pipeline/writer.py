@@ -220,7 +220,8 @@ PLAN = [
     ("editing", "Editing instructions", [("cuts", "Cuts"), ("pacing", "Pacing"), ("effects", "Effects"), ("overlays", "Overlays"), ("typography", "Typography"), ("continuity", "Continuity")]),
 ]
 # What a full script says about each scene, beside its narration, instructions and on-screen design.
-SCENE_PLAN = [("title", "Scene title"), ("purpose", "Purpose"), ("progression", "Visual progression"), ("camera_angle", "Camera angle"), ("shot_type", "Shot type"),
+SCENE_PLAN = [("title", "Scene title"), ("purpose", "Purpose"), ("content", "Content"), ("animation", "Animation"), ("continuity", "Continuity"),
+              ("progression", "Visual progression"), ("camera_angle", "Camera angle"), ("shot_type", "Shot type"),
               ("composition", "Composition"), ("movement", "Camera movement"), ("prompt", "Visual generation prompt"),
               ("dialogue", "Dialogue"), ("lower_third", "Lower third"),
               ("sound", "Sound design"), ("transition", "Transition to the next scene")]
@@ -245,7 +246,7 @@ STORYBOARD_PROMPT = """You are the scriptwriter and director of a short marketin
 Brief from the user:
 {brief}
 {answers}{sources}
-How the video is made today: entirely from designed, animated scenes drawn in code (animated text on a plain background in the brand's colours) with a spoken voice-over. The script is also the plan for filmed or AI-generated footage, music and sound effects added later, so it must be complete even where the studio cannot carry a part out yet.
+How the video is made today: entirely from scenes animated in code by a motion designer, with a spoken voice-over. The designer can draw very large type, charts worked out from figures, maps and a turning globe, diagrams of a process, product and phone screens driven by a pointer, shapes that turn into other shapes, simple solid objects in 3D and a thing taken apart into layers; never drawn people or faces, and photographs only when the user supplies them. The designer sees only what you write for each scene, so a thin scene description gives a thin scene. The script is also the plan for filmed or AI-generated footage, music and sound effects added later, so it must be complete even where the studio cannot carry a part out yet.
 
 Use only facts given in the brief{and_sources}; do not invent statistics, customer names, prices or claims. Where the brief is silent, make sensible creative choices and keep them consistent across the whole script.
 
@@ -259,14 +260,19 @@ PART 2 - "colours": the video's colours as six-digit hex codes: {{"background": 
 PART 3 - "scenes": the narration.
 - Narration language: {language_name} ({language}). {script_rule}
 - Total narration: about {chars} characters, so it takes about {seconds} seconds to speak. Stay within 15 percent.
-- Exactly {scene_count} scenes of about {scene_seconds} seconds each: about {scene_chars} characters of narration in every scene, in short spoken sentences. Keep the scenes even in length. Open with a hook, end with a clear call to action. The scenes must follow plan.story.
+- Exactly {scene_count} scenes of about {scene_seconds} seconds each: about {scene_chars} characters of narration in a scene on average, in short spoken sentences. Do NOT make the scenes equal: a film has a pace. The first scene is the shortest (about 60 percent of the average: the hook and nothing else), the scene that carries the proof or the main point is the longest (up to 140 percent), a scene that turns the story is short, and the last scene (the call to action) is short and plain. The total must still hold. The scenes must follow plan.story.
+- The first scene is the hook. Its first sentence is at most ten words and gives this audience a reason to keep watching: a question they are already asking, a fact from the brief that surprises, or their own problem said back to them. Never a greeting, never "In this video", never the brand's name as the opening words. Its design is a title whose headline is the hook's strongest three to five words, and its "progression" says what is fully on screen within the first two seconds.
+- End with a clear call to action.
 - Write the way people speak. No stage directions in the narration, no emoji, no hashtags.
 
 For every scene give:
 - "title": a name for the scene of two to four words, in English.
 - "narration": the exact words spoken. They are also the subtitles.
-- "progression": how the picture develops during the scene, from its first moment to its last, in one sentence.
-- "purpose": what this scene must achieve for the viewer, in one sentence.
+- "purpose": what this scene must achieve for the viewer and why it sits at this point of the story, in one or two sentences.
+- "content": what this scene tells the viewer, in three to five sentences: the exact facts, figures, names, steps or examples from the brief and the source material that belong to THIS scene, written out in full (the number with its unit, the step with what happens in it, the feature with what it does). When the source material is detailed, the scene is detailed: carry the specifics here, do not summarise them away. The narration may say less; this field holds everything the picture can draw on. Never a fact that is not in the brief or the material.
+- "animation": how the scene is animated, in four to six sentences, in the order it happens: what is on screen in the first second; the main thing that is drawn large (name the kind of picture: a line chart of which figures, a map of which places, a phone screen showing what, the steps of which process, which word set huge); what moves, grows, counts or transforms and on which spoken words; the moment the scene exists for; and what is on screen as it ends. Only things the designer can draw (listed above).
+- "continuity": how this scene belongs to the ones beside it, in two or three sentences: what it takes over from the scene before (the same object, colour, position or number, and what that becomes here) and exactly what it leaves on screen for the next scene to start from. For the first scene, how the film's one visual idea is introduced; for the last, how that idea is resolved. Every scene must use the same object or idea named in plan.creative.concept, so the film reads as one piece.
+- "progression": how the picture develops during the scene, from its first moment to its last, in two sentences.
 - "direction": detailed instructions for the designed scene the studio draws today, two or three sentences in English: which words appear on screen and in what order, which word or number is emphasised, the mood and pace of the voice. This scene can only show the text of its design, animated, on a plain background, so do NOT describe pictures, icons, photographs, people or objects here.
 - "design": the text and graphics drawn on screen. Choose the one that best supports the line:
   - a big headline with an optional smaller line: {{"template": "title", "headline": "...", "subline": "..."}}
@@ -278,13 +284,13 @@ For every scene give:
 - "dialogue": words spoken on camera by a person in the scene, as distinct from the narrator, each line with who says it. An empty string when only the narrator speaks.
 - "lower_third": a short strip of text along the bottom of the frame, such as a speaker's name and role, a place, or the source of a number. An empty string when the scene needs none.
 - "prompt": a detailed prompt in English for an AI image or video model to generate this scene as footage: subject, setting, action, lighting, colours and style, consistent with plan.style and plan.consistency. No on-screen text, no logos.
-- "sound": sound effects and environmental sound for this scene, in one sentence.
+- "sound": sound effects and environmental sound for this scene, in one sentence: first the sound as the scene begins, then, where the scene has a moment that deserves one (a figure landing, a button pressed, the answer arriving), the sound of that moment. Name plain sounds: whoosh, click, pop, ding, chime, rise, impact, alert.
 - "transition": how this scene connects to the next one, in one sentence. For the last scene, how the video ends.
 {spoken_rule}
 "pronunciation": optional. For abbreviations or brand names a text-to-speech voice may misread, map the written form to how it should be spoken (for example "GST": "G S T"). Leave it out if none are needed.
 
 JSON shape:
-{{"title": "...", "plan": {{{plan_shape}, "checklist": ["..."]}}, "colours": {{"background": "#F4E8C1", "accent": "#4F6A93", "text": "#2E3548"}}, "transition": "cut", "scenes": [{{"title": "...", "narration": "...", "purpose": "...", "progression": "...", "direction": "...", "design": {{"template": "title", "headline": "..."}}, "camera_angle": "...", "shot_type": "...", "composition": "...", "movement": "...", "prompt": "...", "dialogue": "", "lower_third": "", "sound": "...", "transition": "..."}}], "pronunciation": {{"WRITTEN": "spoken"}}}}
+{{"title": "...", "plan": {{{plan_shape}, "checklist": ["..."]}}, "colours": {{"background": "#F4E8C1", "accent": "#4F6A93", "text": "#2E3548"}}, "transition": "cut", "scenes": [{{"title": "...", "narration": "...", "purpose": "...", "content": "...", "animation": "...", "continuity": "...", "progression": "...", "direction": "...", "design": {{"template": "title", "headline": "..."}}, "camera_angle": "...", "shot_type": "...", "composition": "...", "movement": "...", "prompt": "...", "dialogue": "", "lower_third": "", "sound": "...", "transition": "..."}}], "pronunciation": {{"WRITTEN": "spoken"}}}}
 """
 
 
@@ -565,6 +571,7 @@ def script_document(data: dict, settings: dict, seconds: float | None = None) ->
             design.get("headline"), design.get("subline"), design.get("heading"), ", ".join(design.get("items") or []),
             design.get("value"), design.get("label"), design.get("note"), design.get("caption")) if part)
         rows = [("Title", detail.get("title")), ("Purpose", detail.get("purpose")), ("Narration and subtitles", scene["narration"]),
+                ("Content", detail.get("content")), ("Animation", detail.get("animation")), ("Continuity", detail.get("continuity")),
                 ("Visual progression", detail.get("progression")),
                 ("Scene instructions", scene["visual"].get("prompt")), ("Text and graphics on screen", shown),
                 ("Lower third", detail.get("lower_third")), ("Dialogue", detail.get("dialogue")),

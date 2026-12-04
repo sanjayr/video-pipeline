@@ -1,0 +1,186 @@
+{
+  "project": "samplebakery-main-en-in",
+  "title": "Inside Every Gift Box",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "e4db6357383f13566684016d51820e233e9b70d4eb50e90ac65fe18bd61ce90f",
+      "sha256": "1ad903946adf31d3f003d4fc53d825e7ffdfca3487468fa3f7258a13b53e000b",
+      "seconds": 5.525,
+      "cached": false,
+      "text": "What's inside our gift box? A lid, a note, fresh bakes, butter paper and a sturdy base."
+    },
+    {
+      "scene": "s02",
+      "key": "75af69729d56bb676b127c4503a86edf3b16a5f41d5b128dac5d2a86a86bce98",
+      "sha256": "8a12a0ad8b4a4ed6587736cafc54a7e79d643244f63d17b612e575c8f2add3b8",
+      "seconds": 5.12,
+      "cached": false,
+      "text": "Here's how it reaches you. You order online. We bake it, pack it with care, and deliver it."
+    },
+    {
+      "scene": "s03",
+      "key": "d038928a87c1e197b5de68dea390c87258988686518f784435aedb23af7f115b",
+      "sha256": "ecbf743a6f118b0485b50ea664e67560ab88ab737acfc77b41459192271e59c5",
+      "seconds": 5.675,
+      "cached": false,
+      "text": "Saturday evening is our busiest time of the week. So plan ahead, and order your gift box early!"
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "bullets",
+      "seconds": 5.8333
+    },
+    {
+      "scene": "s02",
+      "designed": "bullets",
+      "seconds": 5.4333
+    },
+    {
+      "scene": "s03",
+      "designed": "title",
+      "seconds": 6.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/samplebakery_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "dad713e321f6afec7c1855e62e53aa7a040908c49e4ef5ce49e8c2e23327cd45",
+      "sha256": "ad6e49c9b4f2b253a0e89a80ddee446d63bc36cb0c5aa518347b25783349dd76",
+      "bytes": 12664634,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 6,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/samplebakery_main_v001_en-IN.srt",
+      "renders/samplebakery_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 3
+  },
+  "mix": {
+    "key": "511af72d49c4760419ff61773cf74323c99ecd532c74f16879db4dd2bd7813df",
+    "sha256": "c629b749a1da87c6d9f22a873758781d15c547e4ef41afaea1ec847bcde98a8f",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/samplebakery_main_v001_en-IN_thumb1.jpg",
+      "key": "b62f25bd5ad3fafa49e6a1895c04b48689e01d40b81f183e930dad0e52fcaf7e",
+      "sha256": "67ea1fb6e4f70c3233376bbc74ee03a5b80142ae11001b1ba08e6a80e88a6bb5",
+      "bytes": 84570,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Inside Every Gift Box",
+      "cta": ""
+    },
+    {
+      "number": 2,
+      "file": "renders/samplebakery_main_v001_en-IN_thumb2.jpg",
+      "key": "3542a02951b72314792c80de3b83eff02b2c036c69459eace2f594d9f71d4659",
+      "sha256": "e0b7ee191a72d26237a6a1316892073049c241431e3b28b032acc2c774a583dc",
+      "bytes": 63104,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "What's inside our gift box?",
+      "cta": ""
+    },
+    {
+      "number": 3,
+      "file": "renders/samplebakery_main_v001_en-IN_thumb3.jpg",
+      "key": "80f9890e6d739ef730ca9c7d2b3e22898ee425539e61d3985fcab9b296b260d0",
+      "sha256": "cbdb6e31152bde47d7b53b37281ca8cc824dc7f2914c7f88f90fac9f4600a632",
+      "bytes": 73750,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Here's how it reaches you",
+      "cta": ""
+    },
+    {
+      "number": 4,
+      "file": "renders/samplebakery_main_v001_en-IN_thumb4.jpg",
+      "key": "0044d95cb00d24fece190a22af13d43ff33cdee3b694afbb3798aa4ca7f765d4",
+      "sha256": "b58c38fa7649ed1410162cd094774734da88924b63523dd71b543d502a6da4dc",
+      "bytes": 36024,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Saturday evening is our busiest time of the week",
+      "cta": ""
+    },
+    {
+      "number": 5,
+      "file": "renders/samplebakery_main_v001_en-IN_thumb5.jpg",
+      "key": "db1542a58a860e7e3b10921b0993a349ec2b30f9e2ca347faa6a719f93df1217",
+      "sha256": "53d867c8359f8e5ea38cc393aea5aa5053e4cef910d9653c428a12aad82cda44",
+      "bytes": 69437,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Inside Every Gift Box",
+      "cta": ""
+    }
+  ],
+  "run": {
+    "started": "2026-12-04T17:16:25+00:00",
+    "pipeline": "0.1.0",
+    "commit": "72da239",
+    "stopped_after": "qc",
+    "cache_hits": 2,
+    "cache_misses": 19,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

@@ -85,7 +85,17 @@ def chosen(direction: str, data: dict) -> dict:
             if row:
                 names = [name for name in re.findall(r"[a-z][a-z-]*", row.group(2).lower()) if name in known]
                 stated[row.group(1)] = list(dict.fromkeys(names))[:MOST]
-    return {scene["id"]: stated.get(scene["id"]) or guess(scene, kind) for scene in data.get("scenes", [])}
+    found, before = {}, None
+    for scene in data.get("scenes", []):
+        picked = stated.get(scene["id"]) or guess(scene, kind)
+        # variety: a scene does not lead with the technique the scene before it led with, when it has another
+        if len(picked) > 1 and picked[0] == before and picked[0] != "sketch":
+            picked = picked[::-1]
+        if len(picked) > 1 and picked[0] == "light":  # light is the surface under another technique, never the lead
+            picked = picked[::-1]
+        found[scene["id"]] = picked
+        before = picked[0] if picked else None
+    return found
 
 
 def names(ids: list) -> list:

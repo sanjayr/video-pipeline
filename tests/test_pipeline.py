@@ -1575,6 +1575,14 @@ def test_the_script_chooses_music_and_sound_effects():
     assert sound.pick_music({"genre": "No music"}) is None and sound.pick_music({}) is None
     assert sound.pick_effects({"sound": "A sharp notification alert as the warning appears", "transition": "Whoosh to the next scene"}) == [("alert", "start"), ("whoosh", "end")]
     assert sound.pick_effects({"sound": "Quiet room tone", "transition": "Straight cut"}) == [] and sound.pick_effects(None) == []
+    # a video has music unless its direction says none: "none" under ambient sounds is not a wish for silence
+    assert sound.pick_music({"genre": "Warm acoustic", "ambience": "None", "transitions": "A beat of silence before the price"}) == "calm"
+    assert sound.pick_music({"genre": "None"}) is None and sound.pick_music({"genre": "Piano", "mood": "no music under the voice"}) is None
+    # a second sound named for a scene is heard at its moment: where its last sentence begins
+    assert sound.pick_effects({"sound": "A soft whoosh as the title arrives, then a ding when the figure lands", "transition": "A click into the next"}) == [("whoosh", "start"), ("ding", "mid"), ("click", "end")]
+    assert sound.moment("One sentence only.") == 0.5 and sound.moment("Short. Then a much longer sentence that ends the scene.") == 0.3
+    assert sound.moment("A long opening sentence that sets the whole thing up. Then the point.") == 0.783
+    assert sound.when("start", "A. B.", 10) == 0.15 and sound.when("end", "A. B.", 10) == 9.7 and sound.when("mid", "One sentence only.", 10) == 5.0
     assert [media.photo_move(note) for note in ("Slow push in", "Pull out to reveal", "Pan left across the desk", "Static, locked off", "Tilt up", "")] == ["in", "out", "left", "still", "up", "in"]
 
 
@@ -2078,7 +2086,8 @@ def test_the_studio_chooses_the_techniques_for_each_scene(project, monkeypatch):
     from pipeline.settings import ROOT as root
 
     known = {skill["id"]: skill for skill in skills.catalogue()}
-    assert {"space", "morph", "charts", "type", "organic", "sketch", "maps", "product", "counts", "photo"} <= set(known)
+    assert {"space", "morph", "charts", "type", "organic", "sketch", "maps", "product", "counts", "photo",
+            "layers", "flow", "time", "light"} <= set(known)
     code = (root / "designed" / "src" / "techniques.tsx").read_text(encoding="utf-8")
     kit = (root / "designed" / "KIT.md").read_text(encoding="utf-8")
     for skill in known.values():  # every page says when to use it, and the scene it points to is there
@@ -2096,6 +2105,10 @@ def test_the_studio_chooses_the_techniques_for_each_scene(project, monkeypatch):
     assert skills.guess(scene("Sales grew 40% in 2024 and 65% in 2025.")) == ["charts"]
     assert skills.guess(scene("We ship to forty countries worldwide.")) [0] == "space"
     assert skills.guess(scene("Open the app and press the button.")) == ["product"]
+    assert skills.guess(scene("See what is inside: the parts it is made of."))[0] == "layers"
+    assert skills.guess(scene("The process has three steps: first we weigh, then we pack."))[0] == "flow"
+    assert skills.guess(scene("Saturday evening is the busiest, Monday the quietest."))[0] == "time"
+    assert skills.guess(scene("Handmade with a craft kept for a hundred years."), "advert") == ["light"]
     assert skills.guess(scene("Register free today."), "advert") == ["type"]
     assert skills.guess(scene("Sales grew 40% then 65%."), "advert") == ["type"]  # an advert never charts
     assert skills.guess(scene("Nothing in particular.")) == [] and skills.guess(scene("Nothing in particular."), "advert") == ["type"]
@@ -2106,6 +2119,9 @@ def test_the_studio_chooses_the_techniques_for_each_scene(project, monkeypatch):
                  "## Type\n- s03: sketch\n")
     film_data = {"scenes": [scene("a"), {**scene("b"), "id": "s02"}, {**scene("Open the app."), "id": "s03"}]}
     assert skills.chosen(direction, film_data) == {"s01": ["charts", "morph"], "s02": ["organic"], "s03": ["product"]}
+    # variety: a scene does not lead with the technique the scene before it led with; light never leads
+    again = "\n".join(["## Concept", "Kind: explainer", "", "## Techniques", "- s01: charts, morph", "- s02: charts, morph", "- s03: light, type", ""])
+    assert skills.chosen(again, film_data) == {"s01": ["charts", "morph"], "s02": ["morph", "charts"], "s03": ["type", "light"]}
     assert skills.kind_of(direction) == "explainer" and skills.kind_of("## Concept\nKind: Advert\n") == "advert"
     assert skills.names(["charts", "nothing", "space"]) == ["Charts from figures", "Space (real 3D)"]
 

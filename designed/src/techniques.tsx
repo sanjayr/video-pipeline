@@ -1,6 +1,6 @@
 /**
  * Techniques for coded scenes beyond the basic kit: space (3D), shapes that turn into other shapes, charts worked
- * out from their figures, type fitted to a width, organic movement and hand-drawn strokes. Each has a page in
+ * out from their figures, type fitted to a width, organic movement, hand-drawn strokes, things taken apart, processes, figures through time, and light. Each has a page in
  * designed/skills/ saying when to use it and how. Everything here is a function of the scene's `t`: nothing moves
  * by itself, so a frame drawn twice is the same frame.
  */
@@ -299,5 +299,164 @@ export const Globe: React.FC<{ c: Colours; radius?: number; spin?: number; tilt?
         </mesh>
       ))}
     </group>
+  )
+}
+
+/* ---------- layers: a thing taken apart ---------- */
+
+/**
+ * Where a point in a `Space` lands on the stage, for flat type and leader lines that belong to a solid thing. Give
+ * it the same `eye`, `target` and `fov` as the `Space`.
+ */
+export function seen(point: [number, number, number], eye: [number, number, number], target: [number, number, number], W: number, H: number, fov = 35): Point {
+  const camera = new THREE.PerspectiveCamera(fov, W / H, 0.1, 200)
+  camera.position.set(...eye)
+  camera.lookAt(...target)
+  camera.updateMatrixWorld()
+  camera.updateProjectionMatrix()
+  const at = new THREE.Vector3(...point).project(camera)
+  return { x: ((at.x + 1) / 2) * W, y: ((1 - at.y) / 2) * H }
+}
+
+/**
+ * The height of layer `index` of `count` as a stack comes apart: together at `p` 0 (each `rest` above the last),
+ * `gap` apart at `p` 1, opening from the middle so the stack stays where it is.
+ */
+export function apart(index: number, count: number, p: number, gap = 0.8, rest = 0.12): number {
+  return (index - (count - 1) / 2) * (rest + (gap - rest) * Math.max(0, Math.min(1, p)))
+}
+
+/* ---------- flow: steps joined by a line ---------- */
+
+/** The middles of `count` steps spread evenly along a frame: left to right ("across") or top to bottom ("down"). */
+export function stations(count: number, frame: Frame, way: "across" | "down" = "across"): Point[] {
+  return Array.from({ length: count }, (_, n) => {
+    const share = count > 1 ? n / (count - 1) : 0.5
+    return way === "across" ? { x: frame.left + frame.width * share, y: frame.top + frame.height / 2 } : { x: frame.left + frame.width / 2, y: frame.top + frame.height * share }
+  })
+}
+
+/**
+ * One SVG path through a list of points, for the line a process runs along. `bend` 0 is straight; above 0 each
+ * leg swings out and back (0.5 is a full S), which is how a branch leaves and rejoins a main line.
+ */
+export function link(points: Point[], bend = 0): string {
+  if (!points.length) return ""
+  return points.reduce((d, point, n) => {
+    if (n === 0) return `M ${point.x} ${point.y}`
+    const from = points[n - 1]
+    if (!bend) return `${d} L ${point.x} ${point.y}`
+    const flat = Math.abs(point.x - from.x) >= Math.abs(point.y - from.y)
+    const reach = (flat ? point.x - from.x : point.y - from.y) * bend
+    return flat ? `${d} C ${from.x + reach} ${from.y}, ${point.x - reach} ${point.y}, ${point.x} ${point.y}` : `${d} C ${from.x} ${from.y + reach}, ${point.x} ${point.y - reach}, ${point.x} ${point.y}`
+  }, "")
+}
+
+/* ---------- figures through time ---------- */
+
+/**
+ * A ranking as it stands part of the way through time. `rows` are the series, each with a value at every moment;
+ * `at` is the moment (2.5 is half way from the third to the fourth). Each row comes back in its own order with its
+ * `value` there, its `share` of the largest value, and its `place` (0 is first), which slides between whole places
+ * while two rows are passing, so a bar changes rank by moving.
+ */
+export function race(rows: number[][], at: number): { value: number; share: number; place: number }[] {
+  const last = Math.max(0, (rows[0]?.length ?? 1) - 1)
+  const here = Math.max(0, Math.min(last, at))
+  const low = Math.min(Math.max(0, last - 1), Math.floor(here))
+  const part = here - low
+  const read = (row: number[], moment: number) => row[Math.min(last, moment)] ?? 0
+  const places = (moment: number) => {
+    const order = rows.map((row, index) => ({ index, value: read(row, moment) })).sort((a, b) => b.value - a.value)
+    const found: number[] = []
+    order.forEach((row, place) => (found[row.index] = place))
+    return found
+  }
+  const before = places(low)
+  const after = places(low + 1)
+  const eased = part * part * (3 - 2 * part)
+  const values = rows.map((row) => read(row, low) + (read(row, low + 1) - read(row, low)) * part)
+  const most = Math.max(...values, 1e-9)
+  return rows.map((_, index) => ({ value: values[index], share: values[index] / most, place: before[index] + (after[index] - before[index]) * eased }))
+}
+
+/**
+ * A heat map: a table of values (rows of columns) as cells that fill a frame. Each cell has its place, its `value`
+ * and its `level` (0 for the smallest value in the table, 1 for the largest), which sets how strong its colour is.
+ */
+export function heat(values: number[][], frame: Frame, gap = 6): (Frame & { value: number; level: number; row: number; column: number })[] {
+  const columns = Math.max(...values.map((row) => row.length), 1)
+  const all = values.flat()
+  const least = Math.min(...all)
+  const span = Math.max(...all) - least || 1
+  const width = (frame.width - gap * (columns - 1)) / columns
+  const height = (frame.height - gap * (values.length - 1)) / Math.max(1, values.length)
+  return values.flatMap((row, r) => row.map((value, column) => ({ left: frame.left + column * (width + gap), top: frame.top + r * (height + gap), width, height, value, level: (value - least) / span, row: r, column })))
+}
+
+/* ---------- light and texture ---------- */
+
+let speckle: string | null = null
+function speckles(): string {
+  if (speckle !== null) return speckle
+  if (typeof document === "undefined") return (speckle = "")
+  const size = 256
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = size
+  const context = canvas.getContext("2d")
+  if (!context) return (speckle = "")
+  const image = context.createImageData(size, size)
+  let state = 20261204
+  for (let at = 0; at < image.data.length; at += 4) {
+    state = (state * 1664525 + 1013904223) >>> 0
+    const shade = state >>> 24
+    image.data[at] = image.data[at + 1] = image.data[at + 2] = shade
+    image.data[at + 3] = 255
+  }
+  context.putImageData(image, 0, 0)
+  return (speckle = canvas.toDataURL("image/png"))
+}
+
+/**
+ * Film grain that lives: a fine speckle over everything beneath it, changing twelve times a second like film
+ * through a gate. Put it last in the scene. `amount` 0.05 is barely felt, 0.12 is a printed, photographic surface.
+ */
+export const Grain: React.FC<{ t: number; W: number; H: number; amount?: number }> = ({ t, W, H, amount = 0.08 }) => {
+  const step = Math.floor(t * 12)
+  return <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, pointerEvents: "none", backgroundImage: `url(${speckles()})`, backgroundPosition: `${(step * 89) % 256}px ${(step * 151) % 256}px`, mixBlendMode: "overlay", opacity: amount }} />
+}
+
+/**
+ * Soft light that moves: two or three large pools of colour drifting slowly across the ground, as light falls
+ * through a window onto paper. Put it first in the scene, under everything. It warms a light ground and lifts a
+ * dark one; `colour` defaults to the accent, `strength` 1 is the most that still reads as light, not as a shape.
+ */
+export const Light: React.FC<{ c: Colours; t: number; W: number; H: number; seed?: string | number; colour?: string; strength?: number; pools?: number }> = ({ c, t, W, H, seed = 1, colour, strength = 0.6, pools = 3 }) => {
+  const reach = Math.max(W, H)
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, overflow: "hidden", pointerEvents: "none" }}>
+      {Array.from({ length: pools }, (_, n) => {
+        const size = reach * (0.75 - n * 0.12)
+        const x = W * (0.5 + noise2D(`${seed}x${n}`, t * 0.07, n) * 0.55)
+        const y = H * (0.5 + noise2D(`${seed}y${n}`, n, t * 0.07) * 0.55)
+        const tone = n === 1 ? mix(colour ?? c.accent, c.dark ? "#ffffff" : c.bg, 0.45) : colour ?? c.accent
+        return <div key={n} style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: "50%", background: `radial-gradient(closest-side, ${tone}, transparent)`, opacity: Math.min(1, strength) * (c.dark ? 0.5 : 0.34), mixBlendMode: c.dark ? "screen" : "multiply" }} />
+      })}
+    </div>
+  )
+}
+
+/**
+ * A band of light that crosses the frame once as `p` goes from 0 to 1: a leak across the lens. Use it over a
+ * change of shot, or as a title lands. Put it above what it crosses.
+ */
+export const Sweep: React.FC<{ c: Colours; p: number; W: number; H: number; colour?: string; lean?: number; strength?: number }> = ({ c, p, W, H, colour, lean = 18, strength = 0.7 }) => {
+  if (p <= 0 || p >= 1) return null
+  const width = W * 0.55
+  const tone = colour ?? mix(c.accent, "#ffffff", c.dark ? 0.35 : 0.6)
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, overflow: "hidden", pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: -width + (W + width) * p, top: -H * 0.3, width, height: H * 1.6, transform: `rotate(${lean}deg)`, background: `linear-gradient(90deg, transparent, ${tone}, transparent)`, opacity: strength * Math.sin(Math.PI * p), mixBlendMode: c.dark ? "screen" : "soft-light", filter: `blur(${W * 0.02}px)` }} />
+    </div>
   )
 }
