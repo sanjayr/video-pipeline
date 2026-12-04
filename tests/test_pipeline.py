@@ -2087,7 +2087,7 @@ def test_the_studio_chooses_the_techniques_for_each_scene(project, monkeypatch):
 
     known = {skill["id"]: skill for skill in skills.catalogue()}
     assert {"space", "morph", "charts", "type", "organic", "sketch", "maps", "product", "counts", "photo",
-            "layers", "flow", "time", "light"} <= set(known)
+            "layers", "flow", "time", "light", "code", "chat", "names", "gallery"} <= set(known)
     code = (root / "designed" / "src" / "techniques.tsx").read_text(encoding="utf-8")
     kit = (root / "designed" / "KIT.md").read_text(encoding="utf-8")
     for skill in known.values():  # every page says when to use it, and the scene it points to is there
@@ -2109,6 +2109,10 @@ def test_the_studio_chooses_the_techniques_for_each_scene(project, monkeypatch):
     assert skills.guess(scene("The process has three steps: first we weigh, then we pack."))[0] == "flow"
     assert skills.guess(scene("Saturday evening is the busiest, Monday the quietest."))[0] == "time"
     assert skills.guess(scene("Handmade with a craft kept for a hundred years."), "advert") == ["light"]
+    assert skills.guess(scene("Developers integrate the API with a few lines of code."))[0] == "code"
+    assert skills.guess(scene("The customer sends a message and gets a reply on WhatsApp."))[0] == "chat"
+    assert skills.guess(scene("Choose from our range: a collection of twelve designs."), "advert") == ["gallery"]
+    assert skills.guess(scene("In the words of the founder, quote, it changed everything."), "advert") == ["names", "photo"]
     assert skills.guess(scene("Register free today."), "advert") == ["type"]
     assert skills.guess(scene("Sales grew 40% then 65%."), "advert") == ["type"]  # an advert never charts
     assert skills.guess(scene("Nothing in particular.")) == [] and skills.guess(scene("Nothing in particular."), "advert") == ["type"]

@@ -380,7 +380,7 @@ scene matches them.
 {work}
 
 Then check it exactly as KIT.md says: run `{check} . {scene}`, open the six pictures in _check/ with Read, and fix
-what is wrong (two rounds of fixes at most; no line starting TOO EMPTY may remain). Work only inside this folder. Do not create any file other than
+what is wrong (two rounds of fixes at most; no line starting TOO EMPTY or TOO STILL may remain). Work only inside this folder. Do not create any file other than
 {scene}.tsx and, if several scenes need the same piece, shared.tsx. Do not change other scenes or the examples.
 
 When the scene is right, reply with one line saying what the scene shows."""
@@ -468,7 +468,7 @@ decide and write as the comment at the top of each file, as the examples do: the
 shot, and how the scene ends on it. Put a piece that several scenes need in shared.tsx.
 
 Work one scene at a time: write it, check it exactly as KIT.md says (run `{check} . sNN`, open its six pictures in
-_check/ with Read), fix what is wrong (two rounds of fixes at most; no line starting TOO EMPTY may remain), then go on to the next. Finish every scene: a
+_check/ with Read), fix what is wrong (two rounds of fixes at most; no line starting TOO EMPTY or TOO STILL may remain), then go on to the next. Finish every scene: a
 plain finished scene is worth more than a missing one. Work only inside this folder. Do not create any file other
 than the scenes named above and shared.tsx. Do not change other scenes or the examples.
 

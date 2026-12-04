@@ -83,9 +83,9 @@ run on the owner's Windows PC, which has a graphics chip. On a server without on
 
 ```
 mkdir designed/films/demo-skills            (any name; the folder is not in git)
-copy each designed/skills/*.tsx there as s01.tsx, s02.tsx and so on (ten of them), changing "../src/kit" to "../../src/kit",
+copy each designed/skills/*.tsx there as s01.tsx, s02.tsx and so on (fourteen of them), changing "../src/kit" to "../../src/kit",
 with an index.tsx and film.json like any folder in designed/films on the owner's PC
-cd designed/films/demo-skills && node ../../check.mjs . s01 s02 s03 s04 s05 s06 s07 s08 s09 s10
+cd designed/films/demo-skills && node ../../check.mjs . s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14
 ```
 
 Every line should start `drawn`. If the space scene cannot be drawn, a film's 3D scene falls back to its plain

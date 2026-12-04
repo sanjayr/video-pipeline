@@ -1,6 +1,6 @@
 /**
  * Techniques for coded scenes beyond the basic kit: space (3D), shapes that turn into other shapes, charts worked
- * out from their figures, type fitted to a width, organic movement, hand-drawn strokes, things taken apart, processes, figures through time, and light. Each has a page in
+ * out from their figures, type fitted to a width, organic movement, hand-drawn strokes, things taken apart, processes, figures through time, light, code, conversation, a name on screen and a gallery of pictures. Each has a page in
  * designed/skills/ saying when to use it and how. Everything here is a function of the scene's `t`: nothing moves
  * by itself, so a frame drawn twice is the same frame.
  */
@@ -459,4 +459,114 @@ export const Sweep: React.FC<{ c: Colours; p: number; W: number; H: number; colo
       <div style={{ position: "absolute", left: -width + (W + width) * p, top: -H * 0.3, width, height: H * 1.6, transform: `rotate(${lean}deg)`, background: `linear-gradient(90deg, transparent, ${tone}, transparent)`, opacity: strength * Math.sin(Math.PI * p), mixBlendMode: c.dark ? "screen" : "soft-light", filter: `blur(${W * 0.02}px)` }} />
     </div>
   )
+}
+
+/* ---------- code on screen ---------- */
+
+const share = (p: number) => Math.max(0, Math.min(1, p))
+
+/** The first share `p` of a text, for anything typed: a command, a message, a search. */
+export function typed(text: string, p: number): string {
+  return Array.from(text).slice(0, Math.round(Array.from(text).length * share(p))).join("")
+}
+
+/**
+ * Lines of code typed one after another as `p` goes from 0 to 1, in the film's mono face: comments quiet, text in
+ * quotes in the accent, a caret where the typing is. `mark` names the lines (from 0) that matter: once typed they
+ * carry a bar in the accent and the others fall back. Put it on a `Panel` or straight on the ground.
+ */
+export const Code: React.FC<{ c: Colours; lines: string[]; p: number; size?: number; mark?: number[]; marked?: number; colour?: string }> = ({ c, lines, p, size = 40, mark = [], marked = 0, colour }) => {
+  const total = lines.reduce((sum, line) => sum + Array.from(line).length + 1, 0)
+  let budget = Math.round(total * share(p))
+  const ink = colour ?? c.text
+  return (
+    <div style={{ fontFamily: c.look.mono, fontSize: size, lineHeight: 1.6, color: ink, whiteSpace: "pre" }}>
+      {lines.map((line, n) => {
+        const letters = Array.from(line)
+        const shown = Math.max(0, Math.min(letters.length, budget))
+        const writing = budget > 0 && budget <= letters.length && p < 1
+        budget -= letters.length + 1
+        const text = letters.slice(0, shown).join("")
+        const comment = /^\s*(\/\/|#)/.test(line)
+        const lit = mark.includes(n)
+        return (
+          <div key={n} style={{ position: "relative", paddingLeft: size * 0.8, opacity: comment ? 0.55 : mark.length && !lit ? 1 - 0.55 * share(marked) : 1 }}>
+            {lit ? <div style={{ position: "absolute", left: 0, top: "12%", width: size * 0.2, height: "76%", borderRadius: size, background: c.accent, transform: `scaleY(${share(marked)})` }} /> : null}
+            {comment ? text : text.split(/("[^"]*"?|'[^']*'?)/).map((part, i) => (i % 2 ? <span key={i} style={{ color: c.accent }}>{part}</span> : part))}
+            {writing ? <span style={{ display: "inline-block", width: size * 0.5, height: size * 0.95, marginLeft: 2, verticalAlign: "text-bottom", background: c.accent }} /> : null}
+            {shown === 0 && !writing ? " " : null}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ---------- conversation ---------- */
+
+/**
+ * One message of a conversation, arriving from its own corner as `p` goes from 0 to 1: `side` "left" is the other
+ * person (a quiet surface), "right" is ours (the accent). Stack them in a column with a gap; give the column a width.
+ */
+export const Bubble: React.FC<{ c: Colours; p: number; side?: "left" | "right"; size?: number; children: React.ReactNode }> = ({ c, p, side = "left", size = 44, children }) => {
+  const ours = side === "right"
+  const eased = 1 - (1 - share(p)) ** 3
+  return (
+    <div style={{ display: "flex", justifyContent: ours ? "flex-end" : "flex-start" }}>
+      <div style={{ maxWidth: "80%", padding: `${size * 0.5}px ${size * 0.8}px`, borderRadius: size * 0.9, ...(ours ? { borderBottomRightRadius: size * 0.2 } : { borderBottomLeftRadius: size * 0.2 }), background: ours ? c.accent : c.card, color: ours ? c.bg : c.cardText, border: ours ? "none" : `2px solid ${c.line}`, fontFamily: c.look.text, fontSize: size, fontWeight: 500, lineHeight: 1.25, transformOrigin: ours ? "100% 100%" : "0% 100%", transform: `translateY(${(1 - eased) * size * 0.6}px) scale(${0.7 + 0.3 * eased})`, opacity: Math.min(1, share(p) * 3) }}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** Three dots that breathe while someone is writing: show it in a `Bubble` for the second before a reply. */
+export const Writing: React.FC<{ c: Colours; t: number; size?: number; colour?: string }> = ({ c, t, size = 44, colour }) => (
+  <span style={{ display: "inline-flex", gap: size * 0.22, alignItems: "center", height: size * 1.25 }}>
+    {[0, 1, 2].map((n) => (
+      <span key={n} style={{ width: size * 0.3, height: size * 0.3, borderRadius: "50%", background: colour ?? c.cardMuted, opacity: 0.35 + 0.65 * Math.max(0, Math.sin(t * 6 - n * 0.9)) }} />
+    ))}
+  </span>
+)
+
+/* ---------- a name on screen ---------- */
+
+/**
+ * A person's name and what they do, as a caption that belongs to a photograph or a quotation: a short bar in the
+ * accent draws down, the name rises beside it and the role follows. A person is never drawn: this, or their photo.
+ */
+export const NameStrip: React.FC<{ c: Colours; p: number; name: string; role?: string; left: number; top: number; size?: number; colour?: string }> = ({ c, p, name, role, left, top, size = 54, colour }) => {
+  const bar = 1 - (1 - share(p * 2)) ** 3
+  const first = 1 - (1 - share(p * 2 - 0.4)) ** 3
+  const second = 1 - (1 - share(p * 2 - 0.8)) ** 3
+  return (
+    <div style={{ position: "absolute", left, top, display: "flex", gap: size * 0.45 }}>
+      <div style={{ width: size * 0.16, borderRadius: size, background: c.accent, transform: `scaleY(${bar})`, transformOrigin: "50% 0%" }} />
+      <div>
+        <div style={{ overflow: "hidden" }}>
+          <div style={{ fontFamily: c.look.display, fontWeight: c.look.weight, letterSpacing: c.look.tracking, fontSize: size, lineHeight: 1.15, color: colour ?? c.text, transform: `translateY(${(1 - first) * 105}%)`, whiteSpace: "nowrap" }}>{name}</div>
+        </div>
+        {role ? (
+          <div style={{ overflow: "hidden" }}>
+            <div style={{ fontFamily: c.look.text, fontWeight: 500, fontSize: size * 0.56, lineHeight: 1.35, color: colour ?? c.muted, transform: `translateY(${(1 - second) * 105}%)`, whiteSpace: "nowrap" }}>{role}</div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+/* ---------- a gallery of pictures ---------- */
+
+/**
+ * Where each of `count` pictures stands in a row seen in depth, when picture `at` is in front (2.5 is half way from
+ * the third to the fourth): its sideways `x` from the middle (in picture widths), its `scale`, how `clear` it is
+ * (1 in front, fading behind) and its `order` for stacking. Move `at` and the row travels past.
+ */
+export function carousel(count: number, at: number, spacing = 0.78): { x: number; scale: number; clear: number; order: number }[] {
+  return Array.from({ length: count }, (_, n) => {
+    const away = n - at
+    const far = Math.abs(away)
+    return { x: Math.sign(away) * (1 - Math.exp(-far * 0.9)) * spacing * 1.9 + away * 0.06, scale: Math.max(0.5, 1 - 0.22 * Math.min(far, 2.2)), clear: Math.max(0, 1 - 0.34 * far), order: 100 - Math.round(far * 10) }
+  })
 }

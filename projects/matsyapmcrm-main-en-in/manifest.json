@@ -1,0 +1,82 @@
+{
+  "project": "matsyapmcrm-main-en-in",
+  "title": "Matsya PM + CRM: Assign It, Done",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "5ba9361a875ab22e9d6bbc2f700975468b4b9cbe7b0876a5e1c629a40c06ecb8",
+      "sha256": "a0c4f7a337df7d97ae1588d1476a7c7de581d4d3d1d71f43913f326c2d57165d",
+      "seconds": 2.091,
+      "cached": true,
+      "text": "Your task list isn't doing any work."
+    },
+    {
+      "scene": "s02",
+      "key": "13d12f42fd296a7b05c4d730431f9adf2cb6a7996a31f13938faafaf2e8e687e",
+      "sha256": "2aa3e89cb2a8c640731f683d8b2f328986f9e8e97dd1dc22cefde9f0229b3345",
+      "seconds": 6.592,
+      "cached": true,
+      "text": "Meet Matsya P M plus C R M: projects and sales pipeline, with an AI teammate called Broo."
+    },
+    {
+      "scene": "s03",
+      "key": "3aedbacf316bab98536ebffc9e4440a10b24ad77997c680b4d088885e21f292a",
+      "sha256": "6fd2966cb5b2c49017c92b8f74c86224608446f86c0c2ac275b55ef84ebf9e8b",
+      "seconds": 6.656,
+      "cached": true,
+      "text": "Create and prioritise tasks. Track every lead to close, plan your calendar, and log hours in timesheets."
+    },
+    {
+      "scene": "s04",
+      "key": "1643d62cd711875369bf21cbc90b4e9b7df2c87a8870f8167410ed749dc1af0d",
+      "sha256": "249e5e6680c7317929c095349a3d7dcd75d57ae3f44cb35798edc36aab1e7db4",
+      "seconds": 3.904,
+      "cached": true,
+      "text": "Workspaces, documents and decisions keep your team in one place."
+    },
+    {
+      "scene": "s05",
+      "key": "0ded2b44c7d0fc2078adef007a035f2cb432858721526e08b46440c47eea0b2c",
+      "sha256": "d125f848d917052789a2d164bb362f668814896d72ac8f7eff5c035c364a161f",
+      "seconds": 9.045,
+      "cached": true,
+      "text": "Now assign a task to Broo in plain words. It picks from over 50 skills, does the work, and posts the result on the task. You review and approve."
+    },
+    {
+      "scene": "s06",
+      "key": "3e2dbf1aa9cc78ef7733bed831a5bdc135eaec2f1c1e27fec83db2b07ad5712f",
+      "sha256": "887a3bfde0bace1abb5fbeeb9a8ff82d2bd34410de9e2ecb9509f92527df827c",
+      "seconds": 5.696,
+      "cached": true,
+      "text": "Stop managing tasks. Start completing them. Get started free at Matsya A I dot com."
+    }
+  ],
+  "clips": [],
+  "deliverables": [],
+  "captions": {
+    "cues": 9,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt"
+    ],
+    "timed_from_speech": 6
+  },
+  "mix": {
+    "key": "af534903ced1e23af35085c21abe94239bbd0bb4d688600c24fc3e55b2200c8e",
+    "sha256": "9165be27f0f9985c11b3bb76ae287a01ac0dc888f2ad156fc0de4bd46ff4e69a",
+    "cached": true,
+    "target_lufs": -14
+  },
+  "run": {
+    "started": "2026-12-04T18:43:24+00:00",
+    "pipeline": "0.1.0",
+    "commit": "c6a9d6b",
+    "stopped_after": "mix",
+    "cache_hits": 24,
+    "cache_misses": 0,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

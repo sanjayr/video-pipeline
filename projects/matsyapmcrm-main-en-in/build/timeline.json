@@ -1,0 +1,52 @@
+{
+  "fps": 30,
+  "duration": 38.8667,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 2.4,
+      "narration": "Your task list isn't doing any work.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 2.4,
+      "duration": 6.9,
+      "narration": "Meet Matsya PM plus CRM: projects and sales pipeline, with an AI teammate called BRU.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 9.3,
+      "duration": 6.9667,
+      "narration": "Create and prioritise tasks. Track every lead to close, plan your calendar, and log hours in timesheets.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s04",
+      "start": 16.2667,
+      "duration": 4.2333,
+      "narration": "Workspaces, documents and decisions keep your team in one place.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s05",
+      "start": 20.5,
+      "duration": 9.3667,
+      "narration": "Now assign a task to BRU in plain words. It picks from over 50 skills, does the work, and posts the result on the task. You review and approve.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s06",
+      "start": 29.8667,
+      "duration": 6.0,
+      "narration": "Stop managing tasks. Start completing them. Get started free at matsyaai.com.",
+      "on_screen_text": ""
+    }
+  ],
+  "end_card": {
+    "start": 35.8667,
+    "duration": 3
+  }
+}

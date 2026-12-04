@@ -1,6 +1,6 @@
 import React from "react"
 
-import { fitType, Label, Letters, tween, type SceneProps } from "../src/kit"
+import { Camera, fitType, Label, Letters, tween, type SceneProps } from "../src/kit"
 
 const LINES = ["Saturday.", "Ten o'clock.", "Free to join."]
 
@@ -30,7 +30,7 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
   const blockHeight = heights[from] + (heights[on] - heights[from]) * move
   const open = tween(t, [0.2, 0.8], [0, 1], "out")
   return (
-    <>
+    <Camera t={t} seconds={seconds} W={W} H={H} move="push" amount={0.04}>
       <div style={{ position: "absolute", left: 0, top: blockTop, width: W * open, height: blockHeight, background: c.accent }} />
       {LINES.map((line, n) => (
         <div key={line} style={{ position: "absolute", left: margin, top: tops[n], height: heights[n], display: "flex", alignItems: "center", fontFamily: c.look.display, fontWeight: 700, letterSpacing: "-0.045em", fontSize: sizes[n], lineHeight: 1, color: n === on && move > 0.5 ? c.bg : c.text }}>
@@ -40,6 +40,6 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
       <div style={{ position: "absolute", left: margin, top: top - (tall ? 90 : 70), opacity: tween(t, [0.3, 0.9], [0, 1]) }}>
         <Label c={c} size={tall ? 28 : 24}>Sample webinar</Label>
       </div>
-    </>
+    </Camera>
   )
 }

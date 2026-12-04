@@ -1,6 +1,6 @@
 import React from "react"
 
-import { alpha, between, countTo, drawn, Label, plot, Rise, tiles, tween, type SceneProps } from "../src/kit"
+import { alpha, between, Camera, countTo, drawn, Label, plot, Rise, tiles, tween, type SceneProps } from "../src/kit"
 
 const MONTHS = [12, 14, 13, 17, 21, 20, 26, 31, 30, 38, 44, 52]
 const SPEND = [38, 24, 16, 12, 10]
@@ -26,7 +26,7 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
   const tip = chart.at(reached)
   const blocks = tiles(SPEND, frame, 10)
   return (
-    <>
+    <Camera t={t} seconds={seconds} W={W} H={H} move="push" amount={0.04}>
       <div style={{ position: "absolute", left: head.left, top: head.top, fontFamily: c.look.display, fontWeight: c.look.weight, letterSpacing: c.look.tracking, fontSize: head.size, lineHeight: 1.1, color: c.text, whiteSpace: "nowrap" }}>
         <Rise p={between(t, 0.3, 4.3)}>
           Orders a month: <span style={{ color: c.accent, fontFamily: c.look.numeral }}>{countTo(MONTHS[reached], 1)}k</span>
@@ -56,6 +56,6 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
           </div>
         )
       })}
-    </>
+    </Camera>
   )
 }

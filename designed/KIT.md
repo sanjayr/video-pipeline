@@ -302,6 +302,10 @@ file. Do not reach for a technique the brief did not choose unless the scene pla
 | `flow.md` | A process as one line through its steps | `stations`, `link` (with `drawn`, `along`) |
 | `time.md` | A ranking that changes; a heat map of hours, days or months | `race`, `heat` |
 | `light.md` | A lit, printed surface: drifting light, one sweep, living grain | `Light`, `Sweep`, `Grain` |
+| `code.md` | A few lines of code typed, the line that matters marked | `Code`, `typed` |
+| `chat.md` | A question and its answer as messages arriving | `Bubble`, `Writing` |
+| `names.md` | A person quoted or introduced: their words large, their name a caption | `NameStrip` |
+| `gallery.md` | Several pictures in a row in depth, one in front at a time | `carousel` |
 | `maps.md`, `product.md`, `counts.md`, `photo.md` | Which part of the basic kit and which reference scene to use | see each page |
 
 A scene with no "Techniques" line is drawn with the basic kit alone.
@@ -388,7 +392,9 @@ node ../../check.mjs . sNN
 
 It draws six pictures into `_check/`: the wide and tall stages, each early, in the middle and near the end of
 the scene. It also measures them: a line starting `TOO EMPTY` names a picture where the frame holds almost nothing
-and says what to do. Every such line must be gone before the scene is finished. Then open each picture with Read
+and says what to do; a line starting `TOO STILL` names a second and a half in which nothing moves (a slow
+`Camera` push over the hold, the next entrance or a figure still counting clears it). Every such line must be gone
+before the scene is finished. Then open each picture with Read
 and judge them as a design director seeing the film for the first time:
 
 - For an advert: would this frame stop a thumb? Is the type large enough to read at arm's length on a phone, and is

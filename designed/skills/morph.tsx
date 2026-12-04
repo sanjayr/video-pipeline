@@ -1,6 +1,6 @@
 import React from "react"
 
-import { along, between, drawn, Rise, shape, shapeTo, tween, type SceneProps } from "../src/kit"
+import { along, between, Camera, drawn, Rise, shape, shapeTo, tween, type SceneProps } from "../src/kit"
 
 /**
  * TECHNIQUE SCENE "morph" (8 seconds): one filled shape that becomes the next thing.
@@ -32,7 +32,7 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
   const words = ["Made.", "Sent.", "Rated.", "Remembered."]
   const at = [0.2, 1.2, 3.1, 5.0]
   return (
-    <>
+    <Camera t={t} seconds={seconds} W={W} H={H} move="push" amount={0.04}>
       <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>
         <path d={track} fill="none" stroke={c.muted} strokeWidth={7} strokeLinecap="round" {...drawn(track, ride)} opacity={tween(t, [1.1, 1.7], [1, 0], "in")} />
         <g transform={t < 1.1 ? `translate(${rider.x - L.x},${rider.y - L.y})` : undefined} opacity={leave}>
@@ -46,6 +46,6 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
           </div>
         ))}
       </div>
-    </>
+    </Camera>
   )
 }

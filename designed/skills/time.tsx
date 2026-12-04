@@ -1,6 +1,6 @@
 import React from "react"
 
-import { alpha, between, heat, Label, Rise, tween, type SceneProps } from "../src/kit"
+import { alpha, between, Camera, heat, Label, Rise, tween, type SceneProps } from "../src/kit"
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 const HOURS = ["6", "8", "10", "12", "14", "16", "18", "20", "22"]
@@ -33,7 +33,7 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
   const point = tween(t, [4.2, 5.0], [0, 1], "inOut")
   const leave = tween(t, [seconds - 0.6, seconds - 0.15], [1, 0], "in")
   return (
-    <>
+    <Camera t={t} seconds={seconds} W={W} H={H} move="push" amount={0.04}>
       <div style={{ position: "absolute", left: head.left, top: head.top, fontFamily: c.look.display, fontWeight: c.look.weight, letterSpacing: c.look.tracking, fontSize: head.size, lineHeight: 1.1, color: c.text, whiteSpace: "nowrap" }}>
         <Rise p={between(t, 0.3, 4.3)}>When the orders come</Rise>
       </div>
@@ -62,6 +62,6 @@ export default function Scene({ t, seconds, tall, W, H, c }: SceneProps) {
       <div style={{ position: "absolute", left: head.left, top: head.top + head.size * 1.45, opacity: between(t, 1.0, seconds - 0.5) }}>
         <Label c={c} size={tall ? 26 : 24}>Sample week, orders every two hours</Label>
       </div>
-    </>
+    </Camera>
   )
 }

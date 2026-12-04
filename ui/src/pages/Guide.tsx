@@ -140,13 +140,13 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             <b>Craft:</b> beyond how a scene is drawn, the studio follows four rules of film-making by itself. The first scene is the hook: a first
             sentence of at most ten words, with its strongest picture on screen inside two seconds. Scenes are not all the same length: the hook
             and the ending are short, the scene that carries the proof is the longest. No two scenes in a row are drawn the same way. And every
-            video has music unless you choose "No music", with a sound effect on the moment inside a scene that deserves one.
+            video has music unless you choose "No music", with a sound effect on the moment inside a scene that deserves one. Every scene is also measured before you see it: a frame that is nearly empty, or a second and a half in which nothing moves, is sent back to be put right.
           </li>
           <li>
             <b>Techniques:</b> the studio decides by itself how each scene is best drawn, from what its script says. A scene with figures gets a
             chart worked out from those figures; places around the world get a map or a turning globe in real 3D; an offer, a date or a price is
             set in very large type; a thing that changes becomes one shape turning into the next; calm or flowing subjects get soft, living
-            movement; a classroom-style video is drawn by hand; what a thing is made of is shown as layers lifting apart; steps in order become one line through its stations; a pattern across hours, days or years becomes a grid from pale to strong or bars that pass one another; a subject about craft or warmth gets a softly lit, grained surface. Under each scene you see which techniques were chosen. To change the choice,
+            movement; a classroom-style video is drawn by hand; what a thing is made of is shown as layers lifting apart; steps in order become one line through its stations; a pattern across hours, days or years becomes a grid from pale to strong or bars that pass one another; a subject about craft or warmth gets a softly lit, grained surface; a few lines of code are typed on screen with the line that matters marked; a question and its answer arrive as messages; a person who is quoted gets their words set large with their name as a caption; and a range of products travels past as a gallery, one in front at a time. Under each scene you see which techniques were chosen. To change the choice,
             open <code>film/DIRECTION.md</code> in the video's folder, edit the line for that scene under <b>Techniques</b> and press{" "}
             <b>Redo</b>.
           </li>

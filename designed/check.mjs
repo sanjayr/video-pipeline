@@ -6,12 +6,14 @@
 // reason; the others are still drawn. Exit code 0 when every scene was drawn, 1 otherwise.
 // Each picture is also measured against the scene's first frame (the bare ground): a frame that is mostly empty, or a
 // scene that has left before its end, is reported as a line starting "TOO EMPTY", which the animator must put right.
+// The wide stage is also pictured small every 0.75 s: a second and a half with nothing moving is a line starting "TOO STILL".
+// Set CHECK_RHYTHM=1 to print how much of the frame moved across each gap (percent).
 
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { judge } from "./measure.mjs"
+import { judge, rhythm, stillness } from "./measure.mjs"
 import { bundleFolder, checked, oneLine } from "./render.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -66,6 +68,20 @@ async function main() {
             process.stdout.write(`drawn ${path.relative(film, file).replaceAll("\\", "/")}\n`)
             const wrong = measured ? judge(file, ground, shape, moment) : ""
             if (wrong) process.stdout.write(`TOO EMPTY ${scene} ${shape} stage, ${moment} picture: ${wrong}\n`)
+          }
+          // Movement: small pictures of the wide stage every 0.75 s, each compared with the one before. A scene that
+          // holds a frame for a second and a half is reported as a line starting "TOO STILL".
+          if (shape === "wide" && seconds >= 3) {
+            const shots = []
+            for (let at = 0.5; at <= seconds - 0.5 + 1e-6; at += 0.75) {
+              const file = path.join(out, `.motion-${scene}-${shots.length}.png`)
+              await renderStill({ serveUrl: folder, composition, inputProps: job, puppeteerInstance: browser, frame: Math.min(job.frames - 1, Math.round(at * 30)), output: file, overwrite: true, scale: 0.25, ...quiet })
+              shots.push({ at, file })
+            }
+            const still = stillness(shots)
+            if (still) process.stdout.write(`TOO STILL ${scene}: ${still}\n`)
+            if (process.env.CHECK_RHYTHM) process.stdout.write(`rhythm ${scene}: ${rhythm(shots).map((gap) => (gap.moved === null ? "?" : (gap.moved * 100).toFixed(1))).join(" ")}\n`)
+            for (const shot of shots) fs.rmSync(shot.file, { force: true })
           }
         } catch (error) {
           failed += 1
