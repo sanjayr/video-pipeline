@@ -1,0 +1,143 @@
+brand_kit: accompli
+budget:
+  inr: 20
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 9x16
+language: en-IN
+look: cinematic
+music:
+  file: assets/music-studio-calm.wav
+picture:
+  model: card
+  provider: dryrun
+product: accompliauditandcomplian
+pronunciation:
+  Accompli: Uh-com-plee
+  CA: C A
+  CFO: C F O
+  CSV: C S V
+  GST: G S T
+  GSTR-2B: G S T R 2 B
+  ITC: I T C
+  MCA: M C A
+scenes:
+- id: s01
+  narration: From raw trial balance to signed-off findings in minutes. Upload or sync, auto-map at a 95% rate, run rules, then review and sign off.
+  plan:
+    title: Trial Balance to Sign-Off
+    purpose: Hook the viewer with the promise and show the four-step MCA Audit flow.
+    progression: The headline appears first, then the four steps appear in order beneath it, with the figure 95% picked out as it is spoken.
+    camera_angle: Eye level
+    shot_type: Medium
+    composition: Headline centred in the upper half, four step labels stacked below.
+    movement: Slow push-in
+    prompt: A clean web dashboard on a soft mint background showing a four-step horizontal flow from upload to sign-off, teal accents, even bright light, flat editorial style, calm and precise, no people.
+    sound: Soft ambient pad with a quiet interface tick as each step appears.
+    transition: Straight cut to the closing scene.
+  visual:
+    design:
+      template: title
+      headline: Trial balance to signed-off findings
+      subline: MCA Audit in four steps, in minutes
+    prompt: The headline 'Raw trial balance to signed-off findings' appears first, with the subline 'In minutes, not days' fading in below. Then the four steps (Upload or sync, Auto-map, Run rules, Review and sign off) are named in order, and 95% is emphasised in the accent colour. The voice is calm, precise and steady.
+- id: s02
+  narration: Connect Tally, approve every write, and reconcile GST and bank lines in one flow. Start free with MCA Audit and connect Tally.
+  plan:
+    title: Connect Tally, Start Free
+    purpose: Show the connected workflow and close with a clear call to action.
+    progression: Tally, GST and bank reconciliation are named in turn, then the screen settles on the call to action with the Accompli name and tagline.
+    camera_angle: Eye level
+    shot_type: Close-up
+    composition: Headline centred, subline beneath, Accompli name and tagline at the bottom.
+    movement: Static, with a slight settle
+    prompt: A calm mint background with an interface showing Tally connected to a cloud workspace through a small connector, approval check marks, teal accents, soft even light, flat editorial style, no people.
+    lower_third: Accompli - Audit Software for Chartered Accountants
+    sound: A clear soft chord resolves the music, then a gentle fade-out.
+    transition: Gentle fade out to the end of the video.
+  visual:
+    design:
+      template: title
+      headline: Start free with Accompli
+      subline: Begin with MCA Audit. Connect Tally.
+    prompt: The line 'Start free' appears large, with the subline 'Begin with MCA Audit. Connect Tally.' below it. 'Start free' is emphasised in the accent colour and the Accompli name settles at the end. The voice is warm, confident and welcoming.
+schema_version: 1
+script:
+  overview:
+    objective: Show how Accompli takes audit, GST and bank reconciliation from manual drudgery to a single Tally-connected workflow, and get viewers to start free.
+    audience: Chartered accountants, CFOs, finance teams and compliance officers in India who work with Tally, aged roughly 28 to 55.
+    category: Explainer
+    platform: Vertical 9:16 for LinkedIn, Instagram and YouTube Shorts, with word-by-word captions.
+  creative:
+    concept: A calm, editorial problem-and-solution film that moves from raw trial balance to signed-off findings in four clear steps.
+    theme: 'Accuracy without the drudgery: the tool respects the accountant''s expertise and fits the Tally setup they already use.'
+    storytelling: 'Problem and solution: manual compliance effort first, then one connected workflow, then a clear invitation to start free.'
+    mood: Calm, precise, confident and professional.
+  messaging:
+    pain_points: Trial balances must be mapped to Schedule III by hand, GST data matched against purchase records, and bank lines matched against books, with little room for error.
+    key_message: Accompli takes you from raw trial balance to signed-off findings in minutes, connected two ways to Tally.
+    talking_points: 'MCA Audit in four steps: upload or sync, auto-map, run rules, review and sign off. 3-tier mapping (keywords, Tally groups, Claude AI) with 70+ rules and a 95% auto-map rate. Two-way Tally sync through the Connector, with approval for every write. GST Reconciliation of GSTR-2B against the purchase register to find ITC at risk. Bank Reconciliation of a CSV statement against the books so you post the missing entries.'
+    cta: Start free with MCA Audit and connect Tally.
+  story:
+    hook: From raw trial balance to signed-off findings in minutes.
+    beginning: The four-step MCA Audit flow appears at once, answering the manual effort accountants know too well.
+    middle: Auto-mapping at a 95% rate, then Tally connected both ways with every write approved, and GST and bank reconciliation in the same workflow.
+    climax: All of it comes together in one Tally-connected workflow.
+    ending: Start free with MCA Audit and connect Tally.
+    conclusion: Accompli handles the mapping and matching so the accountant keeps the judgement.
+  style:
+    video_style: 'Editorial: large, clean type on a plain light ground, with screen-style layouts of the real workflow added later.'
+    palette: 'Page #ECFDF5, accent #0D9488, text #134E4A, with supporting teals #0F766E, #5EEAD4 and #059669.'
+    lighting: Even, soft and bright, with no dramatic shadows; any later screen footage is lit like a clean product interface.
+    camera: 'Steady and unhurried: slow push-ins on interface views, no handheld movement.'
+    textures: Flat paper-like colour, thin rules and subtle card edges; no gradients or grain.
+    references: Editorial financial reports and clean SaaS product films.
+  audio:
+    genre: Calm minimal ambient
+    mood: Reassuring, focused and unhurried.
+    bpm: About 80
+    instruments: Soft piano, warm pad and a light pulse.
+    progression: Starts sparse under the hook, adds a gentle pulse through the steps, and resolves on a clear chord at the call to action.
+    ambience: Very light room tone; a quiet interface tick as each step appears.
+    transitions: A soft swell into the cut between the two scenes and a gentle fade-out at the end.
+  voiceover:
+    voice: Warm, clear female narrator
+    gender: Female
+    age: Middle-aged
+    accent: Indian English (en-IN)
+    delivery: Confident and professional, plain-spoken, never salesy.
+    pacing: Natural, with short sentences and brief pauses before key figures.
+  consistency:
+    characters: No characters; the film is carried by type and interface views.
+    products: Accompli shown as a clean web dashboard with the same teal accent throughout.
+    locations: No physical locations; flat colour grounds only.
+    props: None; only on-screen text and interface elements.
+    logos: Accompli wordmark with its tagline 'Audit Software for Chartered Accountants', placed consistently at the end.
+  editing:
+    cuts: Straight cuts between the two scenes.
+    pacing: Steady and even, one idea per beat, matched to the narration.
+    effects: Gentle fades and slides on text; no flashy effects.
+    overlays: Word-by-word captions with the spoken word highlighted in the accent colour.
+    typography: Bold geometric sans-serif headlines with clean humanist sans-serif body text.
+    continuity: The same colours, type and caption style in both scenes; the accent teal links the steps to the end card.
+  checklist:
+  - 'Continuity: the page colour #ECFDF5, accent #0D9488 and text #134E4A are the same in both scenes.'
+  - 'Continuity: the caption style and position do not change between scenes.'
+  - 'Audio: the narration is clear and sits above the music throughout.'
+  - 'Audio: the music stays calm and minimal and fades out cleanly at the end.'
+  - 'Branding: the Accompli name and tagline appear on the closing call to action.'
+  - 'Spelling: check the exact words Accompli, MCA Audit, Schedule III, GSTR-2B, Tally and 95%.'
+  - 'Spelling: the on-screen text matches the narration and has no typos.'
+  - 'Resolution: the file is full size 1080x1920 for 9:16, with captions inside the safe area.'
+sound_effects: true
+title: 'Accompli: Audit and Compliance, Done Right'
+version: 1
+voice:
+  model: bulbul:v4-flash
+  params:
+    speaker: simran_en_narration
+  provider: sarvam

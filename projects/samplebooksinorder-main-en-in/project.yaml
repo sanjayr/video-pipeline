@@ -1,0 +1,159 @@
+brand:
+  accent: '#4F6A93'
+  background: '#F4E8C1'
+  text: '#2E3548'
+budget:
+  inr: 0
+  usd: 0
+cut: main
+formats:
+- 16x9
+language: en-IN
+look: minimal
+picture:
+  model: card
+  provider: dryrun
+product: samplebooksinorder
+scenes:
+- id: s01
+  narration: Shop owner, are your accounts still on loose slips? Bring them into order, right on your phone.
+  plan:
+    camera_angle: eye level
+    composition: Headline large in the centre-left, smaller line below, open space around.
+    lower_third: Sample event
+    movement: slow push-in
+    progression: The question arrives slightly uneven, then its words give way to a neat, aligned promise.
+    prompt: An Indian small shop owner at a tidy neighbourhood shop counter sorting a scatter of loose paper slips beside a plain smartphone, bright soft even light, cream and calm blue tones, clean realistic commercial style, no text, no logos.
+    purpose: Make shop owners recognise the problem and see that a phone can help.
+    shot_type: medium
+    sound: A light rustle of paper slips followed by a soft swish.
+    title: The Loose Slips
+    transition: A straight cut on the word phone leads to the workshop name.
+  visual:
+    design:
+      headline: Accounts on loose slips?
+      subline: Bring order, on your phone
+      template: title
+      code: film/s01.tsx
+    prompt: Show the headline 'Accounts on loose slips?' very large, with 'slips' emphasised in the accent colour. Then bring in 'Bring order, on your phone' beneath it; the voice opens with a curious question and turns encouraging.
+- id: s02
+  narration: Join Books in Order, a free online workshop. Saturday, 12 December, at 10 am. Just one hour.
+  plan:
+    camera_angle: eye level
+    composition: Heading across the upper left, details stacked in aligned rows below.
+    lower_third: Sample event
+    movement: gentle drift downwards
+    progression: The workshop name lands first, then the details line up one by one beneath it.
+    prompt: An Indian small shop owner seated at a tidy shop counter, setting up a plain smartphone on a stand to join an online session, an account book neatly beside it, bright soft light, cream and calm blue tones, clean realistic commercial style, no text, no logos.
+    purpose: Tell the viewer the workshop's name, date, time and length.
+    shot_type: wide
+    sound: Soft ticks as each detail settles into place.
+    title: The Workshop Details
+    transition: A straight cut after one hour moves to what the viewer will learn.
+  visual:
+    design:
+      heading: Books in Order
+      items:
+      - Free online workshop
+      - Saturday, 12 December 2026
+      - 10 am
+      - One hour
+      template: bullets
+      code: film/s02.tsx
+    prompt: Set 'Books in Order' as a large heading, then reveal 'Free online workshop', 'Saturday, 12 December 2026', '10 am' and 'One hour' in turn. Emphasise the date and time, with a clear and upbeat voice.
+- id: s03
+  narration: Learn to keep your accounts on a phone. It's free, but seats are limited to 100. Register today!
+  plan:
+    camera_angle: eye level
+    composition: Call to action centred and very large, seat limit and date directly below.
+    lower_third: Sample event
+    movement: slow push-in that comes to rest
+    progression: The benefit appears, the seat limit follows, and the call to register settles large and stays.
+    prompt: Close-up of an Indian small shop owner's hands holding a plain smartphone over a neat account book on a tidy shop counter, the owner smiling softly in the background, bright soft light, cream and calm blue tones, clean realistic commercial style, no text, no logos.
+    purpose: Show the benefit and the limit on seats, and prompt registration.
+    shot_type: close-up
+    sound: A gentle chime as the call to register lands.
+    title: Register Today
+    transition: The video ends holding the call to register as the music resolves.
+  visual:
+    design:
+      headline: Register today
+      subline: Free. Only 100 seats. 12 December, 10 am
+      template: title
+      code: film/s03.tsx
+    prompt: Show 'Register today' as the dominant headline, with 'Free. Only 100 seats.' beneath and 100 emphasised. Keep 'Books in Order, 12 December, 10 am' visible as the voice rises warmly and confidently on the last two words.
+schema_version: 1
+script:
+  audio:
+    ambience: None, so that the voice stays clear.
+    bpm: '100'
+    genre: Light acoustic pop.
+    instruments: Plucked strings, soft keys, light percussion and warm bass.
+    mood: Upbeat, friendly and hopeful.
+    progression: Starts sparse, adds percussion when the workshop is named and resolves on the call to register.
+    transitions: Soft swishes between scenes and one gentle chime on the final call.
+  checklist:
+  - 'Spelling: check the exact words Books in Order, Saturday 12 December 2026, 10 am, 100 seats, Register today and Sample event.'
+  - 'Audio: the female voice is clear above the music and says 10 am and 100 correctly.'
+  - 'Branding: the background is #F4E8C1, the accent #4F6A93 and the text #2E3548 in every scene.'
+  - 'Continuity: the workshop name, date and time agree between voice and screen.'
+  - 'Continuity: the words free and online appear before the final call to register.'
+  - 'Resolution: the export is 16:9 at 1920x1080 with all text sharp and inside the frame.'
+  - 'Branding: the Sample event strip is readable and does not cover any headline.'
+  consistency:
+    characters: No on-screen characters in the designed video; any later footage uses the same Indian shop owner throughout.
+    locations: A small, tidy neighbourhood shop for any later footage.
+    logos: No logo is supplied, so the workshop name Books in Order is set in type.
+    products: A plain smartphone with no visible brand.
+    props: Loose paper slips, an account book and a smartphone for any later footage.
+  creative:
+    concept: Accounts move from loose and scattered to neat and in order, shown through large type that settles into clean lines.
+    mood: Warm, confident and encouraging.
+    storytelling: A direct question, then the workshop details, then what you learn and a clear call to register.
+    theme: Order for the shop's books, within reach on a phone.
+  editing:
+    continuity: The same colours, ruled lines and alignment carry through all three scenes.
+    cuts: Straight cuts between scenes.
+    effects: Words slide and settle into aligned rows; no flashy effects.
+    overlays: A small Sample event strip along the bottom of the frame.
+    pacing: Three even scenes of about seven seconds, timed to the voice.
+    typography: Large, bold sans-serif headlines with clear smaller lines in dark slate and blue accents.
+  messaging:
+    cta: Register today.
+    key_message: In one free hour online, you can learn to keep your accounts on your phone.
+    pain_points: Shop accounts can be scattered and hard to keep in order.
+    talking_points: Free online workshop; Saturday 12 December 2026 at 10 am; one hour; accounts on a phone; seats limited to 100.
+  overview:
+    audience: Small shop owners who want to keep their accounts on a phone.
+    category: Event advert for a free online workshop.
+    objective: Get small shop owners to register for the free online workshop Books in Order. This is a sample event.
+    platform: A 16:9 video for widescreen online viewing.
+  story:
+    beginning: The question is paired with the promise of order on a phone.
+    climax: The viewer hears what they will learn and that seats are limited to 100.
+    conclusion: The call to register stays on screen with the workshop name, date and time.
+    ending: The viewer is asked to register today.
+    hook: A question to shop owners about accounts on loose slips.
+    middle: The workshop is named, with its date, time and length.
+  style:
+    camera: Slow, gentle push-ins with smooth moves between shots.
+    lighting: Bright, soft and even.
+    palette: 'Soft cream background #F4E8C1, calm blue accent #4F6A93 and dark slate text #2E3548.'
+    references: Modern editorial typography and the orderly lines of an account book.
+    textures: Flat, clean surfaces with a faint paper feel and ruled ledger lines.
+    video_style: Type-led animated advert with very large headlines and clean motion.
+  voiceover:
+    accent: Indian English (en-IN).
+    age: Young to middle-aged adult.
+    delivery: Friendly and encouraging, with a lift on the call to register.
+    gender: Female.
+    pacing: Moderate and unhurried, in short sentences.
+    voice: Clear, warm narrator.
+sound_effects: true
+title: Books in Order
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+  provider: kokoro

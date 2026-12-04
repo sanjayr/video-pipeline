@@ -88,7 +88,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
   const paid = provider !== "dryrun" && !imageFirst
   const seconds = made.seconds ?? Math.max(spokenSeconds(scene.narration), scene.min_duration ?? 0)
   const price = state!.options.prices.fal[draft.picture.model]
-  const cost = imageFirst ? "free (counts against Flow's daily allowance)" : paid && price != null ? `about $${(price * seconds).toFixed(2)}` : paid ? "paid" : "free"
+  const cost = imageFirst ? "no charge (a clip uses Flow credits, an image none)" : paid && price != null ? `about $${(price * seconds).toFixed(2)}` : paid ? "paid" : "free"
   const direction = DIRECTION_FIELDS.filter(([key]) => scene.direction?.[key]?.trim())
 
   const select = (id: string) => {
@@ -187,7 +187,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
           <ImageIcon className="mt-0.5 size-4 shrink-0" />
           <span>
             This video uses Google Flow: each scene first gets an image, you approve the one you like, and it is then turned into the scene's clip. Flow works in
-            your own browser, so keep the Chrome window with flow.google.com open, signed in and visible on screen while it runs (not minimised or covered).
+            a Chrome window of its own, separate from your everyday Chrome: keep that window open, signed in to Google, with a Flow project open while it runs.
           </span>
         </p>
       )}
@@ -302,7 +302,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                   />
                 </label>
                 <p className="min-w-0 flex-1 basis-48 text-[0.82rem] text-muted-foreground">
-                  {unsaved ? "Your changes are saved first. " : ""}One image takes about a minute and counts against Flow's daily allowance. Every image is kept. An
+                  {unsaved ? "Your changes are saved first. " : ""}One image takes about a minute and uses no Flow credits. Every image is kept. An
                   image you made yourself in Flow can be used instead.
                 </p>
               </div>

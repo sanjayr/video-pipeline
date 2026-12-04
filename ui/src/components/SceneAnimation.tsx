@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, ChevronLeft, ChevronRight, Clapperboard, ImagePlus, LoaderCircle, Lock, LockOpen, PencilLine, RotateCcw, Sparkles, Trash2, Upload, X } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, Clapperboard, ImagePlus, LoaderCircle, Lock, LockOpen, PencilLine, RotateCcw, Sparkles, Trash2, TriangleAlert, Upload, Wand2, X } from "lucide-react"
 
 import { Field, Pick } from "@/components/fields"
 import { tone } from "@/components/shared"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import type { Job, Project, Scene } from "@/lib/api"
+import { api, type Job, type Project, type Scene } from "@/lib/api"
 import { spokenSeconds } from "@/lib/project"
 import { cn } from "@/lib/utils"
 
@@ -14,11 +14,11 @@ type Maker = "claude" | "flow" | "veo"
 /** What a scene's picture comes from: one of the makers, or a clip the owner made elsewhere and uploaded. */
 type From = Maker | "own"
 const MAKERS: [Maker, string][] = [
-  ["claude", "Animation, written by Claude"],
+  ["claude", "Animation, written by the studio"],
   ["flow", "Footage from Google Flow"],
   ["veo", "Footage from Google Veo"],
 ]
-const NAMES = { claude: "Claude Code", flow: "Google Flow", veo: "Google Veo", own: "Your own clip" }
+const NAMES = { claude: "Knobly Studio", flow: "Google Flow", veo: "Google Veo", own: "Your own clip" }
 const isPicture = (file?: string) => /\.(png|jpe?g|webp)$/i.test(file ?? "")
 
 /** The colours of the film itself; the same in the light and the dark theme, as a strip of film would be. */
@@ -92,6 +92,32 @@ export function SceneAnimation({
   const strip = useRef<HTMLDivElement>(null)
   /** The scene an own clip is being added to right now. */
   const [adding, setAdding] = useState<string | null>(null)
+  /**
+   * How far along each animated scene's small clip is. A studio set up from the repository has none of them and
+   * draws them one by one, most of a minute each: until one is there its frame says so, never a broken picture.
+   */
+  const [drawn, setDrawn] = useState<Record<string, Record<string, { clip: string; still: boolean }>>>({})
+  /** The animation techniques the studio chose for each scene, by name. */
+  const [techniques, setTechniques] = useState<Record<string, string[]>>({})
+  const drawing = Object.values(drawn).some((shapes) => Object.values(shapes).some((shape) => shape.clip === "drawing"))
+  useEffect(() => {
+    let live = true
+    const ask = () =>
+      api
+        .previews(name, tall)
+        .then((answer) => {
+          if (!live) return
+          setDrawn(answer.scenes ?? {})
+          setTechniques(answer.techniques ?? {})
+        })
+        .catch(() => undefined)
+    void ask()
+    const again = drawing ? window.setInterval(ask, 6000) : undefined
+    return () => {
+      live = false
+      window.clearInterval(again)
+    }
+  }, [name, stamp, tall, drawing])
 
   const makerOf = (scene: Scene): From => (scene.made_with === "flow" || scene.made_with === "veo" || scene.made_with === "own" ? scene.made_with : "claude")
   const clipOf = (scene: Scene) => (makerOf(scene) === "claude" ? scene.visual.design?.code : scene.visual.file)
@@ -111,6 +137,8 @@ export function SceneAnimation({
       (sitting.includes(scene.id) && !job.log.some((line) => new RegExp(`^animate\\s+${scene.id}\\s+ready to watch`).test(line))) ||
       (current === "all" && makerOf(scene) === "claude" && !clipOf(scene)) ||
       (current === "redo" && redoable.includes(scene) && !logged))
+  /** What is known about an animated scene's clip in one shape; nothing yet, or footage, counts as there. */
+  const drawnOf = (scene: Scene, shape: "wide" | "tall") => (makerOf(scene) === "claude" ? drawn[scene.id]?.[shape] : undefined) ?? { clip: "ready", still: true }
   const hasTall = project.formats.some((format) => format !== "16x9" && format !== "1x1")
   /** A still picture of a scene's clip: shown in the film strip and before the player starts. */
   const posterOf = (scene: Scene, shape: "wide" | "tall") => `/poster/${name}/${scene.id}-${makerOf(scene) === "claude" ? shape : "footage"}.jpg?v=${stamp}`
@@ -173,6 +201,7 @@ export function SceneAnimation({
   )
   const clip = clipOf(scene)
   const live = liveOf(scene)
+  const shown = drawnOf(scene, tall ? "tall" : "wide")
   const number = project.scenes.indexOf(scene) + 1
   const words = prompts[scene.id] ?? scene.plan?.prompt ?? scene.visual.prompt ?? ""
   const finals = scenes.filter((item) => item.final).length
@@ -200,8 +229,8 @@ export function SceneAnimation({
         )}
         <p className="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
           {videoMaker === "claude"
-            ? (looks.find(([look]) => look === project.look)?.[2] ?? "Claude Code writes an animation for each scene.") + " About five minutes a scene, with a design review."
-            : `${NAMES[videoMaker]} makes footage for each scene in your own Chrome. Keep the Flow tab visible while a scene is being made.`}
+            ? (looks.find(([look]) => look === project.look)?.[2] ?? "The studio writes an animation for each scene.") + " About five minutes a scene, with a design review."
+            : `${NAMES[videoMaker]} makes footage for each scene in Flow's own Chrome window. Keep that window open while a scene is being made.`}
         </p>
         {waiting.length > 1 && (
           <Button variant="outline" disabled={busy} onClick={() => start("all", "")}>
@@ -246,8 +275,13 @@ export function SceneAnimation({
                       chosen && "ring-primary",
                     )}
                   >
-                    {made ? (
-                      <img key={`${item.id}-${makerOf(item)}-${stamp}`} alt="" loading="lazy" src={posterOf(item, "wide")} className="size-full object-cover" />
+                    {made && drawnOf(item, "wide").still ? (
+                      <img key={`${item.id}-${makerOf(item)}-${stamp}-${drawnOf(item, "wide").clip}`} alt="" loading="lazy" src={posterOf(item, "wide")} className="size-full object-cover" />
+                    ) : made ? (
+                      <span className="flex flex-col items-center gap-1.5 px-3 text-center text-xs text-white/55" title={drawnOf(item, "wide").clip === "drawing" ? undefined : drawnOf(item, "wide").clip}>
+                        {drawnOf(item, "wide").clip === "drawing" ? <LoaderCircle className="size-5 animate-spin" /> : <TriangleAlert className="size-5" />}
+                        {drawnOf(item, "wide").clip === "drawing" ? "Drawing the picture…" : "Picture could not be drawn"}
+                      </span>
                     ) : (
                       <span className="flex flex-col items-center gap-1.5 text-xs text-white/55">
                         {liveOf(item) ? <LoaderCircle className="size-5 animate-spin" /> : <Clapperboard className="size-5" />}
@@ -283,9 +317,19 @@ export function SceneAnimation({
         <div className={cn("grid place-items-center bg-media", tall && !footage ? "h-[30rem]" : "aspect-video")}>
           {clip && picture ? (
             <img alt="" src={sourceOf(scene, "wide")} className="size-full object-contain" />
+          ) : clip && shown.clip !== "ready" ? (
+            <div className="relative grid size-full place-items-center">
+              {shown.still && <img alt="" src={posterOf(scene, tall ? "tall" : "wide")} className="absolute inset-0 size-full object-contain opacity-40" />}
+              <span className="relative flex max-w-md flex-col items-center gap-2 px-6 py-16 text-center text-sm text-media-foreground">
+                {shown.clip === "drawing" ? <LoaderCircle className="size-8 animate-spin opacity-80" /> : <TriangleAlert className="size-8 opacity-80" />}
+                {shown.clip === "drawing"
+                  ? "This scene's clip is being drawn on this computer, one scene at a time. It plays here by itself when it is ready."
+                  : `This scene's clip could not be drawn. ${shown.clip}`}
+              </span>
+            </div>
           ) : clip ? (
             <video
-              key={`${scene.id}-${from}-${scene.visual.file ?? ""}-${tall}-${stamp}`}
+              key={`${scene.id}-${from}-${scene.visual.file ?? ""}-${tall}-${stamp}-${shown.clip}`}
               controls
               loop
               muted
@@ -445,6 +489,16 @@ export function SceneAnimation({
                 </>
               )}
             </div>
+          )}
+
+          {!footage && (techniques[scene.id]?.length ?? 0) > 0 && (
+            <p className="flex items-start gap-2 text-sm text-muted-foreground">
+              <Wand2 className="mt-0.5 size-4 shrink-0 text-brand" />
+              <span>
+                {clip ? "Techniques chosen for this scene: " : "The studio will use: "}
+                <span className="text-foreground">{techniques[scene.id].join(", ")}</span>
+              </span>
+            </p>
           )}
 
           {!footage && !scene.final && !changing && (

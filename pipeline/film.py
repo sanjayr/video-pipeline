@@ -20,6 +20,7 @@ from pathlib import Path
 
 import yaml
 
+from . import skills
 from .settings import ROOT, cache_dir, load_settings
 from .writer import CHARS_PER_SECOND, PLAN, WriterError
 
@@ -119,9 +120,21 @@ animated in code, one scene at a time, by a motion designer who sees only one sc
 the page that makes separate scenes one film. Reply with the direction only, as plain Markdown with exactly these
 headings, each followed by two to five short lines. No preamble, no code. Do not use any tools.
 
+First decide the film's kind, because the two are directed differently:
+- An EXPLAINER tells how something works or what the figures are (a product, a process, a market, a report). It is
+  one object transforming, with the real thing drawn large: screens, charts, maps, diagrams.
+- An ADVERT asks a person to do something (register, join, book, buy, visit, apply) and speaks to them as "you": a
+  webinar, a course, an event, an offer, a school, a sale. It is led by very large type and real offer details, one
+  full-frame composition for each beat. It never draws people (a person is a photograph or their name in type),
+  never charts a feeling, and never invents a diagram, a mock screen or a calendar to fill a scene. Its motif may be
+  a colour block or a way of setting type rather than an object: say so plainly instead of forcing a dot through it.
+  Its last scene is the call to action, which stays on screen.
+
 ## Concept
-The whole film in one line: a single visual idea that carries from the first frame to the last (for example: "a
-dot becomes the button that is pressed, then the tip of every chart, then the pin on the map").
+Begin with the line "Kind: explainer" or "Kind: advert". Then the whole film in one line: a single visual idea that
+carries from the first frame to the last (for an explainer: "a dot becomes the button that is pressed, then the tip
+of every chart, then the pin on the map"; for an advert: "the parent's worry set huge in navy, answered scene by
+scene in coral, ending on the price").
 
 ## The motif
 The one object that is on screen in every scene and turns into the next thing instead of being replaced. It must
@@ -135,6 +148,18 @@ about (the production line with its carriers and the one empty place; the three 
 chart of the figures; the dotted world map with arcs). It fills at least half the frame. Name the kind of picture:
 a product screen, a diagram of a thing, a line chart, a bar chart, a ring of shares, a grid of counted dots, a
 world map, a street map. A scene that has a number gets a chart of it; a scene with a place gets a map.
+For an advert, instead: one line for each scene id naming its full-frame composition: which word or figure is set
+huge, what the ground is (page colour, a flood of the accent, a photograph), and which real offer detail appears
+(the date block, the time, the price with the later price struck through, the button). If a scene is about a named
+person, say that it needs their photograph and that without one their name is set large in type.
+
+## Techniques
+One line for each scene id, in the form "- s01: charts, morph": one or two technique ids from the list below, the
+ones that will draw what that scene builds best. Choose from what the scene is about, not for variety: a scene
+with figures gets `charts`, places on the Earth get `maps` or `space`, the motif changing into another object
+gets `morph`, an advert's offer gets `type`. Use only ids from the list, only ones that suit this film's kind,
+and give `space` to at most one scene in three. Use `sketch` for every scene or for none.
+{techniques}
 
 ## Type
 How the film's faces are used: what is set large, what small, what is in capitals, and the one kind of word that
@@ -188,7 +213,7 @@ def direction(project_dir: Path, data: dict, brand: dict, ask=None, say=print) -
     try:
         say("animate   --   writing the film's direction, once (about half a minute)")
         text = (ask or writer._ask_claude)(DIRECTION.format(
-            look=LOOKS[look][0], look_note=LOOKS[look][1], title=data["title"], plan="\n".join(notes), scenes="\n".join(scenes),
+            look=LOOKS[look][0], look_note=LOOKS[look][1], techniques=skills.listing(), title=data["title"], plan="\n".join(notes), scenes="\n".join(scenes),
             **{key: brand[key] for key in ("background", "accent", "text")})).strip()
     except WriterError as error:
         say(f"animate   --   the film's direction could not be written ({str(error)[:100]}); animating without it")
@@ -302,6 +327,10 @@ def brief(data: dict, brand: dict, planned: dict, pictures: list) -> str:
         backdrop = scene["visual"].get("backdrop") or scene["visual"].get("still")
         if backdrop:
             lines.append(f"- Backdrop picture: `{Path(backdrop).name}`. Fill the frame with it (`Backdrop`) and set the type over it.")
+        techniques = (data.get("_techniques") or {}).get(scene["id"])
+        if techniques:
+            lines.append("- Techniques chosen for this scene (read each page, and the finished scene it names, before writing): "
+                         + ", ".join(f"`skills/{one}.md`" for one in techniques))
         beats = (data.get("_beats") or {}).get(scene["id"])
         if beats:
             lines.append("- The music's beats fall at (seconds): " + " ".join(f"{beat:.2f}" for beat in beats))
@@ -324,12 +353,14 @@ Start by reading KIT.md (the rules and the tools) and BRIEF.md (the video and ev
 least two of the finished scenes in examples/ that KIT.md lists under "The reference scenes": the one nearest to
 what this scene shows, and one other. They are the standard this scene is judged against: how it is built, how much
 happens in it, how one thing turns into the next. Take their method, not their subjects, words or layouts. Then
-read the other sNN.tsx files in this folder, if there are any, so this scene matches them.
+read the technique pages BRIEF.md names for this scene (in skills/), each with the finished scene it points to:
+they are the tools chosen for it. Then read the other sNN.tsx files in this folder, if there are any, so this
+scene matches them.
 
 {work}
 
 Then check it exactly as KIT.md says: run `{check} . {scene}`, open the six pictures in _check/ with Read, and fix
-what is wrong (two rounds of fixes at most). Work only inside this folder. Do not create any file other than
+what is wrong (two rounds of fixes at most; no line starting TOO EMPTY may remain). Work only inside this folder. Do not create any file other than
 {scene}.tsx and, if several scenes need the same piece, shared.tsx. Do not change other scenes or the examples.
 
 When the scene is right, reply with one line saying what the scene shows."""
@@ -401,7 +432,9 @@ TASK_ALL = """You are the motion designer of a short marketing video. Animate th
 Start by reading KIT.md (the rules and the tools) and BRIEF.md (the video and every scene). Then read, in full, at
 least two of the finished scenes in examples/ that KIT.md lists under "The reference scenes". They are the standard
 every scene is judged against: how it is built, how much happens in it, how one thing turns into the next. Take
-their method, not their subjects, words or layouts. Read them once; they serve for all the scenes. Then read the
+their method, not their subjects, words or layouts. Read them once; they serve for all the scenes. Before each
+scene, read the technique pages BRIEF.md names for it (in skills/), each with the finished scene it points to: they
+are the tools chosen for that scene. Then read the
 other sNN.tsx files in this folder that are already animated, if there are any, so the new scenes match them.
 
 Each file named above holds an empty placeholder for now: replace it. Make each a scene a viewer remembers: build
@@ -411,7 +444,7 @@ decide and write as the comment at the top of each file, as the examples do: the
 shot, and how the scene ends on it. Put a piece that several scenes need in shared.tsx.
 
 Work one scene at a time: write it, check it exactly as KIT.md says (run `{check} . sNN`, open its six pictures in
-_check/ with Read), fix what is wrong (one round of fixes at most), then go on to the next. Finish every scene: a
+_check/ with Read), fix what is wrong (two rounds of fixes at most; no line starting TOO EMPTY may remain), then go on to the next. Finish every scene: a
 plain finished scene is worth more than a missing one. Work only inside this folder. Do not create any file other
 than the scenes named above and shared.tsx. Do not change other scenes or the examples.
 
@@ -423,7 +456,7 @@ def run_agent(prompt: str, cwd: Path, say, model: str, minutes: int) -> str:
     Says what it is doing as it goes; returns its last words."""
     claude = shutil.which("claude")
     if not claude:
-        raise WriterError("Claude Code is not installed on this computer.")
+        raise WriterError("The writer is not installed on this computer.")
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}  # run as a fresh session
     process = subprocess.Popen(
         [claude, "-p", "--model", model, "--permission-mode", "acceptEdits", "--output-format", "stream-json", "--verbose",
@@ -449,22 +482,22 @@ def run_agent(prompt: str, cwd: Path, say, model: str, minutes: int) -> str:
                     if block.get("type") == "tool_use":
                         given = block.get("input", {})
                         what = Path(str(given.get("file_path") or given.get("pattern") or "")).name or str(given.get("command", ""))[:60]
-                        say(f"claude    {block.get('name', '').lower():5} {what}")
+                        say(f"animator  {block.get('name', '').lower():5} {what}")
             elif event.get("type") == "result":
                 last, cost = str(event.get("result") or ""), event.get("total_cost_usd")
                 if event.get("is_error"):
-                    raise WriterError("Claude Code stopped with an error: " + last[-300:])
+                    raise WriterError("The writer stopped with an error: " + last[-300:])
         process.wait()
     finally:
         timer.cancel()
         if process.poll() is None:
             process.kill()
     if late:
-        raise WriterError(f"Claude Code took longer than {minutes} minutes and was stopped.")
+        raise WriterError(f"The writer took longer than {minutes} minutes and was stopped.")
     if cost is None and process.returncode != 0:
-        raise WriterError("Claude Code did not finish: " + ("".join(errors).strip()[-300:] or "no reason given"))
+        raise WriterError("The writer did not finish: " + ("".join(errors).strip()[-300:] or "no reason given"))
     if cost is not None:
-        say(f"claude    done  (worth about ${cost:.2f} of Claude usage)")
+        say(f"animator  done  (worth about ${cost:.2f} of usage)")
     return last.strip()
 
 
@@ -552,9 +585,11 @@ def animate(project_dir: Path, scene_id: str, note: str = "", say=print, agent=r
     give_examples(work)
     pictures = sorted(p.name for p in (work / "public").iterdir()) if (work / "public").is_dir() else []
     planned = {s["id"]: about["planned"].get(s["id"]) or planned_seconds(project_dir, s) for s in data["scenes"]}
+    skills.give(work)
+    directed = direction(project_dir, data, brand, say=say) if agent is run_agent else ""
+    techniques = skills.chosen(directed, data) if look_of(project_dir, data) else {}  # a film in the earlier style keeps its ways
     _put(work / "BRIEF.md", brief({**data, "_look": look_of(project_dir, data), "_voice": voice_times(project_dir, data),
-                                   "_beats": beat_times(project_dir, data),
-                                   "_direction": direction(project_dir, data, brand, say=say) if agent is run_agent else ""},
+                                   "_beats": beat_times(project_dir, data), "_direction": directed, "_techniques": techniques},
                                   brand, planned, pictures))
     # The second pair of eyes: only for a real run in a film that has a look, and never when the owner asked for one change.
     if reviewer is None and agent is run_agent and settings["film"].get("review") and look_of(project_dir, data) and not note.strip():
@@ -573,13 +608,13 @@ def animate(project_dir: Path, scene_id: str, note: str = "", say=print, agent=r
     model, minutes = settings["film"]["model"], settings["film"]["minutes"]
     written = work / f"{scene_id}.tsx"
     try:
-        say(f"animate   {scene_id}  Claude Code is {'changing' if note.strip() else 'writing'} the scene ({seconds} s)")
+        say(f"animate   {scene_id}  the writer is {'changing' if note.strip() else 'writing'} the scene ({seconds} s)")
         work_text = (CHANGE.format(scene=scene_id, note=note.strip()) if note.strip()
                      else FIRST.format(scene=scene_id, seconds=seconds))
         said = agent(TASK.format(scene=scene_id, work=work_text, check=CHECK), work, say, model, minutes)
         problem = "it wrote no scene" if not written.is_file() else check(work, scene_id)
         if problem and written.is_file():
-            say(f"animate   {scene_id}  the scene could not be drawn; asking Claude Code to fix it")
+            say(f"animate   {scene_id}  the scene could not be drawn; asking the writer to fix it")
             agent(TASK.format(scene=scene_id, work=REPAIR.format(scene=scene_id, error=problem), check=CHECK),
                   work, say, model, minutes)
             problem = check(work, scene_id)
@@ -594,7 +629,7 @@ def animate(project_dir: Path, scene_id: str, note: str = "", say=print, agent=r
                 notes = "PASS"
                 say(f"animate   {scene_id}  the design review could not run ({str(error)[:120]}); keeping the scene")
             if notes and not notes.upper().startswith("PASS"):
-                say(f"animate   {scene_id}  the review asked for changes; Claude Code is making them")
+                say(f"animate   {scene_id}  the review asked for changes; the writer is making them")
                 try:
                     agent(TASK.format(scene=scene_id, work=DIRECTED.format(scene=scene_id, note=notes[:3000], seconds=seconds),
                                       check=CHECK), work, say, model, minutes)
@@ -664,9 +699,11 @@ def animate_all(project_dir: Path, scene_ids: list, say=print, agent=run_agent) 
     give_examples(work)
     pictures = sorted(p.name for p in (work / "public").iterdir()) if (work / "public").is_dir() else []
     planned = {s["id"]: about["planned"].get(s["id"]) or planned_seconds(project_dir, s) for s in data["scenes"]}
+    skills.give(work)
+    directed = direction(project_dir, data, brand, say=say) if agent is run_agent else ""
+    techniques = skills.chosen(directed, data) if look_of(project_dir, data) else {}  # a film in the earlier style keeps its ways
     _put(work / "BRIEF.md", brief({**data, "_look": look_of(project_dir, data), "_voice": voice_times(project_dir, data),
-                                   "_beats": beat_times(project_dir, data),
-                                   "_direction": direction(project_dir, data, brand, say=say) if agent is run_agent else ""},
+                                   "_beats": beat_times(project_dir, data), "_direction": directed, "_techniques": techniques},
                                   brand, planned, pictures))
     shutil.rmtree(work / "_check", ignore_errors=True)
 
@@ -683,7 +720,7 @@ def animate_all(project_dir: Path, scene_ids: list, say=print, agent=run_agent) 
     model, minutes = settings["film"]["model"], settings["film"]["minutes"]
     made, failed, placed = {}, {}, False
     try:
-        say(f"animate   --   Claude Code is writing {len(scene_ids)} scenes in one sitting: {', '.join(scene_ids)}")
+        say(f"animate   --   the writer is writing {len(scene_ids)} scenes in one sitting: {', '.join(scene_ids)}")
         listed = "\n".join(f"- {one}.tsx lasts {about['planned'][one]} seconds" for one in scene_ids)
         try:
             agent(TASK_ALL.format(scenes=listed, check=CHECK), work, say, model, min(minutes * len(scene_ids), 15 + 8 * len(scene_ids)))
@@ -696,7 +733,7 @@ def animate_all(project_dir: Path, scene_ids: list, say=print, agent=run_agent) 
                 continue
             problem = check(work, one)
             if problem:
-                say(f"animate   {one}  the scene could not be drawn; asking Claude Code to fix it")
+                say(f"animate   {one}  the scene could not be drawn; asking the writer to fix it")
                 try:
                     agent(TASK.format(scene=one, work=REPAIR.format(scene=one, error=problem), check=CHECK), work, say, model, minutes)
                 except WriterError:

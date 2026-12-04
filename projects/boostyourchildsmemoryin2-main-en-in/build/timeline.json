@@ -1,0 +1,48 @@
+{
+  "fps": 30,
+  "duration": 61.9667,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 8.4333,
+      "narration": "Does your child study hard but still forget? Many parents know this worry. What if remembering could become quicker, easier and much more fun?",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 8.4333,
+      "duration": 10.2333,
+      "narration": "Join Boost Your Child's Memory in just 2.5 Hours, a live online webinar. Learn how to memorize anything with 10x speed, in simple English.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 18.6667,
+      "duration": 8.8333,
+      "narration": "See how to use memory techniques in studies and make learning fun. Balance study and play, without giving up any extracurricular activities.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s04",
+      "start": 27.5,
+      "duration": 10.7667,
+      "narration": "Your coach, Deepak T.R, has 22 years in education and training, and has trained over 25,000 students, teachers, professionals and housewives.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s05",
+      "start": 38.2667,
+      "duration": 11.9,
+      "narration": "Join on Sunday, 6th December 2026, 4 to 6:30 PM. Register before midnight and get the Train Your Brain ebook free. Recordings are provided too.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s06",
+      "start": 50.1667,
+      "duration": 11.8,
+      "narration": "Register now for ₹99 only. This offer ends at midnight, then the price is ₹999. Seats are very limited, so book your child's place today!",
+      "on_screen_text": ""
+    }
+  ]
+}

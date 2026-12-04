@@ -1,0 +1,67 @@
+schema_version: 1
+product: sampletechniques
+cut: main
+version: 1
+title: 'Sample: one tea brand, three techniques'
+language: en-IN
+formats:
+- 16x9
+budget:
+  inr: 0
+  usd: 0
+voice:
+  provider: kokoro
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+picture:
+  provider: dryrun
+  model: card
+brand:
+  background: '#F3EEE3'
+  accent: '#C8553D'
+  text: '#1F2A37'
+look: minimal
+scenes:
+- id: s01
+  narration: A small tea garden in Assam now sends its leaves to five cities around the world. Delhi, Singapore, Tokyo, London and New York.
+  plan:
+    title: Five cities
+    purpose: Show the reach of a small brand. Sample content.
+    prompt: The Earth turning from Assam to each of the five cities in turn, a pin landing on each.
+  visual:
+    prompt: The Earth turning from Assam to each of the five cities in turn, a pin landing on each.
+    design:
+      template: title
+      headline: One garden. Five cities.
+      code: film/s01.tsx
+  min_duration: 9
+- id: s02
+  narration: In one year its monthly orders grew from twelve thousand to fifty-two thousand. More than four times over.
+  plan:
+    title: Orders in a year
+    purpose: Show the growth in orders. Sample figures.
+    prompt: A line of monthly orders climbing from 12,000 to 52,000 across twelve months, labelled as sample figures.
+  visual:
+    prompt: A line of monthly orders climbing from 12,000 to 52,000 across twelve months, labelled as sample figures.
+    design:
+      template: stat
+      value: 52,000
+      label: orders a month (sample figures)
+      code: film/s02.tsx
+  min_duration: 8
+- id: s03
+  narration: One leaf becomes one cup. One cup becomes a habit. And a habit becomes a brand.
+  plan:
+    title: Leaf to brand
+    purpose: Close on the idea that small things grow.
+    prompt: A single leaf shape turns into a cup, the cup into a ring that repeats, the ring into a solid mark.
+  visual:
+    prompt: A single leaf shape turns into a cup, the cup into a ring that repeats, the ring into a solid mark.
+    design:
+      template: title
+      headline: Leaf. Cup. Habit. Brand.
+      code: film/s03.tsx
+  min_duration: 8
+music:
+  file: assets/music-studio-corporate.wav

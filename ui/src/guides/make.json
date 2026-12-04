@@ -15,11 +15,12 @@
     },
     {
       "title": "Script",
-      "text": "Read what each scene says and shows. Change any words, then press Approve the script.",
+      "text": "Read what each scene says and shows. Change any words, then approve the script, or press Make the whole video and the studio does the rest.",
       "shots": [
         { "hash": "make/{video}/script", "focus": { "css": "nav[aria-label='Steps']" }, "zoom": 1.25 },
         { "hash": "make/{video}/script", "focus": { "css": "main textarea" }, "zoom": 1.3 },
-        { "hash": "make/{video}/script", "focus": { "button": "Approve the script" } }
+        { "hash": "make/{video}/script", "focus": { "button": "Approve the script" } },
+        { "hash": "make/{video}/script", "focus": { "button": "Make the whole video" } }
       ]
     },
     {

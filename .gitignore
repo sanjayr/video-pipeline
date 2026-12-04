@@ -36,9 +36,11 @@ ui/.vite/
 ui/*.tsbuildinfo
 npm-debug.log*
 
-# coded scenes: the working copy and the small preview clips are rebuilt from projects/*/film/*.tsx
+# coded scenes: the working copy and the small preview clips are rebuilt from projects/*/film/*.tsx...
 designed/films/
-projects/*/film/preview/
+projects/*/film/preview/*
+# ...but their still pictures are kept, so a studio set up from the repository shows its film strips at once
+!projects/*/film/preview/*.jpg
 
 # designed scenes (designed/): the Remotion packages, its browser and the reusable bundle are fetched or rebuilt
 designed/node_modules/

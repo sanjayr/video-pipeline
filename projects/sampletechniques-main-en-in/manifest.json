@@ -1,0 +1,186 @@
+{
+  "project": "sampletechniques-main-en-in",
+  "title": "Sample: one tea brand, three techniques",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "ee1e271b46f38a178dfb8a38fe7c6516e6a2b9d28c9cb4402e3ca4e46d3c4397",
+      "sha256": "8fe5e050c7586579a6b8934a97783a5e84bf7558969e912d984cb0f10e2d104b",
+      "seconds": 8.427,
+      "cached": true,
+      "text": "A small tea garden in Assam now sends its leaves to five cities around the world. Delhi, Singapore, Tokyo, London and New York."
+    },
+    {
+      "scene": "s02",
+      "key": "58cdfd1d7df4b67f45cab9bbd02cfa280ef8b34771056ff197b41fc9d6edb7a8",
+      "sha256": "9edfa9f022d3fbc29f54166aac93a36dc05fe8ebc286bc3bb24780168de1cd32",
+      "seconds": 6.208,
+      "cached": true,
+      "text": "In one year its monthly orders grew from twelve thousand to fifty-two thousand. More than four times over."
+    },
+    {
+      "scene": "s03",
+      "key": "e3deca77cb3031eaae4b7cbadb5240235d420f9fd38e5bb5d61a2f94d9cac65e",
+      "sha256": "397540c048380f276335b5f45f2ab7966ff863cba5da8c9ae9b558b16b761622",
+      "seconds": 4.971,
+      "cached": true,
+      "text": "One leaf becomes one cup. One cup becomes a habit. And a habit becomes a brand."
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 9.0
+    },
+    {
+      "scene": "s02",
+      "designed": "stat",
+      "seconds": 8.0
+    },
+    {
+      "scene": "s03",
+      "designed": "title",
+      "seconds": 8.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/sampletechniques_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "56e9ee5b8619898108adff4213cee553d0a2c33ec6641ed7c3ca851db577e253",
+      "sha256": "d4a08ee7387ce16300c2a65be4d4fd393d5b3cf4eed76adab9c1e8f3354db957",
+      "bytes": 25158166,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 5,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/sampletechniques_main_v001_en-IN.srt",
+      "renders/sampletechniques_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 3
+  },
+  "mix": {
+    "key": "9c1fc844d59243cdb9ef4ba2c8773995785a4eb95a5d166933e01324a2943143",
+    "sha256": "64c3a010364b2916dae33daf0c45b9c61c504c10bf67bcf204d06128b058463c",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/sampletechniques_main_v001_en-IN_thumb1.jpg",
+      "key": "b76837207a17385fdcee0e6c6cde882ed7c060dc364f65d271d0b04ea45c3d0c",
+      "sha256": "d2d10e29dba61dbdfbe297cf069e957c08acbe9da4dfa4daaff174ea3c868edd",
+      "bytes": 156435,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: one tea brand, three techniques",
+      "cta": "One leaf becomes one cup"
+    },
+    {
+      "number": 2,
+      "file": "renders/sampletechniques_main_v001_en-IN_thumb2.jpg",
+      "key": "1475e23291c89804ce123cadef8aa4b82d38aec7a0be5d3973c70d8038090d7b",
+      "sha256": "81ab3e12228c70c762c681c526d46b74cb7153fe3c6b67f96900bb78955cba17",
+      "bytes": 145135,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "A small tea garden in Assam now sends its leaves to five…",
+      "cta": "One leaf becomes one cup"
+    },
+    {
+      "number": 3,
+      "file": "renders/sampletechniques_main_v001_en-IN_thumb3.jpg",
+      "key": "f96cc6e57f2960ab88a442a46c0e1a61681891140560b00e392b834920c755f9",
+      "sha256": "8d3202450902fa60f5c7e2c2e8c5b788c0bb032fc18c50166621841fd16efd6a",
+      "bytes": 86139,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "In one year its monthly orders grew from twelve thousand to…",
+      "cta": "One leaf becomes one cup"
+    },
+    {
+      "number": 4,
+      "file": "renders/sampletechniques_main_v001_en-IN_thumb4.jpg",
+      "key": "a69cd19818e17efde888569de84b96441ed173e0c2215c3eedea08abd29982fd",
+      "sha256": "d93f9d8aea8250ff7efa69226c54ace15e84ebbab58de20ba4d175345d22d2de",
+      "bytes": 48354,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Sample: one tea brand, three techniques",
+      "cta": "One leaf becomes one cup"
+    },
+    {
+      "number": 5,
+      "file": "renders/sampletechniques_main_v001_en-IN_thumb5.jpg",
+      "key": "34a92429a8b45433749e9253489fd816f00b6994ed27ddbb7be121646a1fe5cb",
+      "sha256": "83681827c775d20a0d8da947cbe3386340232d35e3acf65af5212d3029636d58",
+      "bytes": 99599,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "A small tea garden in Assam now sends its leaves to five…",
+      "cta": "One leaf becomes one cup"
+    }
+  ],
+  "run": {
+    "started": "2026-12-04T14:52:26+00:00",
+    "pipeline": "0.1.0",
+    "commit": "2fc9545",
+    "stopped_after": "qc",
+    "cache_hits": 3,
+    "cache_misses": 16,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

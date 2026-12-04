@@ -1,0 +1,186 @@
+{
+  "project": "samplebooksinorder-main-en-in",
+  "title": "Books in Order",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "2f98f1ed0864b695d25ba4ea0b1afa6e991a4651de0ef74bd029c78635cedb76",
+      "sha256": "4d9859ab7577e21aaffd2b292821d4b383b102715d6ea711c96898a10ac428ad",
+      "seconds": 4.907,
+      "cached": false,
+      "text": "Shop owner, are your accounts still on loose slips? Bring them into order, right on your phone."
+    },
+    {
+      "scene": "s02",
+      "key": "335d2c90942725f146d47af4ea8705bd1815ef9c4c0e3bc6de52364cf307bbce",
+      "sha256": "869f57f77eef8aa59cb2b66c7b31e144dc0a34e4e779f16d6235a7830893d250",
+      "seconds": 6.507,
+      "cached": false,
+      "text": "Join Books in Order, a free online workshop. Saturday, 12 December, at 10 am. Just one hour."
+    },
+    {
+      "scene": "s03",
+      "key": "907629db22aae606fdda714b323121c0aa37b8822876cdf3d8333fca70b0783d",
+      "sha256": "f4d8127a0987090ac5e8ff1b9b6bb5b11eb8ee6a24415123d3e3b5c7adf48c19",
+      "seconds": 6.101,
+      "cached": false,
+      "text": "Learn to keep your accounts on a phone. It's free, but seats are limited to 100. Register today!"
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 5.2333
+    },
+    {
+      "scene": "s02",
+      "designed": "bullets",
+      "seconds": 6.8333
+    },
+    {
+      "scene": "s03",
+      "designed": "title",
+      "seconds": 6.4333
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "",
+      "file": "renders/samplebooksinorder_main_v001_16x9_en-IN_1080p.mp4",
+      "key": "2956cabdb9a7ca15d81b4d5ace39ffe56236db69c0854a25cade59a4bee5b7a8",
+      "sha256": "6c439c3733a4cbdaa9793c847b54f2e01d84ad81a16a4c6884c35f7ffb3c5a41",
+      "bytes": 14490114,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 6,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/samplebooksinorder_main_v001_en-IN.srt",
+      "renders/samplebooksinorder_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 3
+  },
+  "mix": {
+    "key": "cde789d3c3a40c89969bb579bcec61e8aab49e429d7a20cb0f14aaad18df9bca",
+    "sha256": "07a5e7450de759678358658d3b7e943e63d83fcd6eca4d2eff752cdb6673e3ac",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/samplebooksinorder_main_v001_en-IN_thumb1.jpg",
+      "key": "f8320639b91ac86ef7d441c4a1dbc082e364f0a5f628b594ee0217ed64e8d6db",
+      "sha256": "e8d8eda19a829f1870d51bbcb7826819a67a4e3d89107e1a8a0457510f738e95",
+      "bytes": 101976,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Books in Order",
+      "cta": "Learn to keep your accounts on a phone"
+    },
+    {
+      "number": 2,
+      "file": "renders/samplebooksinorder_main_v001_en-IN_thumb2.jpg",
+      "key": "cabf5cb5187597638db0ffb40fb6bd9415850db0458c750c5068cc7e33c697a4",
+      "sha256": "ece4ffceba0d7ec9d3c3b894bca333ab30b196a20d33f560fd8c68bd0350d366",
+      "bytes": 94854,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Shop owner, are your accounts still on loose slips?",
+      "cta": "Learn to keep your accounts on a phone"
+    },
+    {
+      "number": 3,
+      "file": "renders/samplebooksinorder_main_v001_en-IN_thumb3.jpg",
+      "key": "93f467657bbfe204fba4e765dfc54d34091b2bd0d7795565c46e273c4d9a48e6",
+      "sha256": "80b276253985ade8c2981b51c66ea6ea822ef1fe8f1c64ddaa6c191d24c04398",
+      "bytes": 103478,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Join Books in Order, a free online workshop",
+      "cta": "Learn to keep your accounts on a phone"
+    },
+    {
+      "number": 4,
+      "file": "renders/samplebooksinorder_main_v001_en-IN_thumb4.jpg",
+      "key": "97fd9b53e9d2d534d6da227ff784dcb7d383944340cf9023f317b8dcccab1339",
+      "sha256": "9a2d5b1a52de8b4b149366b9fe1d4c0daac6e2d2ca4719cae0e9fc58bfe0e981",
+      "bytes": 38880,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Books in Order",
+      "cta": "Learn to keep your accounts on a phone"
+    },
+    {
+      "number": 5,
+      "file": "renders/samplebooksinorder_main_v001_en-IN_thumb5.jpg",
+      "key": "0abc43bb39d107bafd2160010b7a30b5fbb0a0b790bde5307185d3ca18e4b2db",
+      "sha256": "e06b4e521b1803350d9f80b7934b22cce5ae6c90b933d03ab65e5a494f446132",
+      "bytes": 86861,
+      "cached": false,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Shop owner, are your accounts still on loose slips?",
+      "cta": "Learn to keep your accounts on a phone"
+    }
+  ],
+  "run": {
+    "started": "2026-12-04T15:47:50+00:00",
+    "pipeline": "0.1.0",
+    "commit": "2fc9545",
+    "stopped_after": "qc",
+    "cache_hits": 1,
+    "cache_misses": 20,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

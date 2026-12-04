@@ -10,8 +10,9 @@ from pathlib import Path
 import yaml
 
 from .cache import Cache
+from .providers import flow
 from .run import character_history, clip_history, image_history, voice_history
-from .settings import ROOT, cache_dir, load_local
+from .settings import ROOT, cache_dir, load_local, load_settings
 
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEO_TYPES = {".mp4", ".mov", ".webm", ".mkv"}
@@ -178,19 +179,21 @@ def backups(settings: dict) -> dict:
 def tools() -> dict:
     """The programs on this computer the studio relies on, and whether each one is found."""
     return {"ffmpeg": bool(shutil.which("ffmpeg")), "claude": bool(shutil.which("claude")), "gh": bool(shutil.which("gh")),
-            "flow": bool(shutil.which("flow-auto")), "node": bool(shutil.which("node"))}
+            "flow": flow.installed(load_settings()["providers"]["flow"]), "node": bool(shutil.which("node"))}
 
 
 def flow_status() -> dict:
-    """Ask the Flow tool how things stand (takes a second or two): {"installed", "connected", "visible", "plan", "text"}."""
-    tool = shutil.which("flow-auto")
-    if not tool:
-        return {"installed": False, "connected": False, "visible": False, "plan": "", "text": "The flow-auto tool is not installed."}
+    """How Google Flow stands, without opening anything: {"installed", "connected", "asleep", "visible", "plan", "text"}.
+    "asleep" means the Flow tool is not running; it starts, and opens Flow's Chrome window, when something is made."""
+    config = load_settings()["providers"]["flow"]
+    answer = {"installed": flow.installed(config), "connected": False, "asleep": False, "visible": True, "plan": "", "text": ""}
+    if not answer["installed"]:
+        return {**answer, "text": "The Flow tool is not installed."}
+    if not flow.running(config):
+        return {**answer, "asleep": True, "text": "Google Flow opens by itself when an image or clip is made."}
     try:
-        text = subprocess.run([tool, "status", "--site", "flow"], capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=60).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return {"installed": True, "connected": False, "visible": False, "plan": "", "text": "The Flow tool did not answer."}
-    plan = next((line.split(":", 1)[1].strip() for line in text.splitlines() if line.startswith("plan:")), "")
-    return {"installed": True, "connected": "NOT CONNECTED" not in text and "connected" in text,
-            "visible": "HIDDEN" not in text, "plan": plan, "text": text.strip()}
+        state = flow.call(config, "status", {"detailed": False}, seconds=60)["flow"]
+    except RuntimeError as error:
+        return {**answer, "text": str(error)}
+    ready = bool(state.get("signedIn") and state.get("inProject"))
+    return {**answer, "connected": ready, "text": "Signed in, with a Flow project open." if ready else state.get("hint") or flow.SIGN_IN}

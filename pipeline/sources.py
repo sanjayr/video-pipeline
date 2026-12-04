@@ -239,7 +239,7 @@ def _ask_drive(prompt: str, folder: Path) -> None:
     import subprocess
     claude = shutil.which("claude")
     if not claude:
-        raise SourceError("Claude Code is not installed on this computer, so private Google files cannot be read.")
+        raise SourceError("The writer is not installed on this computer, so private Google files cannot be read.")
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
     try:
         subprocess.run([claude, "-p", "--model", "sonnet", "--permission-mode", "acceptEdits", "--output-format", "text",
@@ -260,9 +260,9 @@ def read_private(link: str, file_id: str, ask=None) -> dict:
         answer = Path(folder) / "source.txt"
         text = answer.read_text(encoding="utf-8", errors="replace").strip() if answer.is_file() else ""
     if not text or text.startswith("ERROR:"):
-        why = text[6:].strip() if text else "Claude could not open it"
-        raise SourceError("That Google file is private and could not be read with your Claude account's Google Drive "
-                          f"connection ({why}). Connect Google Drive in claude.ai under Settings > Connectors, share the "
+        why = text[6:].strip() if text else "it could not be opened"
+        raise SourceError("That Google file is private and could not be read through the studio's Google Drive "
+                          f"connection ({why}). Share the "
                           "file as \"Anyone with the link\", or download it and add the file here.")
     title, _, body = text.partition(chr(10)) if text.startswith("TITLE:") else ("", "", text)
     body = _tidy(body)

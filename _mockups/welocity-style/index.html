@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Knobly Studio mockup</title>
+<style>
+@font-face { font-family: "Switzer"; src: url("fonts/switzer-400.woff2"); font-weight: 400; }
+@font-face { font-family: "Switzer"; src: url("fonts/switzer-500.woff2"); font-weight: 500; }
+@font-face { font-family: "Switzer"; src: url("fonts/switzer-600.woff2"); font-weight: 600; }
+@font-face { font-family: "Fragment Mono"; src: url("fonts/fragment-mono-latin.woff2"); }
+:root {
+  --bg:#fbfaf9; --surface:#fff; --surface-2:#efeee9; --ink:#211f1c; --ink-2:#57534d; --ink-3:#6a6761;
+  --accent:#ef852f; --accent-text:#6a3fa0; --positive:#4f6b57; --media:#17191d;
+  --grad:linear-gradient(90deg,#233a8c,#6a3fa0 50%,#c33a86 100%);
+  --glow-1:rgba(205,185,255,.55); --glow-2:rgba(255,196,220,.45); --glow-3:rgba(196,236,222,.35);
+  --accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);
+  --positive-soft:color-mix(in srgb,var(--positive) 13%,transparent);
+  --purple-soft:color-mix(in srgb,var(--accent-text) 11%,transparent);
+  --line:color-mix(in srgb,var(--ink) 9%,transparent); --line-2:color-mix(in srgb,var(--ink) 16%,transparent);
+  --glass:color-mix(in srgb,var(--bg) 78%,transparent);
+  --sh:40 30 16;
+  --shadow-card:0 0 0 1px rgb(var(--sh)/.04),0 2px 4px rgb(var(--sh)/.04),0 8px 20px rgb(var(--sh)/.07);
+  --shadow-deep:0 0 0 1px rgb(var(--sh)/.05),0 2px 4px rgb(var(--sh)/.04),0 12px 24px rgb(var(--sh)/.06),0 32px 64px rgb(var(--sh)/.10);
+  --sans:"Switzer","Segoe UI",system-ui,sans-serif; --mono:"Fragment Mono",Consolas,monospace;
+}
+:root[data-theme="dark"] {
+  --bg:#121318; --surface:#1c1f25; --surface-2:#272a31; --ink:#f5f3ef; --ink-2:#c0c3ca; --ink-3:#9a9ea7;
+  --accent-text:#c3a6ff; --positive:#91aa95; --media:#0b0c0f;
+  --grad:linear-gradient(90deg,#8fa6ff,#b48cf0 50%,#f08cc0 100%);
+  --glow-1:rgba(140,110,230,.20); --glow-2:rgba(220,90,160,.14); --glow-3:rgba(90,200,170,.08);
+  --accent-soft:color-mix(in srgb,var(--accent) 18%,transparent);
+  --shadow-card:0 0 0 1px var(--line),0 8px 24px rgb(0 0 0/.35);
+  --shadow-deep:0 0 0 1px var(--line-2),0 30px 60px rgb(0 0 0/.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{display:grid;grid-template-columns:248px 1fr;height:100vh;position:relative}
+.glow{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(600px 340px at 62% -4%,var(--glow-1),transparent 70%),radial-gradient(520px 300px at 88% 8%,var(--glow-2),transparent 70%),radial-gradient(500px 320px at 40% 10%,var(--glow-3),transparent 70%)}
+.label{font:400 11.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3)}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .04em .08em 0}
+/* sidebar */
+aside{position:relative;z-index:2;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.brand .mark{width:28px;height:28px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#1f1305;font-weight:600}
+.brand small{display:block;font:400 10.5px var(--mono);letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
+.group{padding:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;color:var(--ink-2);font-size:14px}
+.nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.nav.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card);font-weight:500}
+.nav.on svg{stroke:var(--accent)}
+.nav .count{margin-left:auto;font:400 11px var(--mono);color:var(--ink-3)}
+.side-foot{margin-top:auto;padding:14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow-card)}
+.side-foot p{font-size:13px;color:var(--ink-2);margin:6px 0 10px}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+/* main */
+main{position:relative;z-index:1;overflow:hidden;display:flex;flex-direction:column}
+header{height:60px;display:flex;align-items:center;gap:14px;padding:0 32px;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(16px) saturate(1.5)}
+.search{flex:1;max-width:440px;height:38px;border-radius:99px;background:var(--surface);box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--ink-3);font-size:14px}
+.search kbd{margin-left:auto;font:400 11px var(--mono);border:1px solid var(--line-2);border-radius:6px;padding:1px 6px}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{width:38px;height:38px;border-radius:99px;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);background:var(--surface)}
+.icon-btn svg{width:17px;height:17px;stroke:var(--ink-2);fill:none;stroke-width:1.6}
+.avatar{width:38px;height:38px;border-radius:99px;background:linear-gradient(135deg,#f6c08a,#ef852f);display:grid;place-items:center;font-weight:600;color:#1f1305;font-size:14px}
+.btn{height:44px;padding:0 22px;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:500;font-size:14.5px;display:inline-flex;align-items:center;gap:8px;border:0;white-space:nowrap}
+.btn.sm{height:38px;padding:0 16px;font-size:13.5px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.content{padding:40px 48px;overflow:hidden;flex:1}
+h1{font-weight:500;font-size:56px;line-height:1.02;letter-spacing:-.04em;text-wrap:balance}
+h2{font-weight:500;font-size:34px;line-height:1.05;letter-spacing:-.035em}
+h3{font-weight:500;font-size:18px;letter-spacing:-.01em;line-height:1.25}
+.lede{font-size:19px;color:var(--ink-2);letter-spacing:-.01em;max-width:46ch;margin-top:14px}
+.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow-card)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:99px;background:var(--surface-2);font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.pill.ok{background:var(--positive-soft);color:var(--positive)}
+.pill.run{background:var(--accent-soft);color:#9a4a0c}
+:root[data-theme="dark"] .pill.run{color:#ffb77a}
+.pill.pu{background:var(--purple-soft);color:var(--accent-text)}
+.pill .dot{width:6px;height:6px;border-radius:99px;background:currentColor}
+.chip{height:34px;padding:0 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line-2);display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink-2);background:var(--surface)}
+.chip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.thumb{background:var(--media) center/cover no-repeat;border-radius:12px;position:relative;overflow:hidden}
+.thumb .dur{position:absolute;right:8px;bottom:8px;font:400 11px var(--mono);color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:6px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.screen{display:none}.screen.on{display:block}
+.num{font-variant-numeric:tabular-nums}
+
+/* HOME */
+.hero{display:grid;grid-template-columns:1fr;gap:26px;max-width:1040px}
+.prompt{padding:22px;border-radius:22px;background:var(--surface);box-shadow:var(--shadow-deep)}
+.prompt .ta{min-height:76px;font-size:19px;letter-spacing:-.01em;color:var(--ink);line-height:1.45}
+.prompt .ta span{color:var(--ink-3)}
+.caret{display:inline-block;width:2px;height:22px;background:var(--accent);vertical-align:-4px;margin-left:2px}
+.prompt .tools{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.stat{padding:18px 20px}
+.stat b{display:block;font-weight:500;font-size:34px;letter-spacing:-.035em;margin-top:8px}
+.stat em{font-style:normal;font-size:13px;color:var(--ink-2)}
+.two{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;margin-top:30px}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.vid .thumb{aspect-ratio:16/9}
+.vid h3{font-size:15.5px;margin:12px 2px 6px}
+.vid .meta{font-size:12.5px;color:var(--ink-3);margin:0 2px}
+.job{padding:20px}
+.jobrow{padding:12px 14px;border-radius:12px;background:var(--surface-2);margin-top:10px}
+.jobrow .t{font-size:14px;font-weight:500}
+.jobrow .s{font-size:12.5px;color:var(--ink-2);margin:3px 0 9px}
+
+/* VIDEOS */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:22px}
+.vcard{padding:10px 10px 14px}
+.vcard .thumb{aspect-ratio:16/10}
+.vcard h3{font-size:15px;margin:12px 4px 4px}
+.vcard .meta{display:flex;gap:6px;margin:10px 4px 0;flex-wrap:wrap}
+.vcard .sub{font-size:12.5px;color:var(--ink-3);margin:0 4px}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:99px;background:var(--surface-2);width:max-content}
+.tabs span{padding:7px 16px;border-radius:99px;font-size:13.5px;color:var(--ink-2)}
+.tabs span.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card);font-weight:500}
+.prog{position:absolute;left:10px;right:10px;bottom:10px}
+.prog .bar{background:rgba(255,255,255,.2)}
+
+/* MAKE */
+.make{display:grid;grid-template-columns:230px 1fr 330px;gap:22px;margin-top:26px}
+.steps{display:flex;flex-direction:column;gap:4px}
+.step{display:flex;gap:14px;padding:12px 14px;border-radius:14px;align-items:flex-start}
+.step .n{font:400 12px var(--mono);color:var(--ink-3);padding-top:3px;width:20px}
+.step b{display:block;font-weight:500;font-size:14.5px}
+.step small{font-size:12.5px;color:var(--ink-3)}
+.step.done .n{color:var(--positive)}
+.step.on{background:var(--surface);box-shadow:var(--shadow-card)}
+.step.on .n{color:var(--accent-text)}
+.script{padding:24px}
+.scene{display:grid;grid-template-columns:44px 1fr 120px;gap:14px;padding:14px;border-radius:12px;background:var(--surface-2);margin-top:10px;align-items:center}
+.scene .sn{font:400 12px var(--mono);color:var(--accent-text)}
+.scene p{font-size:14.5px;line-height:1.45}
+.scene .thumb{aspect-ratio:16/9;border-radius:8px}
+.side{padding:22px}
+.voice{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;margin-top:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.voice.on{box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--accent-soft)}
+.voice .av{width:34px;height:34px;border-radius:99px;display:grid;place-items:center;font-weight:600;font-size:13px}
+.voice b{font-weight:500;font-size:14px;display:block}
+.voice small{font-size:12px;color:var(--ink-3)}
+.wave{display:flex;gap:2px;align-items:center;height:22px;margin-left:auto}
+.wave i{width:2px;border-radius:2px;background:var(--ink-3)}
+.voice.on .wave i{background:var(--accent)}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.kv b{font-weight:500;color:var(--ink)}
+
+/* SCENE STUDIO */
+.studio{display:grid;grid-template-columns:1fr 320px;gap:22px;margin-top:22px}
+.player{padding:14px}
+.player .thumb{aspect-ratio:16/9;border-radius:14px}
+.ctrl{display:flex;align-items:center;gap:14px;padding:14px 6px 4px}
+.play{width:42px;height:42px;border-radius:99px;background:var(--ink);display:grid;place-items:center}
+.play svg{width:16px;height:16px;fill:var(--bg)}
+.scrub{flex:1;height:6px;border-radius:99px;background:var(--surface-2);position:relative}
+.scrub i{position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--accent);border-radius:99px}
+.scrub b{position:absolute;left:38%;top:50%;width:14px;height:14px;border-radius:99px;background:var(--surface);box-shadow:0 0 0 2px var(--accent);transform:translate(-50%,-50%)}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}
+.strip .s{padding:6px;border-radius:12px}
+.strip .s .thumb{aspect-ratio:16/9;border-radius:8px}
+.strip .s small{display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--ink-3);padding:7px 3px 1px}
+.strip .s.on{background:var(--surface);box-shadow:var(--shadow-card),inset 0 0 0 1.5px var(--accent)}
+.field{margin-top:16px}
+.field .label{margin-bottom:7px}
+.input{min-height:40px;border-radius:10px;background:var(--surface-2);padding:10px 12px;font-size:14px;line-height:1.45}
+.seg{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface-2)}
+.seg span{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:13px;color:var(--ink-2)}
+.seg span.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card);font-weight:500}
+</style>
+<script>
+const p=new URLSearchParams(location.search);
+if(p.get('theme')==='dark')document.documentElement.dataset.theme='dark';
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-wand" viewBox="0 0 24 24"><path d="m3 21 12-12M14 4l1.5 1.5M19 9l1.5 1.5M18 3v3M21 6h-3M9 3v2M10 4H8"/><path d="m13 7 4 4"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M9 12h12"/></symbol>
+ <symbol id="i-clap" viewBox="0 0 24 24"><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9l1.5-5L20 6.5 19.5 9M9 4.5 10 9M14 5.5 15 9"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+ <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-2 0-3 2-1 3-1a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+ <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+ <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v4a3 3 0 0 0 3 3H14"/></symbol>
+ <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+ <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="glow"></div>
+  <aside>
+    <div class="brand"><div class="mark">K</div><div>Knobly Studio<small>AI video studio</small></div></div>
+    <a class="nav" data-k="home"><svg><use href="#i-home"/></svg>Home</a>
+    <a class="nav" data-k="make"><svg><use href="#i-wand"/></svg>Make a video</a>
+    <a class="nav" data-k="videos"><svg><use href="#i-folder"/></svg>Videos<span class="count">12</span></a>
+    <a class="nav"><svg><use href="#i-plus"/></svg>New video</a>
+    <div class="group label">Fine-tune</div>
+    <a class="nav"><svg><use href="#i-board"/></svg>Storyboard</a>
+    <a class="nav" data-k="scene"><svg><use href="#i-clap"/></svg>Scene Studio</a>
+    <a class="nav"><svg><use href="#i-mic"/></svg>Voice Studio</a>
+    <a class="nav"><svg><use href="#i-film"/></svg>Video Editor</a>
+    <div class="group label">Library</div>
+    <a class="nav"><svg><use href="#i-send"/></svg>Export Studio</a>
+    <a class="nav"><svg><use href="#i-palette"/></svg>Brand Kits</a>
+    <a class="nav"><svg><use href="#i-img"/></svg>Media Library</a>
+    <a class="nav"><svg><use href="#i-db"/></svg>Backups &amp; GitHub</a>
+    <div class="side-foot">
+      <div class="label">This month</div>
+      <p><b class="num" style="font-weight:500;color:var(--ink)">₹1,240</b> of ₹5,000 spent on voice and pictures</p>
+      <div class="bar"><i style="width:25%"></i></div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="search"><svg width="16" height="16" style="stroke:currentColor;fill:none;stroke-width:1.7"><use href="#i-search"/></svg>Search videos, scenes, voices<kbd>Ctrl K</kbd></div>
+      <div class="hright">
+        <span class="pill run"><span class="dot"></span>1 building</span>
+        <div class="icon-btn"><svg><use href="#i-moon"/></svg></div>
+        <div class="icon-btn"><svg><use href="#i-bell"/></svg></div>
+        <div class="avatar">P</div>
+      </div>
+    </header>
+
+    <!-- HOME -->
+    <section class="content screen" id="home">
+      <div class="hero">
+        <div>
+          <div class="label">Wednesday, 19 November</div>
+          <h1 style="margin-top:14px">Good evening. What shall we <span class="grad">make today?</span></h1>
+        </div>
+        <div class="prompt">
+          <div class="ta">A 60-second explainer on how Matsya CRM follows up every lead on WhatsApp, for Kerala fish traders<span class="caret"></span></div>
+          <div class="tools">
+            <span class="chip"><svg width="15" height="15" style="stroke:currentColor;fill:none;stroke-width:1.7"><use href="#i-clip"/></svg>Attach</span>
+            <span class="chip on">16:9</span><span class="chip">9:16</span><span class="chip">1:1</span>
+            <span class="chip">English (India)</span><span class="chip">Malayalam</span>
+            <span class="chip">Brand: Matsya</span>
+            <span style="margin-left:auto" class="btn">Make video<svg><use href="#i-arrow"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <div class="two">
+        <div>
+          <div class="between"><div class="label">Continue where you left off</div><span style="font-size:13.5px;color:var(--accent-text)">All videos →</span></div>
+          <div class="vids">
+            <div class="vid"><div class="thumb" style="background-image:url(img/indiasoilmap.jpg)"><span class="dur">5:27</span></div><h3>India's oil map has been redrawn</h3><div class="meta">41 scenes · edited 2 h ago</div></div>
+            <div class="vid"><div class="thumb" style="background-image:url(img/semiconnewlook.jpg)"><span class="dur">1:04</span></div><h3>Semicon: a new look</h3><div class="meta">9 scenes · edited yesterday</div></div>
+            <div class="vid"><div class="thumb" style="background-image:url(img/matsyayourbusinessonauto.jpg)"><span class="dur">0:58</span></div><h3>Matsya: your business on auto</h3><div class="meta">7 scenes · edited Mon</div></div>
+          </div>
+        </div>
+        <div class="card job">
+          <div class="between"><div class="label">Running now</div><span class="pill run"><span class="dot"></span>Live</span></div>
+          <div class="jobrow"><div class="t">Building India's oil map</div><div class="s">Drawing scene 33 of 41 · about 4 min left</div><div class="bar"><i style="width:78%"></i></div></div>
+          <div class="jobrow"><div class="t">Recording voice: Semicon</div><div class="s">ElevenLabs · Hindi · 6 of 9 lines</div><div class="bar"><i style="width:64%;background:var(--accent-text)"></i></div></div>
+          <div class="jobrow" style="background:transparent;box-shadow:inset 0 0 0 1px var(--line)"><div class="between"><div><div class="t">FinShield 9:16 ready</div><div class="s" style="margin:3px 0 0">QC passed · WhatsApp size 14 MB</div></div><span class="pill ok">Done</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section class="content screen" id="videos">
+      <div class="between" style="align-items:flex-end">
+        <div><div class="label">Library · 12 videos</div><h2 style="margin-top:12px">Every version, <span class="grad">every format.</span></h2></div>
+        <div class="row"><span class="btn ghost sm">Import a video</span><span class="btn sm"><svg><use href="#i-plus"/></svg>New video</span></div>
+      </div>
+      <div class="between" style="margin-top:26px">
+        <div class="tabs"><span class="on">All</span><span>Ready</span><span>Drafts</span><span>Building</span><span>Samples</span></div>
+        <div class="row"><span class="chip">Any language</span><span class="chip">Any format</span><span class="chip">Newest first</span></div>
+      </div>
+      <div class="grid4">
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/indiasoilmap.jpg)"><div class="prog"><div class="bar"><i style="width:78%"></i></div></div></div><h3>India's oil map has been redrawn</h3><div class="sub">41 scenes · 5:27 · English (India)</div><div class="meta"><span class="pill run"><span class="dot"></span>Building 78%</span><span class="pill">16:9</span></div></div>
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/finshieldseecontrolandpr.jpg)"><span class="dur">0:45</span></div><h3>FinShield: see control</h3><div class="sub">6 scenes · 0:45 · English (India)</div><div class="meta"><span class="pill ok"><span class="dot"></span>Ready</span><span class="pill">9:16</span><span class="pill">16:9</span></div></div>
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/matsyayourbusinessonauto.jpg)"><span class="dur">0:58</span></div><h3>Matsya: your business on auto</h3><div class="sub">7 scenes · 0:58 · Malayalam</div><div class="meta"><span class="pill ok"><span class="dot"></span>Ready</span><span class="pill">4 formats</span></div></div>
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/semiconnewlook.jpg)"><span class="dur">1:04</span></div><h3>Semicon: a new look</h3><div class="sub">9 scenes · 1:04 · Hindi</div><div class="meta"><span class="pill pu"><span class="dot"></span>Draft</span><span class="pill">16:9</span></div></div>
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/samplemoon.jpg)"><span class="dur">0:10</span></div><h3>Sample: How far is the Moon?</h3><div class="sub">1 scene · 0:10 · English</div><div class="meta"><span class="pill">Sample</span><span class="pill">16:9</span></div></div>
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/sampleworldmap.jpg)"><span class="dur">0:10</span></div><h3>Sample: From Bengaluru</h3><div class="sub">1 scene · world map</div><div class="meta"><span class="pill">Sample</span><span class="pill">16:9</span></div></div>
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/samplebarchart.jpg)"><span class="dur">0:10</span></div><h3>Sample: Who has the most people?</h3><div class="sub">1 scene · bar chart</div><div class="meta"><span class="pill">Sample</span><span class="pill">16:9</span></div></div>
+        <div class="card vcard"><div class="thumb" style="background-image:url(img/sampledonut.jpg)"><span class="dur">0:10</span></div><h3>Sample: Where does a salary go?</h3><div class="sub">1 scene · donut chart</div><div class="meta"><span class="pill">Sample</span><span class="pill">16:9</span></div></div>
+      </div>
+    </section>
+
+    <!-- MAKE -->
+    <section class="content screen" id="make">
+      <div class="between" style="align-items:flex-end">
+        <div><div class="label">Make a video · Matsya: your business on auto</div><h2 style="margin-top:12px">Read the script. <span class="grad">Change anything.</span></h2></div>
+        <div class="row"><span class="btn ghost sm">How it works</span><span class="btn sm">Next: choose voice<svg><use href="#i-arrow"/></svg></span></div>
+      </div>
+      <div class="make">
+        <div class="steps">
+          <div class="step done"><span class="n">✓</span><div><b>Idea</b><small>60 s explainer</small></div></div>
+          <div class="step on"><span class="n">02</span><div><b>Script</b><small>7 scenes · 142 words</small></div></div>
+          <div class="step"><span class="n">03</span><div><b>Voice</b><small>Indian English</small></div></div>
+          <div class="step"><span class="n">04</span><div><b>Scenes</b><small>Pictures and motion</small></div></div>
+          <div class="step"><span class="n">05</span><div><b>Music and captions</b><small>Studio score</small></div></div>
+          <div class="step"><span class="n">06</span><div><b>Build</b><small>4 formats</small></div></div>
+        </div>
+        <div class="card script">
+          <div class="between"><div class="label">Script · written by Claude</div><div class="row"><span class="pill">Tone: warm</span><span class="pill ok">58 s estimated</span></div></div>
+          <div class="scene"><span class="sn">S01</span><p>Every morning, the boats come in before the sun does. And every morning, someone has to call a hundred buyers.</p><div class="thumb" style="background-image:url(img/matsyayourbusinessonauto.jpg)"></div></div>
+          <div class="scene"><span class="sn">S02</span><p>What if those calls made themselves? Matsya sends each buyer today's catch and price on WhatsApp.</p><div class="thumb" style="background-image:url(img/samplecitymap.jpg)"></div></div>
+          <div class="scene" style="box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--surface)"><span class="sn">S03</span><p>Orders come back in minutes, not hours. <span style="background:var(--accent-soft);border-radius:4px;padding:0 3px">Every lead gets a follow-up,</span> even the ones you'd forget.</p><div class="thumb" style="background-image:url(img/samplebarchart.jpg)"></div></div>
+          <div class="scene"><span class="sn">S04</span><p>One screen shows who paid, who's waiting, and who needs a nudge.</p><div class="thumb" style="background-image:url(img/sampledonut.jpg)"></div></div>
+        </div>
+        <div class="card side">
+          <div class="label">Voice preview</div>
+          <div class="voice on"><div class="av" style="background:#f6c08a;color:#1f1305">A</div><div><b>Anushka</b><small>Sarvam · warm, Indian English</small></div><div class="wave"><i style="height:8px"></i><i style="height:16px"></i><i style="height:11px"></i><i style="height:20px"></i><i style="height:9px"></i><i style="height:15px"></i><i style="height:6px"></i></div></div>
+          <div class="voice"><div class="av" style="background:var(--purple-soft);color:var(--accent-text)">R</div><div><b>Rahul</b><small>ElevenLabs · calm, narrator</small></div></div>
+          <div class="voice"><div class="av" style="background:var(--positive-soft);color:var(--positive)">H</div><div><b>Heart</b><small>Built-in · free</small></div></div>
+          <div class="label" style="margin-top:24px">This video</div>
+          <div class="kv"><span>Formats</span><b>16:9, 9:16, 4:5, 1:1</b></div>
+          <div class="kv"><span>Languages</span><b>English, Malayalam</b></div>
+          <div class="kv"><span>Brand kit</span><b>Matsya</b></div>
+          <div class="kv" style="border:0"><span>Estimated cost</span><b class="num">₹38</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE STUDIO -->
+    <section class="content screen" id="scene">
+      <div class="between" style="align-items:flex-end">
+        <div><div class="label">Scene Studio · India's oil map has been redrawn</div><h2 style="margin-top:12px">Scene 03, <span class="grad">the strait.</span></h2></div>
+        <div class="row"><span class="btn ghost sm">Use my own clip</span><span class="btn ghost sm">Re-roll</span><span class="btn sm">Mark final</span></div>
+      </div>
+      <div class="studio">
+        <div>
+          <div class="card player">
+            <div class="thumb" style="background-image:url(img/oil3.jpg)"></div>
+            <div class="ctrl"><div class="play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div><span class="num label" style="color:var(--ink-2)">0:03.2 / 0:08.4</span><div class="scrub"><i></i><b></b></div><span class="chip">16:9</span><span class="chip">9:16</span></div>
+          </div>
+          <div class="strip">
+            <div class="s"><div class="thumb" style="background-image:url(img/indiasoilmap.jpg)"></div><small><span>S01</span><span>0:07</span></small></div>
+            <div class="s"><div class="thumb" style="background-image:url(img/oil2.jpg)"></div><small><span>S02</span><span>0:09</span></small></div>
+            <div class="s on"><div class="thumb" style="background-image:url(img/oil3.jpg)"></div><small><span>S03</span><span>0:08</span></small></div>
+            <div class="s"><div class="thumb" style="background-image:url(img/oil4.jpg)"></div><small><span>S04</span><span>0:06</span></small></div>
+            <div class="s"><div class="thumb" style="background-image:url(img/oil5.jpg)"></div><small><span>S05</span><span>0:11</span></small></div>
+            <div class="s"><div class="thumb" style="background-image:url(img/sampleworldmap.jpg)"></div><small><span>S06</span><span>0:08</span></small></div>
+          </div>
+        </div>
+        <div class="card side">
+          <div class="between"><div class="label">Scene 03</div><span class="pill ok"><span class="dot"></span>QC passed</span></div>
+          <div class="field"><div class="label">Narration</div><div class="input">Most of it still passes through one narrow strait, twenty-one miles wide.</div></div>
+          <div class="field"><div class="label">Made with</div><div class="seg"><span class="on">Animator</span><span>AI clip</span><span>My clip</span></div></div>
+          <div class="field"><div class="label">Direction</div><div class="input" style="color:var(--ink-2)">Zoom from the Gulf to the strait; tankers stream through as a single line.</div></div>
+          <div class="field"><div class="label">Hand-over</div><div class="seg"><span>Cut</span><span class="on">Morph</span><span>Iris</span><span>Rise</span></div></div>
+          <div class="field"><div class="label">Versions</div><div class="row"><span class="pill pu">v3 · current</span><span class="pill">v2</span><span class="pill">v1</span></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const s=p.get('screen')||'home';
+document.getElementById(s).classList.add('on');
+document.querySelector('.nav[data-k="'+s+'"]')?.classList.add('on');
+</script>
+</body>
+</html>

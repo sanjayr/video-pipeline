@@ -84,7 +84,7 @@ export function ScriptWriter({
           <Sparkles /> Write my script
         </Button>
         <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
-          Describe the video in a few lines and get the scenes written for you. Free: it uses Claude Code on this computer.
+          Describe the video in a few lines and get the scenes written for you. It is free.
         </p>
       </div>
     )

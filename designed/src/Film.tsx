@@ -15,21 +15,33 @@ export type Film = {
   beats?: Record<string, number[]>
 }
 
-/** The film's own fonts, loaded once before the first frame is drawn, so no frame is set in a stand-in face. */
-let fontsAsked = false
-function loadFonts(): void {
-  if (fontsAsked || typeof document === "undefined") return
-  fontsAsked = true
-  const wait = delayRender("loading the film's fonts")
-  Promise.all(
+/** The film's own fonts, loaded once. */
+let fonts: Promise<unknown> | null = null
+function loadFonts(): Promise<unknown> {
+  fonts ??= Promise.all(
     FACES.map((face) => {
       const font = new FontFace(face.family, `url(data:font/woff2;base64,${face.data}) format("woff2")`, { weight: face.weight, style: "normal" })
       document.fonts.add(font)
       return font.load()
     }),
-  )
-    .catch(() => undefined) // a face that will not load falls back to the system's; the film is still drawn
-    .then(() => continueRender(wait))
+  ).catch(() => undefined) // a face that will not load falls back to the system's; the film is still drawn
+  return fonts
+}
+
+/**
+ * True once the film's fonts are in. The scene is not drawn before that, and the frame is held until it has been
+ * drawn with them, so no frame is set in a stand-in face and type that is measured (fitType) is measured right.
+ */
+function useFonts(wanted: boolean): boolean {
+  const [ready, setReady] = React.useState(!wanted || typeof document === "undefined")
+  const [hold] = React.useState(() => (ready ? null : delayRender("loading the film's fonts")))
+  React.useEffect(() => {
+    if (!ready) loadFonts().then(() => setReady(true))
+  }, [])
+  React.useEffect(() => {
+    if (ready && hold !== null) continueRender(hold)
+  }, [ready])
+  return ready
 }
 
 const SAMPLE: Job = {
@@ -72,7 +84,7 @@ function stage(film: Film): React.FC<Job> {
     const planned = film.planned[id] > 0 ? film.planned[id] : actual
     const t = (frame / fps) * (planned / actual)
     const look = lookOf(film.look, job.language)
-    if (look.name) loadFonts()
+    const ready = useFonts(Boolean(look.name))
     return (
       <AbsoluteFill lang={job.language} style={{ fontFamily: look.text, overflow: "hidden", textRendering: "geometricPrecision", WebkitFontSmoothing: "antialiased" }}>
         <Background brand={job.brand} t={frame / fps} width={width} height={height} ground={look.ground} />
@@ -88,7 +100,7 @@ function stage(film: Film): React.FC<Job> {
             color: job.brand.text,
           }}
         >
-          <Scene t={t} seconds={planned} tall={tall} W={W} H={H} c={colours(job.brand, look)} language={job.language} voice={film.voice?.[id] ?? []} beats={film.beats?.[id] ?? []} />
+          {ready ? <Scene t={t} seconds={planned} tall={tall} W={W} H={H} c={colours(job.brand, look)} language={job.language} voice={film.voice?.[id] ?? []} beats={film.beats?.[id] ?? []} /> : null}
         </div>
       </AbsoluteFill>
     )

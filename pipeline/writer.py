@@ -57,7 +57,7 @@ class WriterError(Exception):
 def _ask_claude(prompt: str) -> str:
     claude = shutil.which("claude")
     if not claude:
-        raise WriterError("Claude Code is not installed on this computer.")
+        raise WriterError("The writer is not installed on this computer.")
     cache_dir().mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}  # run as a fresh session
     with tempfile.TemporaryDirectory(prefix="writer-", dir=cache_dir()) as folder:  # an empty folder: nothing to read
@@ -66,23 +66,23 @@ def _ask_claude(prompt: str) -> str:
                                     input=prompt, cwd=folder, env=env, capture_output=True, text=True,
                                     encoding="utf-8", errors="replace", timeout=240)
         except subprocess.TimeoutExpired:
-            raise WriterError("Claude took too long to answer. Try again.") from None
+            raise WriterError("The writer took too long to answer. Try again.") from None
     if result.returncode != 0:
-        raise WriterError("Claude Code could not write the script: " + (result.stderr or result.stdout).strip()[-300:])
+        raise WriterError("The writer could not write the script: " + (result.stderr or result.stdout).strip()[-300:])
     return result.stdout
 
 
 def _parse(answer: str) -> dict:
     start, end = answer.find("{"), answer.rfind("}")
     if start < 0 or end <= start:
-        raise WriterError("Claude did not return a script. Try again.")
+        raise WriterError("The writer did not return a script. Try again.")
     try:
         data = json.loads(answer[start:end + 1])
     except json.JSONDecodeError:
-        raise WriterError("Claude returned a script that could not be read. Try again.") from None
+        raise WriterError("The writer returned a script that could not be read. Try again.") from None
     problems = [e.message for e in Draft202012Validator(SCRIPT_SCHEMA).iter_errors(data)]
     if problems:
-        raise WriterError("Claude's script was not in the expected form: " + "; ".join(problems[:3]))
+        raise WriterError("The writer's script was not in the expected form: " + "; ".join(problems[:3]))
     return data
 
 
@@ -123,7 +123,7 @@ def draft(brief: str, language: str, language_name: str, seconds: int, ask=_ask_
                            scene_count=max(2, round(seconds / 6)))
     data = _parse(ask(prompt))
     if mixed and not all(s.get("spoken") for s in data["scenes"]):
-        raise WriterError("Claude left out the voice text for some scenes. Try again.")
+        raise WriterError("The writer left out the voice text for some scenes. Try again.")
     return {
         "title": data["title"],
         "scenes": [{"id": f"s{i:02d}", "narration": s["narration"].strip(),
@@ -161,11 +161,11 @@ def translate(narrations: list, language: str, language_name: str, ask=_ask_clau
         reply = json.loads(answer[start:end + 1])
         lines, spoken = reply["narrations"], reply.get("spoken") if mixed else None
     except (json.JSONDecodeError, KeyError, TypeError):
-        raise WriterError("Claude returned a translation that could not be read. Try again.") from None
+        raise WriterError("The writer returned a translation that could not be read. Try again.") from None
     for group in (lines, spoken) if mixed else (lines,):
         if not isinstance(group, list) or len(group) != len(narrations) \
                 or not all(isinstance(line, str) and line.strip() for line in group):
-            raise WriterError("Claude's translation did not match the scenes one for one. Try again.")
+            raise WriterError("The writer's translation did not match the scenes one for one. Try again.")
     return [line.strip() for line in lines], [line.strip() for line in spoken] if mixed else None
 
 
@@ -358,7 +358,7 @@ def describe(sources: str, typed: str = "", ask=_ask_claude, *, change: str = ""
     answer = re.sub(r"^```\w*\s*|\s*```$", "", answer).strip()
     answer = re.sub(r"\*\*(.+?)\*\*", r"\1", answer)  # labels as plain words: the box shows plain text
     if len(answer) < 80:
-        raise WriterError("Claude could not write a description from that material. Try again, or write it yourself.")
+        raise WriterError("The writer could not write a description from that material. Try again, or write it yourself.")
     return answer[:6000]
 
 
@@ -381,7 +381,7 @@ def suggest(brief: str, choices: dict, ask=_ask_claude, sources: str = "") -> di
         if not isinstance(data, dict):
             raise TypeError
     except (json.JSONDecodeError, TypeError):
-        raise WriterError("Claude's suggestions could not be read. Try again.") from None
+        raise WriterError("The writer's suggestions could not be read. Try again.") from None
     result = {key: _text(data.get(key)) for key in choices if _text(data.get(key)) in choices[key]}
     for key in free:
         value = data.get(key)
@@ -508,9 +508,9 @@ def storyboard(brief: str, language: str, language_name: str, seconds: int, ask=
         data = json.loads(answer[start:end + 1])
         scenes = [s for s in data["scenes"] if str(s.get("narration", "")).strip()]
     except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
-        raise WriterError("Claude returned a script that could not be read. Try again.") from None
+        raise WriterError("The writer returned a script that could not be read. Try again.") from None
     if not scenes:
-        raise WriterError("Claude did not return any scenes. Try again.")
+        raise WriterError("The writer did not return any scenes. Try again.")
     result = []
     for i, scene in enumerate(scenes[:40], 1):
         narration = str(scene["narration"]).strip()
@@ -661,7 +661,7 @@ def import_scenes(text: str, ask=_ask_claude, designed: bool = False) -> dict:
             data["scenes"] = [{"narration": str(s["narration"]).strip(), "visual": str(s.get("visual", "")).strip()}
                               for s in data["scenes"] if str(s.get("narration", "")).strip()]
         except (json.JSONDecodeError, KeyError, TypeError):
-            raise WriterError("Claude could not read scenes out of that text. Try again.") from None
+            raise WriterError("The writer could not read scenes out of that text. Try again.") from None
         if not data["scenes"]:
             raise WriterError("No scenes were found in that text.")
     characters, seen = [], set()
@@ -708,10 +708,10 @@ def thumbnails(title: str, narrations: list, language: str, language_name: str, 
         entries = json.loads(answer[start:end + 1])["thumbnails"]
         texts = [{"headline": str(e["headline"]).strip(), "cta": str(e.get("cta", "")).strip()} for e in entries]
     except (json.JSONDecodeError, KeyError, TypeError):
-        raise WriterError("Claude returned thumbnail text that could not be read. Try again.") from None
+        raise WriterError("The writer returned thumbnail text that could not be read. Try again.") from None
     texts = [t for t in texts if t["headline"]][:5]
     if len(texts) < 5:
-        raise WriterError("Claude returned fewer than five thumbnail texts. Try again.")
+        raise WriterError("The writer returned fewer than five thumbnail texts. Try again.")
     return texts
 
 
@@ -743,11 +743,11 @@ def design(narration: str, language: str, language_name: str, ask=_ask_claude, m
     try:
         result = json.loads(answer[start:end + 1])
     except json.JSONDecodeError:
-        raise WriterError("Claude returned a design that could not be read. Try again.") from None
+        raise WriterError("The writer returned a design that could not be read. Try again.") from None
     if not isinstance(result, dict) or result.get("template") == "screenshot":
-        raise WriterError("Claude returned a design that could not be used. Try again.")
+        raise WriterError("The writer returned a design that could not be used. Try again.")
     result = {k: v for k, v in result.items() if v not in ("", None, [])}
     problems = designed.problems_in(result)
     if problems:
-        raise WriterError("Claude's design was incomplete (" + "; ".join(problems) + "). Try again.")
+        raise WriterError("The writer's design was incomplete (" + "; ".join(problems) + "). Try again.")
     return result

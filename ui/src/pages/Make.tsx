@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Hammer, LoaderCircle, Mic, Pause, Play, Plus, Scissors, Sparkles, Trash2, TriangleAlert } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Hammer, LoaderCircle, Mic, Pause, Pencil, Play, Plus, Scissors, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { Characters } from "@/components/Characters"
@@ -84,6 +84,8 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
   const [flow, setFlow] = useState<FlowStatus | null>(null)
   const [shown, setShown] = useState<Record<string, number>>({})
   const [speaking, setSpeaking] = useState<number | null>(null)
+  /** The scene whose narration is open for typing on the Voice step. */
+  const [retyping, setRetyping] = useState<string | null>(null)
   /** The scene whose on-screen design is open for changing. */
   const [editing, setEditing] = useState<string | null>(null)
   /** The scene whose script notes (purpose, shot, sound…) are open. */
@@ -239,6 +241,16 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     if (!result.ok) toast.error(result.problems.join(" "))
     else watch(name, "animate")
   }
+  /** The rest of the video in one go: every scene without an animation is animated, then the video is built. */
+  async function makeAll() {
+    if (unsaved && !(await save())) return
+    const result = await api.animate(name, "all", "", "build")
+    if (!result.ok) toast.error(result.problems.join(" "))
+    else {
+      watch(name, "animate")
+      window.location.hash = `make/${name}/scenes`
+    }
+  }
   async function makeFootage(scene: string, maker: "flow" | "veo", prompt: string) {
     if (unsaved && !(await save())) return
     const result = await api.footage(name, scene, maker, prompt)
@@ -294,7 +306,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
   const made = progressOf(job, ai.length)
   const elapsed = job.began ? Date.now() / 1000 - job.began : 0
   const left = made && made.done > 0 && made.total > made.done ? Math.round(((elapsed / made.done) * (made.total - made.done)) / 60) : null
-  const flowTrouble = (imageFirst || (usesFlow && current.id === "scenes")) && flow && (!flow.connected || !flow.visible)
+  const flowTrouble = (imageFirst || (usesFlow && current.id === "scenes")) && flow && !flow.connected && !flow.asleep
 
   // ---- the panel of the step that is open -----------------------------------------------------------------
   let panel: ReactNode = null
@@ -398,7 +410,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   </div>
                   {detail === scene.id && (
                     <div className="mt-3 space-y-3">
-                      <Field label="Scene instructions" htmlFor={`make-see-${scene.id}`} hint="What the animation should show. Claude follows this when it makes the scene.">
+                      <Field label="Scene instructions" htmlFor={`make-see-${scene.id}`} hint="What the animation should show. The studio follows this when it makes the scene.">
                         <Textarea
                           id={`make-see-${scene.id}`}
                           disabled={scene.approved}
@@ -447,6 +459,17 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                 </Button>
               </>
             )}
+          </div>
+        )}
+        {draft.script && scenes.every((scene) => scene.visual.design && !["flow", "veo"].includes(scene.made_with ?? "")) && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3">
+            <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
+              <b className="text-foreground">Let the studio make the whole video.</b> It chooses how each scene is best drawn, animates every scene,
+              records the voice and builds the video. About five minutes a scene; you can stop it at any time and change any scene afterwards.
+            </p>
+            <Button disabled={job.running} onClick={() => void makeAll()}>
+              <Wand2 /> Make the whole video
+            </Button>
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -700,12 +723,50 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   {speaking === at ? <Pause className="size-3.5 fill-current" /> : <Play className="size-3.5 translate-x-px fill-current" />}
                 </button>
                 <div className="min-w-0 flex-1">
-                  <p lang={draft.language}>{scene.narration || <span className="text-muted-foreground">No narration yet</span>}</p>
+                  {retyping === scene.id ? (
+                    <>
+                      <Textarea
+                        id={`make-voice-say-${scene.id}`}
+                        aria-label={`What is said in line ${at + 1}`}
+                        lang={draft.language}
+                        autoFocus
+                        className="min-h-20"
+                        value={scene.narration}
+                        onChange={(event) => setScene(scene.id, { narration: event.target.value })}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") setRetyping(null)
+                        }}
+                      />
+                      <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                        <Button size="sm" onClick={() => setRetyping(null)}>
+                          <Check /> Done
+                        </Button>
+                        <span className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
+                          Saved as you type. A changed line needs recording again.
+                          {scene.tts_text?.trim() ? " This line also has its own spoken wording in Voice Studio: change that too." : ""}
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <p lang={draft.language}>{scene.narration || <span className="text-muted-foreground">No narration yet</span>}</p>
+                  )}
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     Line {at + 1} · {take ? "recorded" : "not recorded"}
                     {clips[scene.id]?.seconds != null ? ` · ${duration(clips[scene.id].seconds!)}` : ""}
                   </p>
                 </div>
+                {retyping !== scene.id && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSpeaking(null)
+                      setRetyping(scene.id)
+                    }}
+                    className="flex shrink-0 items-center gap-1 text-sm text-primary-soft underline underline-offset-2"
+                  >
+                    <Pencil className="text-brand size-3.5" /> Edit
+                  </button>
+                )}
                 <a href={`#voice-studio/${name}/${scene.id}`} className="shrink-0 text-sm text-primary-soft underline underline-offset-2">
                   Redo
                 </a>
@@ -943,9 +1004,9 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         <p role="alert" className="mb-4 flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-warning">
           <CircleAlert className="mt-0.5 size-5 shrink-0" />
           <span>
-            {flow!.connected
-              ? "The Google Flow tab is hidden, so nothing can be made right now. Bring the Chrome window with flow.google.com to the front and keep it visible; putting it on one half of the screen (Win + ←) works well."
-              : "Google Flow is not connected. Open Chrome with the Flow Connector extension and a flow.google.com tab, signed in to Google."}
+            {flow!.installed
+              ? `Google Flow is not ready, so nothing can be made right now. ${flow!.text}`
+              : "Google Flow is not set up on this computer: the Flow tool is not installed."}
           </span>
         </p>
       )}

@@ -153,7 +153,7 @@ def spend(kind: str, amount: int = 1) -> str | None:
     """Count `amount` of a tester's daily allowance. Returns why not when it would go over; nothing is counted then."""
     counts, limit = used(), limits()[kind]
     if counts.get(kind, 0) + amount > limit:
-        what = "scenes animated" if kind == "animate" else "requests to Claude"
+        what = "scenes animated" if kind == "animate" else "writing requests"
         return f"Today's tester allowance is used up ({limit} {what} a day). It starts again tomorrow."
     _store({"used": {"day": date.today().isoformat(), "counts": {**counts, kind: counts.get(kind, 0) + amount}}})
     return None

@@ -24,7 +24,8 @@ export function kmBetween(lon1: number, lat1: number, lon2: number, lat2: number
   return 6371 * 2 * Math.asin(Math.sqrt(a))
 }
 
-const CELLS: { lon: number; lat: number }[] = []
+/** Every land cell of the dotted world, by longitude and latitude. */
+export const CELLS: { lon: number; lat: number }[] = []
 LAND.forEach((row, r) => {
   for (let col = 0; col < WORLD.cols; col++) {
     if ((parseInt(row[col >> 2], 16) >> (3 - (col & 3))) & 1) CELLS.push({ lon: -180 + (col + 0.5) * WORLD.step, lat: WORLD.top - (r + 0.5) * WORLD.step })

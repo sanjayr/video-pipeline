@@ -245,6 +245,8 @@ export interface VoiceTake {
   params: Record<string, unknown>
   text: string
   take: number
+  /** The language it was recorded in (missing on recordings made before the history kept it). */
+  language?: string
   seconds: number
   created: string
   cost: Money
@@ -315,6 +317,7 @@ export interface Asset {
 export interface FlowStatus {
   installed: boolean
   connected: boolean
+  asleep: boolean
   visible: boolean
   plan: string
   text: string
@@ -700,6 +703,9 @@ export const api = {
   addEdited,
   removeEdited: (name: string, file: string) => post(`/api/projects/${encodeURIComponent(name)}/edited/${encodeURIComponent(file)}/delete`, {}),
   state: () => call<AppState>("/api/state"),
+  /** How far along each animated scene's small clip is ("ready", "drawing", or why it could not be drawn), and whether a still of it can be shown. */
+  previews: (name: string, tall: boolean) =>
+    call<{ scenes: Record<string, Record<string, { clip: string; still: boolean }>>; techniques?: Record<string, string[]> }>(`/api/projects/${encodeURIComponent(name)}/previews${tall ? "?tall=1" : ""}`),
   project: (name: string) => call<ProjectDetails>(`/api/projects/${encodeURIComponent(name)}`),
   job: () => call<Job>("/api/job"),
   sharing: () => call<Sharing>("/api/sharing"),
@@ -756,7 +762,8 @@ export const api = {
   timeline: (name: string) => call<BuiltTimeline>(`/api/projects/${encodeURIComponent(name)}/timeline`),
   saveDictionary: (words: Record<string, string>) => post("/api/dictionary", { words }),
   /** Has Claude Code write one scene's animation ("all": every scene without one), or change it as `note` asks. */
-  animate: (name: string, scene: string, note: string) => post(`/api/projects/${encodeURIComponent(name)}/animate`, { scene, note }),
+  /** `then: "build"` builds the video straight after the scenes are animated. */
+  animate: (name: string, scene: string, note: string, then?: "build") => post(`/api/projects/${encodeURIComponent(name)}/animate`, { scene, note, then }),
   /** Makes one scene's clip with Google Flow or Google Veo; `prompt` replaces the scene's description first. */
   footage: (name: string, scene: string, maker: "flow" | "veo", prompt: string) =>
     post(`/api/projects/${encodeURIComponent(name)}/footage`, { scene, maker, prompt }),

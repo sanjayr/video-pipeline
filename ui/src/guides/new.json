@@ -31,7 +31,7 @@
     },
     {
       "title": "More choices (optional)",
-      "text": "Open More choices to steer the audience, style, voice and brand. Leave it closed and Claude decides.",
+      "text": "Open More choices to steer the audience, style, voice and brand. Leave it closed and the studio decides.",
       "shots": [
         { "hash": "new", "focus": { "button": "More choices" }, "zoom": 1.2 }
       ]

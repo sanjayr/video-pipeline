@@ -1,40 +1,45 @@
-schema_version: 1
-product: samplegrow
-cut: main
-version: 1
-title: 'Sample: Time did the rest'
-language: en-IN
-formats:
-- 16x9
+brand:
+  accent: '#34D399'
+  background: '#0B1220'
+  text: '#E6EDF7'
 budget:
   inr: 0
   usd: 0
-voice:
-  provider: kokoro
-  model: kokoro-v1
-  params:
-    speaker: af_heart
-picture:
-  provider: dryrun
-  model: card
-brand:
-  background: '#0B1220'
-  accent: '#34D399'
-  text: '#E6EDF7'
+cut: main
+formats:
+- 16x9
+language: en-IN
 look: data
 music:
   file: assets/music-studio-upbeat.wav
+picture:
+  model: card
+  provider: dryrun
+product: samplegrow
 scenes:
 - id: s01
+  min_duration: 10
   narration: Set aside ten thousand rupees a month for twenty years. You put in twenty four lakh; it can grow to nearly a crore.
-  final: true
   plan:
     title: Time did the rest
     purpose: 'A reference scene: it shows what the studio''s animated scenes can look like.'
   visual:
-    prompt: The reference scene 'grow', drawn in code.
     design:
       template: title
       headline: Time did the rest
       code: film/s01.tsx
-  min_duration: 10
+    prompt: The reference scene 'grow', drawn in code.
+schema_version: 1
+title: 'Sample: Time did the rest'
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+  provider: kokoro
+whatsapp_formats:
+- 16x9
+versions:
+  16x9:
+  - 720p
+  - 480p

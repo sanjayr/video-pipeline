@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
@@ -355,7 +356,7 @@ def state():
         "releases": sorted(releases, key=lambda r: r["released"], reverse=True),
         "integrations": {
             "sarvam": "SARVAM_API_KEY" in keys, "fal": "FAL_KEY" in keys, "github": bool(remote),
-            "flow": bool(shutil.which("flow-auto"))},
+            "flow": library.tools()["flow"]},
         "repo": remote,
         "unpushed": False if tester else bool(_git("status", "--porcelain").stdout.strip()),
         "storage": {"cache": _folder_bytes(cache_dir()), "free": disk.free, "total": disk.total},
@@ -1127,7 +1128,9 @@ def act(name, action):
 
 @app.post("/api/projects/<name>/animate")
 def animate_scene(name):
-    """Have Claude Code write one scene's animation, or change it as the owner asks (`note`). A few minutes."""
+    """Have Claude Code write one scene's animation, or change it as the owner asks (`note`). A few minutes.
+    With `then: "build"` the video is built straight afterwards, so "all" followed by a build is the whole video
+    made in one go from its script."""
     folder = _project_dir(name)
     if not (folder / "project.yaml").is_file():
         abort(404)
@@ -1135,6 +1138,7 @@ def animate_scene(name):
     scene, note = str(body.get("scene", "")), str(body.get("note", ""))[:2000]
     if not re.fullmatch(r"s\d{2,3}|all|redo", scene):
         abort(400)
+    then_build = body.get("then") == "build"
 
     def work(say) -> None:
         todo = [scene]
@@ -1156,6 +1160,9 @@ def animate_scene(name):
                 film.animate_all(folder, todo, say)
         except writer.WriterError as error:
             raise Stop(str(error), 1) from None
+        if then_build:  # free: a build never pays for anything without the owner's approval
+            say("")
+            run(folder, say=say)
     return _start("animate", name, work)
 
 
@@ -1218,22 +1225,51 @@ def scene_backdrop(name):
     return jsonify({"ok": True, "file": saved})
 
 
-_preview_lock = threading.Lock()
+_preview_queue: "queue.Queue" = queue.Queue()  # small clips waiting to be made, in the order they were asked for
+_preview_state: dict = {}  # clip -> "drawing", or (when its code was last changed, why it could not be drawn)
+_preview_guard = threading.Lock()
+_preview_worker = None
 
 
 def _preview_clip(folder: Path, scene: str, shape: str) -> Path:
-    """Where a coded scene's small clip is. A scene written by hand, or a sample, may never have had one drawn:
-    then it is cut from the finished video, so the film strip never shows an empty frame. A studio set up from
-    the repository has neither the small clips nor the finished videos (both stay out of git): there the clip is
-    drawn from the scene's own code, once."""
+    """Where a coded scene's small clip is. A scene written by hand, or a sample, may never have had one drawn,
+    and a studio set up from the repository has neither the small clips nor the finished videos (both stay out
+    of git). A missing clip is made in the background: cut from the finished video, else drawn from the scene's
+    own code. The request that found it missing never waits: drawing takes most of a minute a clip, longer than
+    a page's request lasts through the sharing link, so the page asks `previews` how far along it is."""
     clip = folder / "film" / "preview" / f"{scene}-{shape}.mp4"
     code = folder / "film" / f"{scene}.tsx"
     if clip.is_file() or not code.is_file():
         return clip
-    with _preview_lock:  # one at a time: cutting and drawing are heavy, and the page asks for several at once
-        if not clip.is_file() and not _cut_preview(folder, scene, shape, clip, code):
-            _draw_preview(folder, scene, shape, clip, code)
+    global _preview_worker
+    with _preview_guard:
+        state = _preview_state.get(str(clip))
+        if state == "drawing" or (isinstance(state, tuple) and state[0] == code.stat().st_mtime):
+            return clip  # already waiting, or it failed and the code has not changed since
+        _preview_state[str(clip)] = "drawing"
+        _preview_queue.put((folder, scene, shape, clip, code))
+        if _preview_worker is None or not _preview_worker.is_alive():
+            _preview_worker = threading.Thread(target=_make_previews, daemon=True)
+            _preview_worker.start()
     return clip
+
+
+def _make_previews() -> None:
+    """One clip at a time: cutting and drawing are heavy, and the page asks for a whole film strip at once."""
+    while True:
+        folder, scene, shape, clip, code = _preview_queue.get()
+        changed, why = code.stat().st_mtime if code.is_file() else 0, ""
+        try:
+            if not clip.is_file() and not _cut_preview(folder, scene, shape, clip, code):
+                why = _draw_preview(folder, scene, shape, clip, code)
+        except Exception as error:  # the worker must outlive any one clip
+            why = str(error) or type(error).__name__
+        with _preview_guard:
+            if clip.is_file() or why is None:  # None: put off (the video is being worked on), ask again later
+                _preview_state.pop(str(clip), None)
+            else:
+                _preview_state[str(clip)] = (changed, why or "The picture could not be drawn.")
+                print(f"preview   {folder.name} {scene} {shape}: {why}", flush=True)
 
 
 def _cut_preview(folder: Path, scene: str, shape: str, clip: Path, code: Path) -> bool:
@@ -1260,25 +1296,58 @@ def _cut_preview(folder: Path, scene: str, shape: str, clip: Path, code: Path) -
     return clip.is_file()
 
 
-_undrawable: dict = {}  # scene code that could not be drawn, by when it was last changed: not tried again until it changes
-
-
-def _draw_preview(folder: Path, scene: str, shape: str, clip: Path, code: Path) -> None:
-    """Draw the scene's small clip in the shape asked for, from its code as it stands. Never while the video is
-    being worked on: the code may be half written, and the job draws the clips itself when it finishes."""
-    changed = code.stat().st_mtime
-    if _busy(folder.name) or _undrawable.get(str(clip)) == changed:
-        return
+def _draw_preview(folder: Path, scene: str, shape: str, clip: Path, code: Path):
+    """Draw the scene's small clip in the shape asked for, from its code as it stands. Answers why it could not
+    be ("" when it was), or None when it was put off: never while the video is being worked on, when the code
+    may be half written and the job draws the clips itself as it finishes."""
+    if _busy(folder.name):
+        return None
     try:
         data = load(folder)
         about = next(s for s in data["scenes"] if s["id"] == scene)
         seconds = film._about(folder)["planned"].get(scene) or film.planned_seconds(folder, about)
         brand = {**load_settings()["graphics"]["brand"], **data.get("brand", {})}
         film.preview(folder, scene, brand, data["language"], seconds, say=lambda line: None, shapes=(shape,))
-    except (ProjectError, writer.WriterError, OSError, ValueError, KeyError, StopIteration):
-        pass
-    if not clip.is_file():
-        _undrawable[str(clip)] = changed
+    except (ProjectError, writer.WriterError, OSError, ValueError, KeyError, StopIteration) as error:
+        return str(error) or type(error).__name__
+    return ""
+
+
+def _preview_status(folder: Path, scene: str, shape: str) -> dict:
+    """`clip`: ready, drawing, or the reason a scene's small clip could not be made; `still`: whether there is a
+    picture of it to show meanwhile. Asking starts the making."""
+    clip = _preview_clip(folder, scene, shape)
+    state = _preview_state.get(str(clip))
+    return {"clip": "ready" if clip.is_file() else state[1] if isinstance(state, tuple) else "drawing",
+            "still": clip.is_file() or clip.with_suffix(".jpg").is_file()}
+
+
+@app.get("/api/projects/<name>/previews")
+def previews(name):
+    """How far along each coded scene's small clip is, so the film strip shows a picture, "being drawn" or the
+    reason, and never a broken frame. `tall` asks about the tall clips as well."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    shapes = ("wide", "tall") if request.args.get("tall") else ("wide",)
+    scenes = sorted(code.stem for code in (folder / "film").glob("s*.tsx") if re.fullmatch(r"s\d{2,3}", code.stem))
+    return jsonify({"scenes": {scene: {shape: _preview_status(folder, scene, shape) for shape in shapes} for scene in scenes},
+                    "techniques": _techniques(folder)})
+
+
+def _techniques(folder: Path) -> dict:
+    """{scene: [names]}: the animation techniques the studio has chosen for each scene (pipeline/skills.py), from
+    the film's direction once it is written and from the scene's own words before that."""
+    from . import skills
+    try:
+        data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8")) or {}
+        if not film.look_of(folder, data):
+            return {}
+        direction = folder / "film" / "DIRECTION.md"
+        picked = skills.chosen(direction.read_text(encoding="utf-8") if direction.is_file() else "", data)
+    except (OSError, yaml.YAMLError, KeyError, TypeError):
+        return {}
+    return {scene: skills.names(ids) for scene, ids in picked.items() if ids}
 
 
 @app.get("/film/<name>/<scene>-<shape>.mp4")
@@ -1293,21 +1362,24 @@ def film_preview(name, scene, shape):
 @app.get("/poster/<name>/<scene>-<shape>.jpg")
 def scene_poster(name, scene, shape):
     """A still picture of one scene's clip, for the film strip: a picture always shows, where a video may not
-    have loaded its first frame yet. `shape` is wide or tall for a coded scene, footage for a Flow or Veo clip."""
+    have loaded its first frame yet. `shape` is wide or tall for a coded scene, footage for a Flow or Veo clip.
+    The stills of coded scenes are kept in git, so a studio set up from the repository shows them at once."""
     if not re.fullmatch(r"s\d{2,3}", scene) or shape not in ("wide", "tall", "footage"):
         abort(400)
     folder = _project_dir(name)
-    clip = folder / "film" / "preview" / f"{scene}-{shape}.mp4" if shape == "footage" else _preview_clip(folder, scene, shape)
+    out = folder / "film" / "preview"
+    picture = out / f"{scene}-{shape}.jpg"
+    clip = out / f"{scene}-{shape}.mp4" if shape == "footage" else _preview_clip(folder, scene, shape)
     if shape == "footage":
         data = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8")) if (folder / "project.yaml").is_file() else {}
         file = next((s["visual"].get("file") for s in data.get("scenes", []) if s["id"] == scene), None)
         clip = folder / file if file else clip
+    elif not clip.is_file() and picture.is_file():  # the clip is still to be made: the still that came with the video
+        return send_from_directory(out, picture.name, max_age=0)
     if clip.is_file() and clip.suffix.lower() in media_module.IMAGE_TYPES:  # the owner's own picture is its own still
         return send_from_directory(clip.parent, clip.name, max_age=0)
     if not clip.is_file() or clip.suffix.lower() not in media_module.VIDEO_TYPES:
         abort(404)
-    out = folder / "film" / "preview"
-    picture = out / f"{scene}-{shape}.jpg"
     if not picture.is_file() or picture.stat().st_mtime < clip.stat().st_mtime:
         out.mkdir(parents=True, exist_ok=True)
         seconds = float(ff.probe(clip)["format"].get("duration") or 0)

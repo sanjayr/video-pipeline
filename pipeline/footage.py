@@ -1,6 +1,6 @@
 """Footage for one scene from Google Flow or Google Veo, as an alternative to Claude Code's animation.
 
-Both are reached through Google Flow in the owner's own Chrome (the Flow Connector extension), signed in to
+Both are reached through Google Flow by the Flow MCP tool in its own Chrome window, signed in to
 their Google account: "flow" uses Flow's own video model, "veo" uses Veo. One scene at a time, straight from
 the scene's description to a clip. The clip is kept in the project's assets and becomes the scene's picture
 (`visual.file`, with `made_with` saying which maker); the scene's animation and plain layout stay, so the

@@ -51,7 +51,7 @@ def ask_about_picture(prompt: str, picture: Path) -> str:
     """Claude Code, allowed only to read the one picture put in an otherwise empty folder."""
     claude = shutil.which("claude")
     if not claude:
-        raise WriterError("Claude Code is not installed on this computer.")
+        raise WriterError("The writer is not installed on this computer.")
     cache_dir().mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
     with tempfile.TemporaryDirectory(prefix="brand-", dir=cache_dir()) as folder:
@@ -61,9 +61,9 @@ def ask_about_picture(prompt: str, picture: Path) -> str:
                                     input=prompt, cwd=folder, env=env, capture_output=True, text=True,
                                     encoding="utf-8", errors="replace", timeout=240)
         except subprocess.TimeoutExpired:
-            raise WriterError("Claude took too long to look at the website. Try again.") from None
+            raise WriterError("The writer took too long to look at the website. Try again.") from None
     if result.returncode != 0:
-        raise WriterError("Claude Code could not look at the website: " + (result.stderr or result.stdout).strip()[-300:])
+        raise WriterError("The writer could not look at the website: " + (result.stderr or result.stdout).strip()[-300:])
     return result.stdout
 
 
@@ -88,7 +88,7 @@ def tidy(answer: str, picture: Path) -> dict:
         if not isinstance(data, dict):
             raise TypeError
     except (json.JSONDecodeError, TypeError):
-        raise WriterError("Claude's reading of the website could not be understood. Try again.") from None
+        raise WriterError("The writer's reading of the website could not be understood. Try again.") from None
     words = lambda value, limit=300: " ".join(str(value or "").split())[:limit] if isinstance(value, (str, int, float)) else ""
     given = data.get("colours") if isinstance(data.get("colours"), dict) else {}
     colours = {key: _hex(given.get(key)) for key in ("background", "accent", "text")}

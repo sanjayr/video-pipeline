@@ -689,10 +689,44 @@ def test_flow_scene_gets_an_image_then_an_approved_image_becomes_its_clip(projec
     assert clips["s01"]["in_use"] == built["clips"][0]["key"] and clips["s01"]["takes"][0]["same"]
     assert run(project, say=quiet)["run"]["cache_misses"] == 0 and len(videos) == 2  # a rebuild asks Flow for nothing
 
-    assert flow.files_in('notice\n{"id": "x", "status": "done", "files": ["C:/a/1.jpg", {"path": "C:/a/2.png"}]}')[0] == [
-        Path("C:/a/1.jpg"), Path("C:/a/2.png")]
-    assert flow.files_in('{"status": "failed", "files": [], "error": "policy-block: no"}') == ([], "policy-block: no")
-    assert flow.files_in("C:\\Users\\x\\Downloads\\flow-auto\\1.jpg\n")[0] == [Path("C:\\Users\\x\\Downloads\\flow-auto\\1.jpg")]
+    # what the Flow tool is asked for: its own model names, the approved image as first frame, the cast as references
+    from pipeline.settings import load_settings
+    config = load_settings()["providers"]["flow"]
+    clip = flow.scene_from("flow-frame-to-video", "A desk", ["--image", project / "a.jpg", "--model", "omni-flash", "--duration", 5,
+                                                             "--aspect-ratio", "16:9", "--resolution", "720p", "--character", "MEERA"], config)
+    assert clip == {"prompt": "A desk", "type": "video", "model": "Omni 1.2 Flash", "aspect_ratio": "16:9", "max_credits": config["max_credits"],
+                    "duration": 5, "resolution": "720p", "first_frame": str((project / "a.jpg").resolve())}
+    still = flow.scene_from("flow-text-to-image", "A desk", ["--model", "nano-banana-2", "--aspect-ratio", "9:16", "--outputs", 1,
+                                                             "--character", "MEERA"], config)
+    assert still["type"] == "image" and still["model"] == "latest" and still["reference_images"] == ["asset:MEERA"] and "duration" not in still
+    veo = flow.scene_from("flow-text-to-video", "A desk", ["--model", "veo-3.1-fast", "--duration", 8, "--aspect-ratio", "16:9",
+                                                           "--resolution", "720p"], config)
+    assert veo["model"] == "Veo 3.1 - Fast" and "resolution" not in veo
+
+    # a full request against a stand-in for the tool: status, queue, wait, files; and its refusals in plain words
+    asked, tool = [], {"project": True, "ends": "done"}
+
+    def fake_call(config, method, body=None, seconds=120):
+        asked.append((method, body))
+        if method == "status":
+            return {"flow": {"signedIn": True, "inProject": tool["project"]}}
+        if method == "generate":
+            return {"jobs": [{"id": "j1", "status": "queued"}]}
+        return {"jobs": [{"id": "j1", "status": tool["ends"], "files": [str(project / "project.yaml")] if tool["ends"] == "done" else [],
+                          "error": "Flow quotes 40 credits for this scene, above max_credits=25."}]}
+
+    monkeypatch.undo()  # the real _create again, talking to the stand-in
+    monkeypatch.setattr(flow, "start", lambda config: None)
+    monkeypatch.setattr(flow, "call", fake_call)
+    provider, wanted = flow.FlowPicture(load_settings()), ["--model", "nano-banana-2", "--aspect-ratio", "16:9"]
+    assert provider._create("flow-text-to-image", "A desk", wanted, "x", 1) == [project / "project.yaml"]
+    assert [m for m, _ in asked] == ["status", "generate", "wait"] and asked[1][1]["scenes"][0]["model"] == "latest"
+    tool["ends"] = "failed"
+    with pytest.raises(RuntimeError, match="credits do not cover this"):
+        provider._create("flow-text-to-image", "A desk", wanted, "x", 1)
+    tool["project"] = False
+    with pytest.raises(RuntimeError, match="No Flow project is open"):
+        provider._create("flow-text-to-image", "A desk", wanted, "x", 1)
 
 
 def test_scenes_pasted_from_notebooklm_are_read_or_sorted_out():
@@ -1332,7 +1366,7 @@ def test_a_scene_can_be_made_with_google_flow_or_veo_instead(project, monkeypatc
 
     saved = footage.make(project, "s01", "veo", say=quiet, provider=Flow())
     mode, prompt, options = asked[0]
-    assert mode == "flow-text-to-video" and options[:4] == ["--model", "veo-3.1-fast", "--duration", "8"]  # Veo is always 8 s
+    assert mode == "flow-text-to-video" and options[:4] == ["--model", "veo-3.1-lite", "--duration", "8"]  # Veo is always 8 s
     assert prompt.startswith("A shopkeeper counting cash Cinematic. Navy and gold.") and "No on-screen text" in prompt
     scene = load(project)["scenes"][0]
     assert saved == "assets/footage-s01-1.mp4" and scene["visual"]["file"] == saved and scene["made_with"] == "veo"
@@ -1990,3 +2024,146 @@ def test_versions_must_belong_to_a_listed_format(project):
     edit(project, lambda d: d.update(versions={"16x9": ["4k"]}))
     with pytest.raises(ProjectError):
         load(project)
+
+
+def test_a_scene_whose_small_clip_is_missing_never_shows_a_broken_picture(project, monkeypatch):
+    """A studio set up from the repository has the scenes' code but not their small clips. The page is told
+    "drawing" straight away (the request never waits for the drawing), then "ready", or the reason."""
+    import time
+    from pipeline import ff, film, web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    monkeypatch.setattr(web, "_preview_state", {})
+    site = web.app.test_client()
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    (project / "film").mkdir(exist_ok=True)
+    (project / "film" / "s01.tsx").write_text("// scene", encoding="utf-8")
+    (project / "film" / "s02.tsx").write_text("// scene", encoding="utf-8")
+    preview = project / "film" / "preview"
+
+    def draw(folder, scene, brand, language, seconds, say=print, shapes=("wide", "tall")):
+        time.sleep(1)  # drawing takes far longer than a page's request should
+        if scene == "s02":
+            raise writer.WriterError("Chrome is not installed.")
+        preview.mkdir(exist_ok=True)
+        ff.ffmpeg(["-f", "lavfi", "-i", "testsrc=size=320x180:rate=10:duration=1", "-pix_fmt", "yuv420p", preview / f"{scene}-wide.mp4"])
+
+    monkeypatch.setattr(film, "preview", draw)
+
+    def ask():
+        return site.get(f"/api/projects/{project.name}/previews").get_json()["scenes"]
+
+    began = time.time()
+    assert ask() == {"s01": {"wide": {"clip": "drawing", "still": False}}, "s02": {"wide": {"clip": "drawing", "still": False}}}
+    assert site.get(f"/poster/{project.name}/s01-wide.jpg").status_code == 404
+    assert time.time() - began < 0.9, "the page waited for the drawing"
+    for _ in range(100):
+        if "drawing" not in (ask()["s01"]["wide"]["clip"], ask()["s02"]["wide"]["clip"]):
+            break
+        time.sleep(0.2)
+    assert ask() == {"s01": {"wide": {"clip": "ready", "still": True}}, "s02": {"wide": {"clip": "Chrome is not installed.", "still": False}}}
+    assert site.get(f"/poster/{project.name}/s01-wide.jpg").status_code == 200
+    assert site.get(f"/film/{project.name}/s01-wide.mp4").status_code == 200
+
+    # the still that came with the video (kept in git) shows while its clip is still to be drawn
+    (preview / "s01-wide.mp4").unlink()
+    assert ask()["s01"]["wide"] == {"clip": "drawing", "still": True}
+    assert site.get(f"/poster/{project.name}/s01-wide.jpg").status_code == 200
+
+
+def test_the_studio_chooses_the_techniques_for_each_scene(project, monkeypatch):
+    """The studio knows several ways to draw (designed/skills/). The film's director picks one or two for each
+    scene; a scene the direction does not cover gets them from its own words; the animator is told which to read."""
+    import re
+    from pipeline import film, skills, web
+    from pipeline.settings import ROOT as root
+
+    known = {skill["id"]: skill for skill in skills.catalogue()}
+    assert {"space", "morph", "charts", "type", "organic", "sketch", "maps", "product", "counts", "photo"} <= set(known)
+    code = (root / "designed" / "src" / "techniques.tsx").read_text(encoding="utf-8")
+    kit = (root / "designed" / "KIT.md").read_text(encoding="utf-8")
+    for skill in known.values():  # every page says when to use it, and the scene it points to is there
+        assert skill["when"] and skill["words"] and skill["kinds"]
+        assert not skill["example"] or (skills.FOLDER / skill["example"]).is_file()
+        assert f"`{skill['id']}.md`" in kit
+    for tool in ("Space", "Solid", "Globe", "orbit", "shape", "shapeTo", "along", "drawn", "plot", "slices", "tiles", "fitType",
+                 "Letters", "textWidth", "wave", "wander", "sketch", "Sketch"):  # what the rulebook promises is in the kit
+        assert re.search(rf"export (?:const|function) {tool}\b", code), tool
+
+    def scene(words, **more):
+        return {"id": "s01", "narration": words, "visual": {"design": {}}, **more}
+
+    # from the words alone
+    assert skills.guess(scene("Sales grew 40% in 2024 and 65% in 2025.")) == ["charts"]
+    assert skills.guess(scene("We ship to forty countries worldwide.")) [0] == "space"
+    assert skills.guess(scene("Open the app and press the button.")) == ["product"]
+    assert skills.guess(scene("Register free today."), "advert") == ["type"]
+    assert skills.guess(scene("Sales grew 40% then 65%."), "advert") == ["type"]  # an advert never charts
+    assert skills.guess(scene("Nothing in particular.")) == [] and skills.guess(scene("Nothing in particular."), "advert") == ["type"]
+    assert skills.guess(scene("Hello.", visual={"design": {}, "backdrop": "assets/a.jpg"}))[0] == "photo"
+
+    # the director's choice wins, unknown names are dropped, at most two, and uncovered scenes fall back to their words
+    direction = ("## Concept\nKind: explainer\nA dot.\n\n## Techniques\n- s01: charts, morph, space\n- `s02`: fireworks, organic\n\n"
+                 "## Type\n- s03: sketch\n")
+    film_data = {"scenes": [scene("a"), {**scene("b"), "id": "s02"}, {**scene("Open the app."), "id": "s03"}]}
+    assert skills.chosen(direction, film_data) == {"s01": ["charts", "morph"], "s02": ["organic"], "s03": ["product"]}
+    assert skills.kind_of(direction) == "explainer" and skills.kind_of("## Concept\nKind: Advert\n") == "advert"
+    assert skills.names(["charts", "nothing", "space"]) == ["Charts from figures", "Space (real 3D)"]
+
+    # the director is shown the list; the animator's brief names the pages; the workspace holds them
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    data = yaml.safe_load((project / "project.yaml").read_text(encoding="utf-8"))
+    brand = {"background": "#f5f3ee", "accent": "#e4572e", "text": "#1b2a41"}
+    seen = []
+
+    def director(prompt):
+        seen.append(prompt)
+        return direction + "\n" + "More lines so that the page is long enough to be kept. " * 8
+
+    written = film.direction(project, data, brand, ask=director, say=quiet)
+    assert "## Techniques" in seen[0] and "- `charts` (explainer):" in seen[0] and "- `type` (advert, explainer):" in seen[0]
+    assert "- s01: charts, morph" in written and (project / "film" / "DIRECTION.md").is_file()
+    first = data["scenes"][0]["id"]
+    page = film.brief({**data, "_techniques": skills.chosen(written, data)}, brand, {}, [])
+    assert "Techniques chosen for this scene" in page and "`skills/charts.md`, `skills/morph.md`" in page
+    assert "Techniques chosen" not in film.brief(data, brand, {}, [])
+    skills.give(project / "work")
+    assert (project / "work" / "skills" / "space.md").is_file()
+    assert '"../../src/kit"' in (project / "work" / "skills" / "space.tsx").read_text(encoding="utf-8")
+
+    # the website shows the choice by name
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    shown = web.app.test_client().get(f"/api/projects/{project.name}/previews").get_json()["techniques"]
+    assert shown[first] == ["Charts from figures", "Shape morph"]
+
+
+def test_the_whole_video_is_made_in_one_go(project, monkeypatch):
+    """"Make the whole video": every scene without an animation is animated, then the video is built, as one job."""
+    import time
+    from pipeline import web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    monkeypatch.setattr(web.library, "remember_job", lambda record: None)
+    from pipeline.settings import load_settings
+    real = load_settings()
+    monkeypatch.setattr(web, "load_settings", lambda: {**real, "film": {**real["film"], "review": False}})
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    done = []
+    monkeypatch.setattr(web.film, "animate_all", lambda folder, todo, say: done.append(("animate", list(todo))))
+    monkeypatch.setattr(web.film, "animate", lambda folder, scene, note, say: done.append(("animate", [scene])))
+    monkeypatch.setattr(web, "run", lambda folder, say=print, **more: done.append(("build", Path(folder).name)))
+    site = web.app.test_client()
+
+    def go(body):
+        assert site.post(f"/api/projects/{project.name}/animate", json=body).get_json() == {"ok": True}
+        for _ in range(200):
+            if not web.JOB["running"]:
+                return
+            time.sleep(0.05)
+        pytest.fail("the job never ended")
+
+    scenes = [s["id"] for s in load(project)["scenes"]]
+    go({"scene": "all", "note": "", "then": "build"})
+    assert web.JOB["status"] == "done" and done[-1] == ("build", project.name)
+    assert [scene for kind, ids in done[:-1] for scene in ids] == scenes
+    done.clear()
+    go({"scene": scenes[0], "note": ""})  # one scene by itself is not followed by a build
+    assert done == [("animate", [scenes[0]])]

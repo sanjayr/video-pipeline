@@ -1,0 +1,227 @@
+{
+  "project": "boostyourchildsmemoryin2-main-en-in",
+  "title": "Boost Your Child's Memory in 2.5 Hours",
+  "voice": [
+    {
+      "scene": "s01",
+      "key": "e0a60dcd1a428a681e7e5c31eb9fea371aed9cd07364b1e5b7e515eceb878883",
+      "sha256": "162938a44ef00aa05600bba691892ec16d5540978d4589ac6820b9dd5d7c31a2",
+      "seconds": 8.128,
+      "cached": true,
+      "text": "Does your child study hard but still forget? Many parents know this worry. What if remembering could become quicker, easier and much more fun?"
+    },
+    {
+      "scene": "s02",
+      "key": "cf21bdecfc1d473a9eb8713c1ca45864bcdd2076fe5e63e361b7966b253fe25c",
+      "sha256": "429a9a87f38c937d76e064e4c4aed6ab1c774edeaead7cd7f0957b24b4618cbc",
+      "seconds": 9.92,
+      "cached": true,
+      "text": "Join Boost Your Child's Memory in just two and a half Hours, a live online webinar. Learn how to memorize anything with ten times speed, in simple English."
+    },
+    {
+      "scene": "s03",
+      "key": "a744f1b28a0c1fef015a80631a9276efae4349e1433eb3603ed9c731383cd9fc",
+      "sha256": "993f91a8a1f4685e0d34499b0580cfe97f755e0a96e56cf48847a5639657e86d",
+      "seconds": 8.512,
+      "cached": true,
+      "text": "See how to use memory techniques in studies and make learning fun. Balance study and play, without giving up any extracurricular activities."
+    },
+    {
+      "scene": "s04",
+      "key": "2d0a2e1e91a75ad749e03811d5ee42dda9e6b8cb5bb0270dbc64b3494f8105af",
+      "sha256": "855714869ab6ab5af15f5651474ded8d62460ff68c16190ee88d00ca715d18f4",
+      "seconds": 10.453,
+      "cached": true,
+      "text": "Your coach, Deepak T.R, has 22 years in education and training, and has trained over 25 thousand students, teachers, professionals and housewives."
+    },
+    {
+      "scene": "s05",
+      "key": "bb34295662bd272324818b52f5b230fd62a30905adb19358659f9d6843faa1c9",
+      "sha256": "cd1263fd06b25cbac5c10b9c20382cd7d69bf1de7872d98d2486d9b25435a137",
+      "seconds": 11.584,
+      "cached": true,
+      "text": "Join on Sunday, 6th December 2026, 4 to 6:30 PM. Register before midnight and get the Train Your Brain ebook free. Recordings are provided too."
+    },
+    {
+      "scene": "s06",
+      "key": "31f453f880cfa69fa4226435b1e069ddbe105db6398e15260bdabd7cfa84acf4",
+      "sha256": "6c27454c5d4ae2a01296468de464c7982ead23faa4a8fa3278745b8788c455ec",
+      "seconds": 11.499,
+      "cached": true,
+      "text": "Register now for ninety nine rupees only. This offer ends at midnight, then the price is nine hundred and ninety nine rupees. Seats are very limited, so book your child's place today!"
+    }
+  ],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 8.4333
+    },
+    {
+      "scene": "s02",
+      "designed": "stat",
+      "seconds": 10.2333
+    },
+    {
+      "scene": "s03",
+      "designed": "bullets",
+      "seconds": 8.8333
+    },
+    {
+      "scene": "s04",
+      "designed": "stat",
+      "seconds": 10.7667
+    },
+    {
+      "scene": "s05",
+      "designed": "bullets",
+      "seconds": 11.9
+    },
+    {
+      "scene": "s06",
+      "designed": "title",
+      "seconds": 11.8
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "9x16",
+      "variant": "whatsapp",
+      "file": "renders/boostyourchildsmemoryin2_main_v001_9x16_en-IN_720p_whatsapp.mp4",
+      "key": "5da547f993351b6b1847b591cd1cb4e4b36dfc5892cfb8f62f71a83199ef002e",
+      "sha256": "e163f77937f07e845348da1801ec6993ea8a02d999d4162ca62f7af33e27c51c",
+      "bytes": 15448642,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok",
+          "no_b_frames": "ok",
+          "size": "ok"
+        }
+      }
+    }
+  ],
+  "captions": {
+    "cues": 12,
+    "files": [
+      "build/captions.srt",
+      "build/captions.vtt",
+      "renders/boostyourchildsmemoryin2_main_v001_en-IN.srt",
+      "renders/boostyourchildsmemoryin2_main_v001_en-IN.vtt"
+    ],
+    "timed_from_speech": 6
+  },
+  "mix": {
+    "key": "d8ef361c83aa62fa60fc3b160bf5376cc50bda0f1e51179f8bd8a960e548a2ab",
+    "sha256": "bd9a1cabbb56374abf18b576a0a560cad0185d1d8e5e980b839687c6db695ccf",
+    "cached": false,
+    "target_lufs": -14
+  },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/boostyourchildsmemoryin2_main_v001_en-IN_thumb1.jpg",
+      "key": "e017c5d1e33fca8d705fa4ec1e6ec647b3a6c31522daa6ae2fa177617fdd682d",
+      "sha256": "205bfedf2e26ba1b4f377c07bd65aacf4f085ecc4f0ec19df24a36250f556569",
+      "bytes": 102858,
+      "cached": false,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Boost Your Child's Memory in 2.5 Hours",
+      "cta": "Register now for ₹99 only"
+    },
+    {
+      "number": 2,
+      "file": "renders/boostyourchildsmemoryin2_main_v001_en-IN_thumb2.jpg",
+      "key": "066b8bb3cfa6a14856ab2d5ca964a6cccb8accb78178da180319d17083b32722",
+      "sha256": "2bb8deabcaba2c5258bd0b78d5d40cedb803ca321807ccbb60ccb66a094477d4",
+      "bytes": 83460,
+      "cached": false,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Does your child study hard but still forget?",
+      "cta": "Register now for ₹99 only"
+    },
+    {
+      "number": 3,
+      "file": "renders/boostyourchildsmemoryin2_main_v001_en-IN_thumb3.jpg",
+      "key": "0a0c87e3cc6af13ba0d1af694c8518b19c8d799035e7b1f76c702190f4cf00ae",
+      "sha256": "3edcf52ca75e9238aa4861005142f0d3f9f532a79ed198bece048591d666afdd",
+      "bytes": 88525,
+      "cached": false,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Your coach, Deepak T.R, has 22 years in education and…",
+      "cta": "Register now for ₹99 only"
+    },
+    {
+      "number": 4,
+      "file": "renders/boostyourchildsmemoryin2_main_v001_en-IN_thumb4.jpg",
+      "key": "313bd95493998408549898bdacf8862a576c2da7873aa4b8d58ff2dc83c1f784",
+      "sha256": "a92c557684f036c8262804f9d398b2b958e2bd9cdee158720920046f763c9dfa",
+      "bytes": 51214,
+      "cached": false,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Boost Your Child's Memory in 2.5 Hours",
+      "cta": "Register now for ₹99 only"
+    },
+    {
+      "number": 5,
+      "file": "renders/boostyourchildsmemoryin2_main_v001_en-IN_thumb5.jpg",
+      "key": "88b5aaba1af1eec223598ba291840367b2f652f89a167b5459208305ca45baba",
+      "sha256": "fa3c59df62b7070927a4101bf1eb93979ee0418cd08dd7863611f3df66aae879",
+      "bytes": 120370,
+      "cached": false,
+      "size": [
+        720,
+        1280
+      ],
+      "headline": "Does your child study hard but still forget?",
+      "cta": "Register now for ₹99 only"
+    }
+  ],
+  "run": {
+    "started": "2026-12-03T06:48:20+00:00",
+    "pipeline": "0.1.0",
+    "commit": "caeec30",
+    "stopped_after": "qc",
+    "cache_hits": 11,
+    "cache_misses": 166,
+    "spent": {
+      "usd": 0,
+      "inr": 0
+    }
+  }
+}

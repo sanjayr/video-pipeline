@@ -93,7 +93,7 @@ export function ImportScenes({ languageName, filled, onUse }: { languageName: st
           </label>
           <Textarea id="import-text" className="min-h-36 bg-card" value={text} placeholder={"Title: …\nScene 1\nNarration: …\nVisual: …"} onChange={(event) => setText(event.target.value)} />
           <p className="mt-1.5 text-[0.82rem] text-muted-foreground">
-            Scenes written any other way can be pasted too: the studio then asks Claude Code on this computer to sort them into scenes, which takes up to a minute.
+            Scenes written any other way can be pasted too: the studio then sorts them into scenes itself, which takes up to a minute.
             The narration is kept word for word.
           </p>
           <Button className="mt-2" disabled={reading || !text.trim()} onClick={() => void read()}>
@@ -108,7 +108,7 @@ export function ImportScenes({ languageName, filled, onUse }: { languageName: st
             {script.scenes.length} {script.scenes.length === 1 ? "scene" : "scenes"}
             {script.characters?.length ? ` and ${script.characters.length} ${script.characters.length === 1 ? "character" : "characters"}` : ""} found
             {script.title ? ` · ${script.title}` : ""}
-            <span className="font-normal text-muted-foreground">{script.how === "claude" ? " · sorted out by Claude Code; check each line" : ""}</span>
+            <span className="font-normal text-muted-foreground">{script.how === "claude" ? " · sorted out by the studio; check each line" : ""}</span>
           </p>
           <ol className="max-h-72 space-y-2 overflow-auto">
             {script.scenes.map((scene, index) => (

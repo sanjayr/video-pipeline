@@ -1,0 +1,239 @@
+brand:
+  accent: '#C2442A'
+  background: '#FFF6D6'
+  text: '#1F2A44'
+budget:
+  inr: 0
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 9x16
+language: en-IN
+look: minimal
+music:
+  file: assets/music-studio-corporate.wav
+no_full:
+- 9x16
+picture:
+  model: card
+  provider: dryrun
+product: boostyourchildsmemoryin2
+pronunciation:
+  10x: ten times
+  '2.5': two and a half
+  25,000: twenty five thousand
+  T.R: T R
+  ₹99: ninety nine rupees
+  ₹999: nine hundred and ninety nine rupees
+scenes:
+- id: s01
+  narration: Does your child study hard but still forget? Many parents know this worry. What if remembering could become quicker, easier and much more fun?
+  plan:
+    title: The Forgetting Worry
+    purpose: Stop parents scrolling by naming a worry they recognise.
+    progression: The question arrives large, 'forget' is highlighted, and then a hopeful smaller line appears beneath it.
+    camera_angle: eye level
+    shot_type: medium
+    composition: Child at the study table in the lower middle, mother just behind, open space above.
+    movement: slow push-in
+    prompt: 'Bright flat illustration, vertical frame: an Indian school child of about twelve in a sky blue T-shirt sits at a study table with open books, looking puzzled and trying to remember, while a mother in a coral orange kurta watches with gentle concern; sunny yellow room, soft daylight, light paper grain, open space at the top.'
+    sound: Soft page turn and a small curious chime.
+    transition: A straight cut on the hopeful note to the webinar introduction.
+  visual:
+    design:
+      template: title
+      headline: Study hard, still forget?
+      subline: Remembering can be easier
+      code: film/s01.tsx
+    prompt: Show 'Study hard, still forget?' large, with 'forget' emphasised in coral. Then bring in 'Remembering can be easier'. The voice starts with empathy and lifts into hope.
+- id: s02
+  narration: Join Boost Your Child's Memory in just 2.5 Hours, a live online webinar. Learn how to memorize anything with 10x speed, in simple English.
+  plan:
+    title: Meet the Webinar
+    purpose: Present the webinar as the solution and state its main promise.
+    progression: A large 10x pops in, followed by its label and then the webinar's length and format.
+    camera_angle: eye level
+    shot_type: medium close-up
+    composition: Child and laptop centred, with floating study shapes around and space above.
+    movement: gentle push-in
+    prompt: 'Bright flat illustration, vertical frame: the same child in a sky blue T-shirt and mother in a coral orange kurta sit together before a laptop for an online class, the child''s face lighting up as colourful abstract shapes float upward; sunny yellow and sky blue room, soft daylight, light paper grain.'
+    sound: Quick upward whoosh and a bright chime.
+    transition: A straight cut to what the child can do with these techniques.
+  visual:
+    design:
+      template: stat
+      value: 10x
+      label: Speed to memorize anything
+      note: Live online · 2.5 hours · Simple English
+      code: film/s02.tsx
+    prompt: Show '10x' very large in coral, then 'Memorize anything faster', then 'Live online, 2.5 hours, simple English'. The voice becomes bright and confident.
+- id: s03
+  narration: See how to use memory techniques in studies and make learning fun. Balance study and play, without giving up any extracurricular activities.
+  plan:
+    title: Study and Play
+    purpose: Show the everyday benefits parents care about.
+    progression: The heading appears and three benefits arrive one at a time as the voice reaches them.
+    camera_angle: eye level
+    shot_type: wide
+    composition: Study table on one side and a doorway to a play area on the other, child moving between them.
+    movement: smooth sideways pan
+    prompt: 'Cheerful flat illustration, vertical frame: the same child in a sky blue T-shirt happily finishes studying at a bright table, then picks up a football and heads to a sunny play area, with books, a pencil and a wall clock nearby; sunny yellow, sky blue and coral orange, soft daylight, light paper grain.'
+    sound: Three light pops and a soft football bounce.
+    transition: A straight cut from the happy child to the coach who teaches this.
+  visual:
+    design:
+      template: bullets
+      heading: Learn how to
+      items:
+      - Use memory techniques in studies
+      - Make learning fun
+      - Balance study, play and activities
+      code: film/s03.tsx
+    prompt: Show the heading 'Your child can learn to', then the three points one by one. Emphasise 'fun' and 'play' with a lively, friendly voice.
+- id: s04
+  narration: Your coach, Deepak T.R, has 22 years in education and training, and has trained over 25,000 students, teachers, professionals and housewives.
+  plan:
+    title: Your Memory Coach
+    purpose: Build trust in the person leading the webinar.
+    progression: The number counts up to 25,000+, then the label and the coach's experience settle beneath it.
+    camera_angle: slightly low angle
+    shot_type: medium
+    composition: Space for the coach's real approved photograph in the centre, with an illustrated audience behind and below.
+    movement: slow push-in
+    prompt: 'Warm flat illustration, vertical frame: a bright seminar hall with an attentive audience of Indian students, teachers, professionals and homemakers seen from behind, facing an empty softly lit stage area left clear for a real photograph; sunny yellow, sky blue and coral orange, light paper grain.'
+    lower_third: Deepak T.R · President, World Memory Sports Council, Karnataka
+    sound: Gentle applause, low under the voice.
+    transition: A straight cut to the date and bonus.
+  tts_text: Your coach, Deepak T.R, has 22 years in education and training, and has trained over 25 thousand students, teachers, professionals and housewives.
+  visual:
+    design:
+      template: stat
+      value: 25,000+
+      label: People trained
+      note: Deepak T.R · 22 years' experience
+      code: film/s04.tsx
+    prompt: Show '25,000+' large in coral with 'people trained', then 'Deepak T.R · 22 years' experience'. The voice is warm and assured.
+- id: s05
+  narration: Join on Sunday, 6th December 2026, 4 to 6:30 PM. Register before midnight and get the Train Your Brain ebook free. Recordings are provided too.
+  plan:
+    title: Date and Bonus
+    purpose: Make the schedule clear and add value to registering today.
+    progression: The date appears first, then the time, the free ebook and the recordings.
+    camera_angle: top down
+    shot_type: close-up
+    composition: Laptop, notebook, wall calendar shapes and an ebook on a tablet arranged around a clear centre.
+    movement: static
+    prompt: 'Bright flat illustration, vertical frame, top-down view: a study table with a laptop, a tablet showing a plain book cover with no lettering, a notebook, a pencil, a round clock and a blank calendar page; sunny yellow background with sky blue and coral orange accents, soft daylight, light paper grain.'
+    lower_third: Ebook bonus for registering before midnight
+    sound: A soft tick and a sparkle on the free ebook.
+    transition: A straight cut to the final offer.
+  visual:
+    design:
+      template: bullets
+      heading: Sunday, 6 Dec 2026
+      items:
+      - 4:00 – 6:30 PM
+      - 'FREE ebook: Train Your Brain (₹299)'
+      - Session recordings provided
+      code: film/s05.tsx
+    prompt: Show the heading 'Sunday, 6 Dec 2026', then the points one by one. Emphasise the time and the word 'FREE', with a clear pause around the date.
+- id: s06
+  narration: Register now for ₹99 only. This offer ends at midnight, then the price is ₹999. Seats are very limited, so book your child's place today!
+  plan:
+    title: Register Before Midnight
+    purpose: Get parents to register immediately.
+    progression: The ₹99 call to action lands large, followed by the midnight deadline and limited seats, and holds to the end.
+    camera_angle: eye level
+    shot_type: medium
+    composition: Mother and child smiling in the lower third, wide open space above for the offer.
+    movement: slow pull-back, then still
+    prompt: 'Joyful flat illustration, vertical frame: the same mother in a coral orange kurta and child in a sky blue T-shirt smile together at a laptop and give a happy high five in a bright home; sunny yellow and sky blue background, soft daylight, light paper grain, large clear space above.'
+    sound: A bright rising chime that settles with the music's final note.
+    transition: The offer holds on screen as the music resolves and the video ends.
+  visual:
+    design:
+      template: title
+      headline: Register Now for ₹99 only
+      subline: Before midnight · Then ₹999 · Limited seats
+      code: film/s06.tsx
+    prompt: Show 'Register Now for ₹99 only' large with '₹99' emphasised in coral, then 'Before midnight · Then ₹999 · Limited seats'. The voice is upbeat and urgent but friendly.
+schema_version: 1
+script:
+  overview:
+    objective: Get parents to register for the ₹99 live online memory webinar before midnight.
+    audience: Parents in India of school and college students, and also competitive students and working professionals.
+    category: Advertisement for a live online webinar.
+    platform: Vertical 9:16 for Instagram Reels, YouTube Shorts and WhatsApp.
+  creative:
+    concept: 'A child''s forgetting problem turns into a bright, hopeful plan: one Sunday afternoon of memory techniques.'
+    theme: Remember more, enjoy studying and still have time to play.
+    storytelling: 'Problem and solution: the worry first, then the webinar, the coach, the details and the offer.'
+    mood: Warm, energetic and encouraging.
+  messaging:
+    pain_points: Children study hard but still forget, find it hard to concentrate, and struggle to balance studies with play and activities.
+    key_message: Memory techniques can be learned, and this live webinar shows how to apply them to studies.
+    talking_points: Memorize anything with 10x speed; make studies fun with memory techniques; balance studies, play and extracurricular activities; led by Deepak T.R with 22 years' experience; Sunday 6 December 2026, 4:00 to 6:30 PM, with a free ebook bonus.
+    cta: Register Now for ₹99 only, before midnight; seats are very limited.
+  story:
+    hook: Does your child study hard but still forget?
+    beginning: Name the worry parents know and suggest that remembering can become easier and more fun.
+    middle: Introduce the live webinar and what it teaches about speed, study and balance.
+    climax: Show the coach's experience and the 25,000+ people trained, which gives parents a reason to trust the offer.
+    ending: Give the date, time, free ebook and recordings.
+    conclusion: Ask parents to register for ₹99 before midnight, when the price becomes ₹999.
+  style:
+    video_style: Friendly illustrated style with flat shapes, soft rounded forms and large clear text.
+    palette: Pale sunny yellow background (#FFF6D6), deep coral orange accent (#C2442A) and dark navy text (#1F2A44), with sunny yellow and sky blue in the illustrations.
+    lighting: Bright, even daylight with soft shadows.
+    camera: Mostly eye level, with gentle push-ins and smooth slides.
+    textures: Clean flat colour with a light paper grain in illustrated footage.
+    references: Modern children's learning illustrations and cheerful education explainers.
+  audio:
+    genre: Corporate and optimistic.
+    mood: Hopeful, upbeat and confident.
+    bpm: About 110 bpm.
+    instruments: Light piano, plucked guitar, soft claps, marimba and a gentle bass.
+    progression: A light, curious opening builds from the second scene and peaks warmly on the call to action.
+    ambience: A very soft home study atmosphere in the opening only.
+    transitions: Soft whooshes and small chimes at scene changes, kept below the voice.
+  voiceover:
+    voice: Clear, friendly narrator.
+    gender: Female.
+    age: Young adult.
+    accent: Indian English in basic, simple words.
+    delivery: Energetic, upbeat and encouraging, with empathy in the opening line.
+    pacing: Natural pace, with short pauses before the date, time and price.
+  consistency:
+    characters: In illustrated footage, the same Indian school child of about twelve in a sky blue T-shirt and the same mother in a coral orange kurta; Deepak T.R is not drawn from imagination and appears only from a real, approved photograph.
+    products: The live online webinar and the bonus Train Your Brain ebook.
+    locations: A bright Indian home with a study table near a window.
+    props: Books, notebook, pencil, laptop, wall clock and a football.
+    logos: No logo is supplied, so none is shown.
+  editing:
+    cuts: Straight cuts between scenes.
+    pacing: Six even scenes of about ten seconds, with a new element arriving every few seconds.
+    effects: Gentle pop-ins, underlines and highlights on key words and numbers.
+    overlays: Word-by-word captions with the spoken word highlighted, and a name strip for the coach.
+    typography: Large, bold, rounded sans-serif with high contrast; date, time and price are the easiest to read.
+    continuity: The same background, colours and text positions throughout, with coral used for emphasis.
+  checklist:
+  - 'Spelling: check ''Deepak T.R'', ''Train Your Brain'', ''World Memory Sports Council'', ''extracurricular'' and ''Memorize''.'
+  - 'Continuity: the date ''Sunday, 6 December 2026'' and time ''4:00 to 6:30 PM'' match everywhere they appear.'
+  - 'Continuity: the price reads ₹99 now and ₹999 after midnight, never the other way round.'
+  - 'Audio: the voice says ₹99, ₹999, 10x and 25,000 correctly and stays clearly above the music.'
+  - 'Branding: the background stays pale yellow with coral emphasis and navy text, and no invented logo appears.'
+  - 'Resolution: the export is 9:16 at 1080 by 1920, with captions clear of the screen edges and platform buttons.'
+sound_effects: true
+title: Boost Your Child's Memory in 2.5 Hours
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: af_heart
+  provider: kokoro
+whatsapp_formats:
+- 9x16
+transition: dip

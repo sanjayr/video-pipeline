@@ -47,7 +47,9 @@ Not in, and needed:
 - FFmpeg and ffprobe on the PATH.
 - Google Chrome (captions, logos, thumbnails and end cards are drawn by headless Chrome).
 - Claude Code, signed in, with `claude` on the PATH.
-- Optional: `gh` (publishing releases), `cloudflared` (tester sharing), `flow-auto` (Google Flow).
+- Optional: `gh` (publishing releases), `cloudflared` (tester sharing), the Flow MCP tool
+  (Google Flow: clone github.com/GTAI-1/flow-mcp, `npm install`, `npm run build`, `npm run login`, and
+  point `providers.flow.server` in `config/settings.yaml` at its `dist/index.js`).
 
 ## Paths to change
 

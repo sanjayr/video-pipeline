@@ -153,7 +153,7 @@ export function Thumbnails({
           ))}
         </ol>
         <p className="mt-3 text-[0.82rem] text-muted-foreground">
-          Your rows are used first, in order, so fill them from the top. "Write them for me" uses Claude Code on this computer; it is free and nothing is saved until
+          Your rows are used first, in order, so fill them from the top. "Write them for me" is free and nothing is saved until
           you press Save.
         </p>
       </Panel>

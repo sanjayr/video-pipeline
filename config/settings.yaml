@@ -154,15 +154,27 @@ providers:
         harpreet_pa_narration, jaspal_pa_banking, gokul_ta_narration, aravind_ta_ads, aravind_ta_suspense,
         vijay_ta_narration, kavitha_te_conversation, kavitha_te_narration, pooja_te_conversation,
         tarun_te_narration]
-  # Google Flow, driven in the owner's own browser by the flow-auto tool (no API, no charge; each
-  # image and clip counts against the Google account's daily allowance). A scene first gets a still
-  # image, the owner approves one, and that image is then turned into the scene's clip.
+  # Google Flow, driven by the Flow MCP tool (github.com/GTAI-1/flow-mcp) in its own Chrome window,
+  # signed in once with `npm run login` in the tool's folder (no API, no charge; each clip counts
+  # against the Google account's Flow credits, images are free). A scene first gets a still image,
+  # the owner approves one, and that image is then turned into the scene's clip.
   flow:
+    server: D:/flow-mcp/dist/index.js   # the built tool; the studio starts it when it is not already running
+    port: 8787                      # the tool's local address (FLOW_MCP_PORT); Flow Studio is the same address in a browser
+    max_credits: 25                 # a clip Flow quotes above this many credits is not made
+    labels:                         # the studio's model ids -> the names on Flow's own model menu (they change; edit here)
+      omni-flash: Omni 1.2 Flash
+      veo-3.1-lite: Veo 3.1 - Lite
+      veo-3.1-fast: Veo 3.1 - Fast
+      veo-3.1-quality: Veo 3.1 - Quality
+      nano-banana-2: latest         # the newest Nano Banana on the menu that is not a Lite model
+      nano-banana-pro: Nano Banana Pro
+      nano-banana-2-lite: Nano Banana 2 Lite
     image_model: nano-banana-2      # or nano-banana-pro (better, slower), nano-banana-2-lite
     image_style: "Cinematic, photorealistic still frame, natural light. No text, captions, logos or watermarks in the picture."
     footage:                        # the Scenes step's "Made with" choices: which Flow video model each one uses
       flow: omni-flash              # Google Flow's own model: any whole length from 3 to 15 s
-      veo: veo-3.1-fast             # Google Veo: always 8 s. veo-3.1-lite is cheaper, veo-3.1-quality costs far more
+      veo: veo-3.1-lite             # Google Veo: always 8 s, 10 credits. Flow drops veo-3.1-fast and veo-3.1-quality on 5 Dec 2026
     models: [omni-flash]            # video models offered; omni-flash makes any whole length from 3 to 15 s
     resolution: 720p
     min_seconds: 3
@@ -213,7 +225,7 @@ graphics:
 # Sample thumbnails, drawn on every build in the video's first shape (16:9 when the video has it).
 film:                               # coded scenes: Claude Code writes each scene's animation (pipeline/film.py)
   model: opus                       # the Claude model that writes scenes; "sonnet" is cheaper and plainer
-  review: false                     # true: a second pass judges each new scene's pictures as a design director and asks for changes (about three times slower and dearer per scene)
+  review: true                      # true: a second pass judges each new scene's pictures as a design director and asks for changes (about three times slower and dearer per scene)
   minutes: 25                       # the longest one scene may take before it is stopped
 
 thumbnails:

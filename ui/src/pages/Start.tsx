@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react"
-import { Check, ChevronDown, FileText, Link2, LoaderCircle, Palette, PencilLine, RotateCcw, SlidersHorizontal, Sparkles, Upload, X } from "lucide-react"
+import { Check, ChevronDown, FileText, Link2, LoaderCircle, Palette, PencilLine, RotateCcw, SlidersHorizontal, Sparkles, Upload, Wand2, X } from "lucide-react"
 
 import { Field, FormatChecks, Pick } from "@/components/fields"
 import { MiniGuide } from "@/components/MiniGuide"
@@ -14,7 +14,7 @@ import { go, useStudio } from "@/lib/studio"
 
 /** The choice that leaves a question to Claude. (A menu cannot show an empty value, so it has a name.) */
 const AUTO = "auto"
-const CLAUDE: [string, string] = [AUTO, "Let Claude decide"]
+const CLAUDE: [string, string] = [AUTO, "Let the studio decide"]
 const pick = (...names: string[]): [string, string][] => [CLAUDE, ...names.map((name) => [name, name] as [string, string])]
 
 const CATEGORIES = pick("Advertisement", "Explainer", "Social media video", "Corporate film", "Documentary", "Storytelling", "Music video")
@@ -75,7 +75,7 @@ function Section({ title, hint, children }: { title?: string; hint?: string; chi
  * needed; every other question can be left to Claude, which then writes the full production script.
  */
 export function Start({ own = false }: { own?: boolean }) {
-  const { state, refresh } = useStudio()
+  const { state, refresh, watch } = useStudio()
   const options = state!.options
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [title, setTitle] = useState("")
@@ -217,7 +217,8 @@ export function Start({ own = false }: { own?: boolean }) {
     await addSources(links)
   }
 
-  async function create(script: DraftScript) {
+  /** `whole`: go straight on to animate every scene and build the video, with no stop at the script. */
+  async function create(script: DraftScript, whole = false) {
     const project = blankProject()
     project.title = title.trim() || script.title || "Untitled video"
     project.language = language
@@ -273,6 +274,15 @@ export function Start({ own = false }: { own?: boolean }) {
     const style = asked === "No music" ? null : (options.music_styles.find(([, label]) => label === asked)?.[0] ?? script.music)
     if (style && saved.name) await api.studioMusic(saved.name, style, true) // a video without it is still a video
     await refresh()
+    if (whole && saved.name) {
+      const started = await api.animate(saved.name, "all", "", "build")
+      if (started.ok) {
+        watch(saved.name, "animate")
+        go(`make/${saved.name}/scenes`)
+        return
+      }
+      setProblems(started.problems) // the video and its script are saved: it can be made from its own page
+    }
     go(`make/${saved.name}`)
   }
 
@@ -295,9 +305,9 @@ export function Start({ own = false }: { own?: boolean }) {
     else setBrief((old) => (old.trim() ? old.trimEnd() + "\n\n" : "") + result.source.text)
   }
 
-  async function begin() {
+  async function begin(whole = false) {
     setProblems([])
-    setWorking("Claude is writing the full script… about a minute or two")
+    setWorking("Writing the full script… about a minute or two")
     const decided: Record<string, string> = {
       "Target audience": answer("audience"),
       "Video objective": answer("objective"),
@@ -320,7 +330,7 @@ export function Start({ own = false }: { own?: boolean }) {
     const result = await api.write(brief, language, Number(seconds), true, sources.map(({ name, text }) => ({ name, text })), decided, Number(sceneSeconds))
     setWorking(null)
     if (!result.ok) setProblems(result.problems)
-    else await create(result.script)
+    else await create(result.script, whole)
   }
 
   return (
@@ -330,7 +340,7 @@ export function Start({ own = false }: { own?: boolean }) {
         hint={
           own
             ? "Bring a script written anywhere else. Its words are kept as they are and split into scenes for you to review."
-            : "Describe the video. Claude writes the full script for you to review and change before anything is made."
+            : "Describe the video. The studio writes the full script for you to review and change before anything is made."
         }
       >
         <MiniGuide id="new" />
@@ -480,7 +490,7 @@ export function Start({ own = false }: { own?: boolean }) {
             />
             {describing && (
               <p role="status" className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-                <LoaderCircle className="size-4 animate-spin" /> {change.trim() ? "Claude is rewriting the description" : "Claude is writing the description from your source material"}… about 30 seconds
+                <LoaderCircle className="size-4 animate-spin" /> {change.trim() ? "Rewriting the description" : "Writing the description from your source material"}… about 30 seconds
               </p>
             )}
             {describeProblem && !describing && (
@@ -496,7 +506,7 @@ export function Start({ own = false }: { own?: boolean }) {
             {!describing && sources.length > 0 && brief.trim() && (
               <div className="mt-3">
                 <label htmlFor="start-change" className="text-sm text-muted-foreground">
-                  Want it different? Tell Claude what to change.
+                  Want it different? Say what to change.
                 </label>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   <Input
@@ -575,7 +585,7 @@ export function Start({ own = false }: { own?: boolean }) {
         >
           <SlidersHorizontal className="size-5 shrink-0 text-primary-soft" />
           <span className="font-semibold">More choices</span>
-          <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/75">Audience, style, story, voice, brand. Leave them closed and Claude decides.</span>
+          <span className="min-w-0 flex-1 basis-56 text-sm text-foreground/75">Audience, style, story, voice, brand. Leave them closed and the studio decides.</span>
           <ChevronDown className={more ? "size-5 shrink-0 rotate-180 text-primary-soft" : "size-5 shrink-0 text-primary-soft"} />
         </button>
         )}
@@ -615,7 +625,7 @@ export function Start({ own = false }: { own?: boolean }) {
           {suggesting ? (
             <>
               <LoaderCircle className="size-4 shrink-0 animate-spin text-primary-soft" />
-              <span className="min-w-0 flex-1">Claude is suggesting answers… about 10 seconds. You can keep typing.</span>
+              <span className="min-w-0 flex-1">Suggesting answers… about 10 seconds. You can keep typing.</span>
             </>
           ) : suggested?.problem ? (
             <>
@@ -638,7 +648,7 @@ export function Start({ own = false }: { own?: boolean }) {
             <>
               <Sparkles className="size-4 shrink-0 text-primary-soft" />
               <span className="min-w-0 flex-1">
-                Describe the video above and Claude suggests answers to these questions.
+                Describe the video above and the studio suggests answers to these questions.
               </span>
               <Button variant="outline" size="sm" disabled={!brief.trim() && !sources.length} onClick={() => void suggest(sources, true)}>
                 <Sparkles /> Suggest answers
@@ -806,10 +816,20 @@ export function Start({ own = false }: { own?: boolean }) {
           >
             {working ? <LoaderCircle className="animate-spin" /> : own ? <Check /> : <Sparkles />} {working ?? (own ? "Use this script" : "Write the script")}
           </Button>
+          {!own && (
+            <Button
+              size="lg"
+              variant="outline"
+              disabled={(!brief.trim() && !sources.length) || !formats.length || working !== null || reading !== null || suggesting || describing}
+              onClick={() => void begin(true)}
+            >
+              <Wand2 className="text-brand" /> Make the whole video
+            </Button>
+          )}
           <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
             {own
               ? "Free. Nothing is rewritten. On the next page you review the scenes, then animate each one or add your own clips."
-              : "Free, about a minute or two. You review and change the script before the video is made."}
+              : "Write the script: free, about a minute or two, and you review it before anything is made. Make the whole video: the studio writes the script, chooses how each scene is drawn, animates, records the voice and builds, about five minutes a scene; you can change anything afterwards."}
           </p>
         </div>
       </div>
@@ -819,7 +839,7 @@ export function Start({ own = false }: { own?: boolean }) {
           <>
             No script yet?{" "}
             <a href="#new" className="inline-flex items-center gap-1 font-medium text-primary-soft underline underline-offset-2">
-              <Sparkles className="text-brand size-3.5" /> Let Claude write one
+              <Sparkles className="text-brand size-3.5" /> Write one for me
             </a>
           </>
         ) : (

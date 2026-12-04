@@ -8,6 +8,43 @@ The standard is a film a design studio would put its name to: an international c
 launch, a broadcast explainer. Not a slide, not a dashboard, not an infographic template. Read "What a
 professional scene looks like" before you write a line.
 
+## First: what kind of film is this?
+
+BRIEF.md's direction opens with the film's kind. It decides which parts of this file lead.
+
+**An explainer** tells how something works or what the figures are: a product, a process, a market, a report. The
+rest of this file was written for it: one motif, the thing built from its numbers, charts and maps.
+
+**An advert or invitation** asks a person to do something (register, join, book, buy, visit, apply) and speaks to
+them as "you": a webinar, a course, an event, an offer, a school, a clinic, a sale. It is judged the way a person
+judges an advert in their feed: in one second, with the sound off. For this kind, the rules below come first, and
+they replace "one motif", "if it has a number, chart it", "at most three sizes of type" and "it leaves the way it
+came" wherever they disagree.
+
+- **Type is the picture.** The hero of most shots is the line itself, set very large: the one word or figure that
+  matters ("forget?", "10x", "25,000+", "₹99") sized so it spans the reading width of the stage, the other words
+  small and tucked into the space above or below it. In its main shot the type covers at least a third of the
+  frame. A 100 px headline sitting over a diagram is an explainer, not an advert.
+- **Feelings are said, not charted.** A worry, a promise or a benefit is carried by the words, their size and
+  colour, and one plain strong shape or picture. Do not invent a bar chart, a timeline, a grid of dots or a
+  diagram to illustrate a feeling. A real figure from the script is shown as the figure, huge, counting up.
+- **Never draw people.** No faces, children, parents or figures drawn in code: they read as clip art. A person is a
+  photograph listed under "Pictures you can use": give it at least half the frame, with the name set over or
+  beside it. With no photograph, the name is set large in type and nothing stands in for the person.
+- **The offer is shown as real things with their real words:** the date as a large date block ("SUN 6 DEC"), the
+  time, the price huge with the later price struck through, the free extras as named covers, the button with its
+  label. No laptop or phone filled with grey shapes, no calendar drawn only to circle one day, no empty tiles.
+- **One full-frame composition for each beat.** A new beat every one and a half to three seconds, each using the
+  whole frame, and no two neighbours alike: the page colour with dark type, then a flood of the accent with light
+  type, then a photograph, then the figure. Hand over with a `Flood`, a wipe or type rising through its mask.
+- **No empty blocks.** A block of colour holds type or a picture, or it is the ground of the whole frame. Never a
+  large blank box standing in for a button, a card or a photograph. A button is drawn where its label can be read
+  (on the tall stage, above y 1260) and always carries its label.
+- **The thread is colour and type, not an object.** Do not carry a dot through every scene unless the direction
+  names a motif that means something to the viewer.
+- **The last scene is the call to action and it stays.** Price, deadline and button are on screen, still, for at
+  least the last two seconds. It does not run back to bare ground.
+
 ## The contract
 
 ```tsx
@@ -238,6 +275,26 @@ backdrop must continue through it to the bottom edge.
 - **Only facts from BRIEF.md.** Do not invent numbers, names, logos of real companies or claims. Sample data in
   a mock screen must look like sample data.
 
+## Techniques (`skills/`)
+
+The studio knows more ways to draw than the basic kit below. Each is a page in `skills/` (when to use it, its
+tools, its rules), most with a finished scene beside it. The film's director has already chosen the one or two
+that suit each scene: BRIEF.md names them on the scene's "Techniques" line. Read those pages, and the scene each
+points to, before writing; use what they give you where the scene calls for it, on top of everything in this
+file. Do not reach for a technique the brief did not choose unless the scene plainly cannot be drawn without it.
+
+| Page | What it adds | Tools (all from `../../src/kit`) |
+|---|---|---|
+| `space.md` | Real depth: a turning globe, solid objects, a camera that circles | `Space`, `Solid`, `Globe`, `orbit` |
+| `morph.md` | One filled shape becoming any other; things riding a path | `shape`, `shapeTo`, `along`, `drawn` |
+| `charts.md` | Line, area, pie, ring and treemap worked out from figures | `plot`, `slices`, `tiles` |
+| `type.md` | Type as the picture: lines fitted to the measure, letter by letter | `fitType`, `Letters`, `textWidth` |
+| `organic.md` | Movement that is alive: waves, drift | `wave`, `wander` |
+| `sketch.md` | Hand-drawn strokes that draw themselves | `sketch`, `Sketch` |
+| `maps.md`, `product.md`, `counts.md`, `photo.md` | Which part of the basic kit and which reference scene to use | see each page |
+
+A scene with no "Techniques" line is drawn with the basic kit alone.
+
 ## The kit (`../../src/kit`)
 
 Time and motion
@@ -319,7 +376,12 @@ node ../../check.mjs . sNN
 ```
 
 It draws six pictures into `_check/`: the wide and tall stages, each early, in the middle and near the end of
-the scene. Open each with Read and judge them as a design director seeing the film for the first time:
+the scene. It also measures them: a line starting `TOO EMPTY` names a picture where the frame holds almost nothing
+and says what to do. Every such line must be gone before the scene is finished. Then open each picture with Read
+and judge them as a design director seeing the film for the first time:
+
+- For an advert: would this frame stop a thumb? Is the type large enough to read at arm's length on a phone, and is
+  there anything drawn (a person, a diagram, a mock screen) that a photograph or the words alone would do better?
 
 - Would this frame look at home in a film from a top design studio, or does it look like a slide?
 - Is there one hero, and is it large? Is the frame aligned, with space left on purpose?

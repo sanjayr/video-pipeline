@@ -83,8 +83,8 @@ export function LanguageVersion({
           <AlertDialogHeader>
             <AlertDialogTitle>Make another language version</AlertDialogTitle>
             <AlertDialogDescription>
-              A new video is created with the same pictures, brand and settings, and the narration translated by Claude Code on this
-              computer. This video is not changed. The new version needs its voice chosen and a build.
+              A new video is created with the same pictures, brand and settings, and the narration translated for you.
+              This video is not changed. The new version needs its voice chosen and a build.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

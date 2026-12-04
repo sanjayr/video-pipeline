@@ -4,11 +4,14 @@
 //   s01-wide-early.png, s01-wide-mid.png, s01-wide-end.png and the same three for the tall stage
 // "early" is 20% of the way through the scene, "mid" 52%, "end" 92%. A scene that cannot be drawn is reported with the
 // reason; the others are still drawn. Exit code 0 when every scene was drawn, 1 otherwise.
+// Each picture is also measured against the scene's first frame (the bare ground): a frame that is mostly empty, or a
+// scene that has left before its end, is reported as a line starting "TOO EMPTY", which the animator must put right.
 
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
+import { judge } from "./measure.mjs"
 import { bundleFolder, checked, oneLine } from "./render.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -52,10 +55,17 @@ async function main() {
         try {
           const job = checked({ template: "coded", film, props: { scene }, width, height, fps: 30, seconds, brand: about.brand, language: about.language })
           const composition = await selectComposition({ serveUrl: folder, id: "Designed", inputProps: job, puppeteerInstance: browser, ...quiet })
+          // The first frame is the bare ground (and at most the small motif): what the other pictures are measured
+          // against. A scene whose ground is a full-frame picture has no bare ground, so it is not measured.
+          const ground = path.join(out, `.ground-${scene}-${shape}.png`)
+          const measured = !/<Backdrop\b/.test(fs.readFileSync(path.join(film, `${scene}.tsx`), "utf8"))
+          if (measured) await renderStill({ serveUrl: folder, composition, inputProps: job, puppeteerInstance: browser, frame: 0, output: ground, overwrite: true, ...quiet })
           for (const [moment, share] of Object.entries(MOMENTS)) {
             const file = path.join(out, `${scene}-${shape}-${moment}.png`)
             await renderStill({ serveUrl: folder, composition, inputProps: job, puppeteerInstance: browser, frame: Math.min(job.frames - 1, Math.round(job.frames * share)), output: file, overwrite: true, ...quiet })
             process.stdout.write(`drawn ${path.relative(film, file).replaceAll("\\", "/")}\n`)
+            const wrong = measured ? judge(file, ground, shape, moment) : ""
+            if (wrong) process.stdout.write(`TOO EMPTY ${scene} ${shape} stage, ${moment} picture: ${wrong}\n`)
           }
         } catch (error) {
           failed += 1

@@ -105,7 +105,7 @@ export function Automations() {
   const failures = system.jobs.filter((job) => job.status !== "done")
 
   const STEPS: [string, string, boolean][] = [
-    ["Script", "Written by Claude Code from your brief, or imported from NotebookLM. You start this yourself.", tools.claude],
+    ["Script", "Written by the studio from your brief, or imported from NotebookLM. You start this yourself.", tools.claude],
     ["Voice", "Every narration line is recorded; lines already recorded are reused.", true],
     ["Pictures", "AI clips, your own files and designed scenes. Google Flow waits for you to approve each image.", true],
     ["Timing and captions", "Each scene is fitted to its voice; captions are written as SRT and WebVTT.", true],
@@ -148,10 +148,10 @@ export function Automations() {
             </Row>
             <Row
               name="Google Flow"
-              about={flow ? (flow.connected ? `Connected${flow.plan ? " · " + flow.plan : ""}${flow.visible ? "" : " · its browser tab is hidden: bring it to the front before generating"}` : "Not connected: open Chrome with the Flow Connector extension and flow.google.com, signed in.") : "Scene images, characters and clips, in your own Chrome window. Free, no key."}
+              about={flow ? flow.text : "Scene images, characters and clips, made in Flow's own Chrome window where you are signed in to Google. No key."}
               used={[made("image", "image"), usage.character?.count ? `${usage.character.count} characters` : ""].filter(Boolean).join(" · ")}
             >
-              <State ok={flow ? flow.connected && flow.visible : tools.flow ? null : false} yes="Ready" no={flow ? (flow.connected ? "Tab hidden" : "Not connected") : "Not installed"} />
+              <State ok={flow ? (flow.asleep ? null : flow.connected) : tools.flow ? null : false} yes="Ready" no={flow ? "Not signed in" : "Not installed"} />
               <Button variant="outline" size="sm" disabled={checking || !tools.flow} onClick={() => void checkFlow()}>
                 {checking ? <LoaderCircle className="animate-spin" /> : <RefreshCw />} Check now
               </Button>
@@ -159,7 +159,7 @@ export function Automations() {
             <Row name="fal.ai" about="Paid AI video clips, as an alternative to Google Flow. Needs its key." used={usage.clip?.usd ? `$${usage.clip.usd} spent on clips` : undefined}>
               <State ok={keys.fal} yes="Key found" no="Key needed" />
             </Row>
-            <Row name="Claude Code" about="Writes scripts, thumbnail words and translations, and sorts out pasted scenes. Runs on this computer.">
+            <Row name="Studio writer" about="Writes scripts, thumbnail words and translations, and sorts out pasted scenes. Runs on this computer.">
               <State ok={tools.claude} yes="Installed" no="Not found" />
             </Row>
             <Row name="GitHub" about={state!.repo ? state!.repo.replace("https://", "") : "No repository connected."} used={`${state!.releases.length} published ${state!.releases.length === 1 ? "version" : "versions"}`}>

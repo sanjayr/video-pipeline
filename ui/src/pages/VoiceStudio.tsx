@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react"
-import { BookA, Check, Download, FileText, Hammer, LayoutPanelLeft, LoaderCircle, Lock, Mic, Plus, SlidersHorizontal, Trash2, TriangleAlert, Volume2 } from "lucide-react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { BookA, Check, Download, FileText, Hammer, LayoutPanelLeft, LoaderCircle, Lock, Mic, Pause, Play, Plus, SlidersHorizontal, Trash2, TriangleAlert, Volume2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { Field, NumberInput, Pick } from "@/components/fields"
@@ -24,6 +24,12 @@ export function VoiceStudio({ name, scene }: { name: string | null; scene?: stri
   if (!name)
     return <PickProject page="voice-studio" title="Voice Studio" hint="Choose the voice, fix pronunciations, and record or re-record one line at a time." />
   return <Studio key={name} name={name} wanted={scene} />
+}
+
+/** The same settings, whatever order they were written in. */
+function alike(a: Record<string, unknown>, b: Record<string, unknown>) {
+  const flat = (value: Record<string, unknown>) => JSON.stringify(Object.keys(value).sort().map((key) => [key, value[key]]))
+  return flat(a) === flat(b)
 }
 
 /** "chaitra_kn_narration" reads better as "Chaitra · narration"; short names are just capitalised. */
@@ -107,6 +113,10 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
   const { state, job, watch, refresh } = useStudio()
   const { details, draft, voices, unsaved, saving, problem, undo, redo, missing, setScene, setProject, save, reload } = useProjectDraft(name)
   const [previewKey, setPreviewKey] = useState<string | null>(null)
+  /** The attempt being played from the Attempts list, and the player that plays it. */
+  const [playingKey, setPlayingKey] = useState<string | null>(null)
+  const player = useRef<HTMLAudioElement | null>(null)
+  useEffect(() => () => player.current?.pause(), [])
   const [ownRows, setOwnRows] = useState<PronunciationRow[] | null>(null)
   const [sharedRows, setSharedRows] = useState<PronunciationRow[] | null>(null)
   const [savingWords, setSavingWords] = useState(false)
@@ -180,8 +190,30 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
     await start()
   }
 
+  /** Attempts are numbered as they are listed, oldest first: the stored number starts again whenever the words or the voice change. */
+  const numberOf = (take: VoiceTake) => said.takes.findIndex((item) => item.key === take.key) + 1
+  /** Recorded in the voice as it is set now? Then it can be used whatever its words were. */
+  const sameVoice = (take: VoiceTake) =>
+    take.provider === draft.voice.provider && take.model === draft.voice.model && alike(take.params ?? {}, params) && (take.language ?? draft.language) === draft.language
+
+  function play(take: VoiceTake) {
+    player.current?.pause()
+    if (playingKey === take.key) {
+      setPlayingKey(null)
+      return
+    }
+    const audio = new Audio(`/voice/${take.key}.wav`)
+    audio.onended = audio.onerror = () => setPlayingKey((now) => (now === take.key ? null : now))
+    player.current = audio
+    setPlayingKey(take.key)
+    setPreviewKey(take.key)
+    void audio.play().catch(() => setPlayingKey(null))
+  }
+
+  /** Puts an attempt into the video. One recorded with other words is used by having the voice say exactly those words again. */
   async function useTake(take: VoiceTake) {
-    if (await save(withScene({ voice_take: take.take }))) toast.success(`Attempt ${take.take} will be used in the next build`)
+    const patch: Partial<Scene> = take.same ? { voice_take: take.take } : { voice_take: take.take, tts_text: take.text }
+    if (await save(withScene(patch))) toast.success(`Attempt ${numberOf(take)} will be used in the video`)
   }
 
   async function saveShared() {
@@ -439,7 +471,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <Column icon={Volume2} title={`Line ${index + 1}${preview ? ` · Attempt ${preview.take}` : ""}`}>
+          <Column icon={Volume2} title={`Line ${index + 1}${preview ? ` · Attempt ${numberOf(preview)}` : ""}`}>
             {locked && (
               <p className="mb-3 flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">
                 <Lock className="size-4 shrink-0" /> Approved and locked. Unlock it in the Storyboard to change it.
@@ -447,7 +479,7 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
             )}
             {preview ? (
               <>
-                <Waveform source={`/voice/${preview.key}.wav`} label={`line ${index + 1}, attempt ${preview.take}`} />
+                <Waveform source={`/voice/${preview.key}.wav`} label={`line ${index + 1}, attempt ${numberOf(preview)}`} />
                 <p className="mt-2 font-mono text-xs text-muted-foreground">
                   {[preview.model, typeof preview.params.speaker === "string" ? speakerLabel(preview.params.speaker) : null, duration(preview.seconds), day(preview.created), preview.cost.inr ? `₹${preview.cost.inr}` : "free"]
                     .filter(Boolean)
@@ -458,12 +490,12 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
                     <Badge className={tone.success}>
                       <Check /> Used in the next build
                     </Badge>
-                  ) : preview.same && !unsaved ? (
+                  ) : sameVoice(preview) && !unsaved ? (
                     <Button size="sm" disabled={busy || locked} onClick={() => void useTake(preview)}>
                       <Check /> Use this attempt
                     </Button>
                   ) : (
-                    <Badge className={tone.muted}>{preview.same ? "Save first to choose it" : "Earlier words or voice"}</Badge>
+                    <Badge className={tone.muted}>{sameVoice(preview) ? "Save first to choose it" : "Recorded in a different voice"}</Badge>
                   )}
                   <Button asChild variant="outline" size="sm">
                     <a href={`/voice/${preview.key}.wav?download=${encodeURIComponent(`${name}_${scene.id}_take${preview.take}.wav`)}`}>
@@ -499,29 +531,51 @@ function Studio({ name, wanted }: { name: string; wanted?: string }) {
 
           {said.takes.length > 1 && (
             <Column icon={Mic} title="Attempts" action={<span className="font-mono text-xs text-muted-foreground">{said.takes.length}</span>}>
-              <ul className="space-y-1">
-                {said.takes.map((take) => (
-                  <li key={take.key}>
-                    <button
-                      type="button"
-                      disabled={!take.exists}
-                      aria-pressed={preview?.key === take.key}
-                      onClick={() => setPreviewKey(take.key)}
-                      className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-2.5 py-1.5 text-left text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
-                        preview?.key === take.key && "border-primary/60 bg-primary/10",
+              <p className="mb-3 text-sm text-muted-foreground">Play each recording, then press Use this on the one you want in the video. Switching is free.</p>
+              <ul className="space-y-2">
+                {said.takes.map((take, at) => {
+                  const used = take.key === said.in_use
+                  const playing = playingKey === take.key
+                  return (
+                    <li key={take.key} className={cn("rounded-lg border px-2.5 py-2", used ? "border-success/40 bg-success/10" : preview?.key === take.key ? "border-primary/60 bg-primary/10" : "bg-card")}>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          disabled={!take.exists}
+                          aria-label={playing ? `Stop attempt ${at + 1}` : `Play attempt ${at + 1}`}
+                          onClick={() => play(take)}
+                          className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-muted disabled:text-muted-foreground"
+                        >
+                          {playing ? <Pause className="size-3.5 fill-current" /> : <Play className="size-3.5 translate-x-px fill-current" />}
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium">Attempt {at + 1}</p>
+                          <p className="font-mono text-xs text-muted-foreground">
+                            {duration(take.seconds)} · {day(take.created)}
+                          </p>
+                        </div>
+                        {!take.exists ? (
+                          <span className="shrink-0 text-xs text-muted-foreground">File gone</span>
+                        ) : used ? (
+                          <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-success">
+                            <Check className="size-4" /> In the video
+                          </span>
+                        ) : !sameVoice(take) ? (
+                          <span className="shrink-0 text-xs text-muted-foreground">Different voice</span>
+                        ) : (
+                          <Button size="sm" variant="outline" disabled={busy || locked || unsaved} title={unsaved ? "Save your changes first" : undefined} onClick={() => void useTake(take)}>
+                            <Check /> Use this
+                          </Button>
+                        )}
+                      </div>
+                      {!take.same && take.text && (
+                        <p lang={draft.language} className="mt-1.5 line-clamp-2 pl-[2.625rem] text-xs text-muted-foreground" title={take.text}>
+                          Says: {take.text}
+                        </p>
                       )}
-                    >
-                      <span className="font-medium">Attempt {take.take}</span>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {duration(take.seconds)} · {day(take.created)}
-                      </span>
-                      <span className={cn("text-xs", take.key === said.in_use ? "text-success" : "text-muted-foreground")}>
-                        {!take.exists ? "File gone" : take.key === said.in_use ? "In use" : take.same ? "" : "Earlier"}
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                    </li>
+                  )
+                })}
               </ul>
             </Column>
           )}

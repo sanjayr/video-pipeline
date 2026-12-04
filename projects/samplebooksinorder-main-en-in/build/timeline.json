@@ -1,0 +1,27 @@
+{
+  "fps": 30,
+  "duration": 18.5,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 5.2333,
+      "narration": "Shop owner, are your accounts still on loose slips? Bring them into order, right on your phone.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 5.2333,
+      "duration": 6.8333,
+      "narration": "Join Books in Order, a free online workshop. Saturday, 12 December, at 10 am. Just one hour.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 12.0667,
+      "duration": 6.4333,
+      "narration": "Learn to keep your accounts on a phone. It's free, but seats are limited to 100. Register today!",
+      "on_screen_text": ""
+    }
+  ]
+}

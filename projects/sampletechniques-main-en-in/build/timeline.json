@@ -1,0 +1,27 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "scenes": [
+    {
+      "scene": "s01",
+      "start": 0.0,
+      "duration": 9.0,
+      "narration": "A small tea garden in Assam now sends its leaves to five cities around the world. Delhi, Singapore, Tokyo, London and New York.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s02",
+      "start": 9.0,
+      "duration": 8.0,
+      "narration": "In one year its monthly orders grew from twelve thousand to fifty-two thousand. More than four times over.",
+      "on_screen_text": ""
+    },
+    {
+      "scene": "s03",
+      "start": 17.0,
+      "duration": 8.0,
+      "narration": "One leaf becomes one cup. One cup becomes a habit. And a habit becomes a brand.",
+      "on_screen_text": ""
+    }
+  ]
+}

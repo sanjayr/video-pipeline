@@ -50,10 +50,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <li>
             Press <To hash="new">New video</To>. (<b>How it works</b> at the top of that page shows its steps to read, beside a one-minute demo to
             watch, with a voice-over.) Say what the video is about, choose its length, language and shapes, and press <b>Write the script</b>.
-            Claude Code, on this computer, writes it in a minute or two. It is free. That is all that is needed. To steer it further, open{" "}
+            The studio writes it in a minute or two. It is free. That is all that is needed. To steer it further, open{" "}
             <b>More choices</b>: title and brand kit, who it is for, what it should achieve, the visual style, how the story is told, captions, the key
-            points, the voice and the music. When you open it, Claude fills in suggested answers in about 10 seconds; change any you disagree with, and your
-            own answers are never replaced. <b>Suggest again</b> asks afresh. Anything left on "Let Claude decide" is decided when the script is written.
+            points, the voice and the music. When you open it, the studio fills in suggested answers in about 10 seconds; change any you disagree with, and your
+            own answers are never replaced. <b>Suggest again</b> asks afresh. Anything left on "Let the studio decide" is decided when the script is written.
             Under <b>Voice and music</b>, <b>Accent</b> chooses between the free built-in voice (American or British in English) and an Indian
             voice from Sarvam AI. Choosing Indian shows <b>Voice language</b>, where you pick English, Hindi or another Indian language; without it the video is in English. The Indian voice is paid (about ₹1 to ₹3 a minute), needs the Sarvam key, and sets a
             ₹20 spending limit on that video; the exact speaker can be changed in Voice Studio.
@@ -62,7 +62,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             <b>Brand kit:</b> open <To hash="brands/new">New brand kit</To>, type the website's address and press <b>Read the website</b>, or press{" "}
             <b>Use a screenshot</b> and choose a picture of the site. In about half a minute the name, logo, colours, end card and brand guidelines are
             filled in. Check them, change what you like, and save. On New video, open <b>More choices</b> and choose the kit under <b>Brand kit</b>: the video then uses its logo and
-            colours, and Claude follows its guidelines when writing the script.
+            colours, and the studio follows its guidelines when writing the script.
           </li>
           <li>
             <b>Scene length:</b> the video is divided into scenes of the length you choose under More choices, 10 seconds unless you change it. A one-minute video has six
@@ -75,11 +75,11 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <li>
             <b>Source material:</b> at the top of the same page you can add what the script should be based on. Press <b>Add files</b> for PDF, Word, PowerPoint, Excel
             or text files, or paste a link and press <b>Add link</b>: a YouTube video (its captions are read), a Google Docs, Slides, Sheets or Drive file, or
-            any web page. Add as many as you like. A Google file shared as "Anyone with the link" is read straight away. A private one is read through your own Claude account's Google Drive
-            connection (claude.ai, Settings, Connectors), which takes a minute or two; if that is not connected, download the file and add it. With sources
+            any web page. Add as many as you like. A Google file shared as "Anyone with the link" is read straight away. A private one is read through the studio's Google Drive
+            connection, which takes a minute or two; if that is not connected, download the file and add it. With sources
             added, <b>What is the video about?</b> is written for you as a full professional brief (subject, audience, the problem, what to show, proof, tone
             and call to action), using only facts from the material. It takes about 30 seconds. Change anything in it: the script follows what the
-            box says. To have Claude change it for you, type what should be different under
+            box says. To have the studio change it for you, type what should be different under
             the box (for example "make it for shop owners") and press <b>Rewrite</b>. If you had already typed your own description it is
             left alone until you ask for a rewrite.
           </li>
@@ -91,7 +91,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           </li>
           <li>
             <b>Script:</b> every scene shows its name, about how many seconds it lasts, what is said, and what appears on screen (a headline, a list of
-            points, or a big number). Edit the words in the box; press <b>Change</b> to alter what is on screen, or to have Claude design it again. Press{" "}
+            points, or a big number). Edit the words in the box; press <b>Change</b> to alter what is on screen, or to have the studio design it again. Press{" "}
             <b>Details</b> for the rest of a scene's script: the scene instructions the animation follows, its purpose, dialogue, camera angle, shot type,
             composition, camera movement, the prompt for AI footage, the lower third, the sound design and the transition.
           </li>
@@ -103,18 +103,18 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             a chime), and its camera notes are followed by the animation, by Google Flow and Veo footage, and by the slow move on your own photos.
           </li>
           <li>
-            <b>Scenes:</b> this is where the video gets its pictures. Press <b>Animate this scene</b> and Claude Code writes that scene's animation: the
+            <b>Scenes:</b> this is where the video gets its pictures. Press <b>Animate this scene</b> and the studio writes that scene's animation: the
             real thing the narration talks about, moving on screen (an app in a phone, a chart drawing itself, a total counting up). It takes a few
             minutes a scene. Watch the clip; use <b>Wide</b> and <b>Tall</b> to see both shapes. To correct it, press <b>Ask for a change</b>, say what to
             change in your own words, and only that scene is redone. When it is right, press <b>Approve as final</b>. <b>Animate all remaining</b> is the
-            quickest way to a first version: Claude Code writes every remaining scene in one sitting. Then correct the scenes that need it, one at a time.
+            quickest way to a first version: the studio writes every remaining scene in one sitting. Then correct the scenes that need it, one at a time.
           </li>
           <li>
             <b>Brand:</b> a <To hash="brands">brand kit</To> is used by itself only when the video is about that brand: when its name (for example
             "Knobly") appears in the title, in what the video is about, or in the source material. Then the kit's logo, colours and end card are
             used, and New video says so, with <b>Change</b> to pick another or none. A video about anything else gets no brand kit unless you
             choose one under More choices. With no brand kit and no colours given, the video gets a light, soft
-            background: Claude picks the one of eight pale palettes (white, cream, blush, soft yellow, pale blue, warm grey, stone, pink) that suits
+            background: the studio picks the one of eight pale palettes (white, cream, blush, soft yellow, pale blue, warm grey, stone, pink) that suits
             the subject, each with its own accent and dark text. A video is never given a dark background unless you name dark colours yourself or
             your brand kit has them. Captions follow: a pale box with dark text on a light video, a dark box with white text on a dark one.
           </li>
@@ -123,6 +123,20 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             space), <b>Editorial</b> (serif headlines, like a magazine feature), <b>Data</b> (figures and charts, like a briefing) or <b>Cinematic</b>{" "}
             (large light type over full-frame pictures). A new video starts with the look its script's style asks for. Scenes already animated keep
             the look they were made in until you press <b>Redo</b> on a scene, or <b>Redo scenes in this look</b> for all that are not final.
+          </li>
+          <li>
+            <b>Make the whole video:</b> on New video, <b>Make the whole video</b> takes your description all the way to a finished video with no stop in between; on the Script step the same button does the rest in one go after you have read the script. The studio animates every
+            scene that has no animation yet, records the voice and builds the video, and you watch the progress on the Scenes step. Press{" "}
+            <b>Stop</b> in the progress box at any time. Afterwards you can still ask for a change to any scene, redo it, and approve each one
+            as final before publishing.
+          </li>
+          <li>
+            <b>Techniques:</b> the studio decides by itself how each scene is best drawn, from what its script says. A scene with figures gets a
+            chart worked out from those figures; places around the world get a map or a turning globe in real 3D; an offer, a date or a price is
+            set in very large type; a thing that changes becomes one shape turning into the next; calm or flowing subjects get soft, living
+            movement; a classroom-style video is drawn by hand. Under each scene you see which techniques were chosen. To change the choice,
+            open <code>film/DIRECTION.md</code> in the video's folder, edit the line for that scene under <b>Techniques</b> and press{" "}
+            <b>Redo</b>.
           </li>
           <li>
             <b>How scenes are made:</b> each scene is written as two or three shots with a slow camera, its words arrive as the narrator says them
@@ -149,7 +163,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <li>
             <b>Your own script:</b> if the script was written somewhere else, open <b>New video</b> and choose <b>Use your own script</b> at the bottom.
             Paste it or choose a Word, PDF, PowerPoint or text file. The words are kept exactly as written and split into scenes; a script laid out as
-            "Scene 1 / Narration: / Visual:" is read as it is, anything else is sorted into scenes by Claude Code on this computer.
+            "Scene 1 / Narration: / Visual:" is read as it is, anything else is sorted into scenes by the studio.
           </li>
           <li>
             <b>Your own clips:</b> on the Scenes step, every scene that is not final has <b>Use my own clip</b>. Choose a video (MP4, MOV, WebM, MKV) or
@@ -158,18 +172,23 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             the clip and <b>Remove my clip</b> brings the scene's animation back. Approve it as final like any other scene.
           </li>
           <li>
-            <b>Claude Code, Google Flow or Google Veo:</b> at the top of the Scenes step, <b>Make this video's scenes with</b> is one choice for the
-            whole video. Claude Code draws animation (app screens, charts, numbers). Google Flow and Google Veo make footage (people, places,
-            real-world shots) through Google Flow in your own Chrome, where you are signed in to Google, and use your Flow credits. For those, each
-            scene shows <b>What the footage shows</b>; change the words and press <b>Make it again</b> to correct a clip. Keep the Flow tab visible
-            and the Flow Connector side panel open while a clip is being made. Veo clips are always 8 seconds; a longer scene holds its last moment.
+            <b>Scene pictures on another computer:</b> a studio newly set up on another computer has the scenes but not their small clips. The
+            film strip shows each scene's picture at once and the studio draws the clips again by itself, one scene at a time, about a minute
+            each. A scene whose clip is not ready says <b>being drawn</b>; if one cannot be drawn, its frame says why.
+          </li>
+          <li>
+            <b>Animation, Google Flow or Google Veo:</b> at the top of the Scenes step, <b>Make this video's scenes with</b> is one choice for the
+            whole video. The studio draws animation (app screens, charts, numbers). Google Flow and Google Veo make footage (people, places,
+            real-world shots) through Google Flow, in Flow's own Chrome window where you are signed in to Google, and use your Flow credits. For those, each
+            scene shows <b>What the footage shows</b>; change the words and press <b>Make it again</b> to correct a clip. Leave Flow's Chrome window open
+            while a clip is being made. Veo clips are always 8 seconds; a longer scene holds its last moment.
           </li>
           <li>
             <b>Approve each scene as final</b> once you are happy with it. You can build at any time to see the whole thing; a scene that is not animated
             shows its plain text layout.
           </li>
           <li>
-            <b>Voice:</b> press the button to record the lines, then <b>Play them all</b> to hear the narration through. English and Hindi videos use the studio's
+            <b>Voice:</b> press the button to record the lines, then <b>Play them all</b> to hear the narration through. To change what a line says, press <b>Edit</b> beside it and type; the changed line is then recorded again. English and Hindi videos use the studio's
             built-in voice, which is free.
           </li>
           <li>
@@ -309,7 +328,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           </li>
         </ol>
         <p>
-          Scenes you already have in another layout, or in a document, can be pasted the same way. The studio then asks Claude Code on this computer to sort them
+          Scenes you already have in another layout, or in a document, can be pasted the same way. The studio then sorts them
           into scenes; the narration is kept word for word.
         </p>
       </>
@@ -346,17 +365,17 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         </ol>
         <ul>
           <li>
-            <b>Keep Flow visible.</b> Flow has no behind-the-scenes connection; the studio works the real flow.google.com page. Chrome must be open with the Flow
-            Connector extension, signed in to Google, and the Flow window must stay on screen, not minimised or covered. Put the two windows side by side: click
-            Chrome and press Win + ←, click the studio and press Win + →.
+            <b>Leave Flow's window open.</b> Flow has no behind-the-scenes connection; the studio works the real flow.google.com page in a Chrome window of
+            its own, separate from your everyday Chrome. Sign in to Google in that window once (in the Flow tool's folder, run <code>npm run login</code>), open
+            or create a Flow project there, and leave the window open while images and clips are made. The studio opens the window by itself when it is closed.
           </li>
           <li>
-            <b>Daily allowance.</b> On Flow's free plan about 40 images and 30 clips a day, one at a time. When it is used up the studio says so; carry on the next
-            day.
+            <b>Credits.</b> Clips use your Google account's Flow credits; images use none. Flow makes one thing at a time. A clip that would cost more than the
+            limit in the studio's settings is not made, and when the credits run out the studio says so.
           </li>
           <li>
-            <b>Use it without animating</b> skips the video step: the approved image itself is shown with a slow zoom. It is instant and uses none of the clip
-            allowance.
+            <b>Use it without animating</b> skips the video step: the approved image itself is shown with a slow zoom. It is instant and uses no Flow
+            credits.
           </li>
           <li>Flow puts a small Gemini mark in the corner of its images and clips. The studio leaves it as it is.</li>
           <li>
@@ -420,7 +439,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           </li>
           <li>
             <b>Right:</b> the selected line. Press play to hear it and see its waveform, download it as a WAV, or press <b>Record it again</b> to try again.
-            Only that line is recorded; every attempt is kept and you can switch back with <b>Use this attempt</b>.
+            Only that line is recorded; every attempt is kept. Under <b>Attempts</b>, press play on each recording and <b>Use this</b> on the one you want
+            in the video; the one marked <b>In the video</b> is the one the build uses. An attempt recorded with other words can be used too: the voice then
+            says exactly those words, shown under <b>Say it exactly like this</b>, while captions keep the narration. Only an attempt recorded in a different
+            voice cannot be switched to.
           </li>
           <li>
             <b>Record what is missing</b> at the top records every line that has no recording for its current words and voice.
@@ -611,7 +633,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         </p>
         <ul>
           <li>
-            <b>Services and programs</b> lists Sarvam, Google Flow, fal.ai, Claude Code and FFmpeg, whether each is ready, and how much has been made
+            <b>Services and programs</b> lists Sarvam, Google Flow, fal.ai, the studio writer and FFmpeg, whether each is ready, and how much has been made
             and spent with it. <b>Check now</b> asks Google Flow whether it is connected and its window visible.
           </li>
           <li>
@@ -728,7 +750,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             social media; use Google Flow, Veo or paid generation; read your private Google files; or delete anything of yours.
           </li>
           <li>
-            <b>Daily allowance:</b> all testers together can animate 6 scenes and make 60 requests to Claude (scripts, descriptions, suggestions) a
+            <b>Daily allowance:</b> all testers together can animate 6 scenes and make 60 writing requests (scripts, descriptions, suggestions) a
             day. Settings shows how much is used. The numbers are in <Code>config\settings.yaml</Code> under <Code>sharing</Code>.
           </li>
           <li>
@@ -741,7 +763,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             sharing starts or the studio is restarted, so send testers the new one. <b>New tester password</b> shuts out anyone you no longer want.
           </li>
           <li>
-            Share the link only with people you trust. A tester's description and script are read by Claude on this computer, so treat testers as
+            Share the link only with people you trust. A tester's description and script are read by the studio on this computer, so treat testers as
             guests in your studio, not as strangers.
           </li>
         </ul>

@@ -55,7 +55,7 @@ export function ShareStudio() {
         <p className="text-sm text-muted-foreground">
           Lets friends try the studio from their own computers through a private web link. While it is on, the studio asks everyone for a password, you
           included. Testers get a limited studio: only videos made by testers, no keys, social accounts, GitHub, backups or paid generation, and a daily
-          allowance of {sharing.limits.animate} animated scenes and {sharing.limits.claude} requests to Claude.
+          allowance of {sharing.limits.animate} animated scenes and {sharing.limits.claude} writing requests.
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block w-72 max-w-full text-sm">
@@ -115,7 +115,7 @@ export function ShareStudio() {
       </div>
       <p className="text-sm text-muted-foreground">
         Used today by testers: {sharing.used.animate ?? 0} of {sharing.limits.animate} animated scenes, {sharing.used.claude ?? 0} of {sharing.limits.claude}{" "}
-        requests to Claude. Videos made by testers: {sharing.videos}.
+        writing requests. Videos made by testers: {sharing.videos}.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" disabled={working} onClick={() => void change(() => api.sharingChange("password"))}>

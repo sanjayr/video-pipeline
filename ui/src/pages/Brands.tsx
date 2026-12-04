@@ -225,7 +225,7 @@ function BrandForm({ kit }: { kit: BrandKit | null }) {
           </div>
           {reading && (
             <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-              <LoaderCircle className="size-4 animate-spin" /> Claude is looking at {reading}… about half a minute.
+              <LoaderCircle className="size-4 animate-spin" /> Looking at {reading}… about half a minute.
             </p>
           )}
           {read && (
@@ -292,7 +292,7 @@ function BrandForm({ kit }: { kit: BrandKit | null }) {
           </div>
         </Panel>
 
-        <Panel icon={BookOpenText} title="Brand guidelines" hint="The brand in words. Claude follows these when it writes a script for a video that uses this kit.">
+        <Panel icon={BookOpenText} title="Brand guidelines" hint="The brand in words. The studio follows these when it writes a script for a video that uses this kit.">
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
             {(
               [
