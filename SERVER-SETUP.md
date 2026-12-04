@@ -72,6 +72,28 @@ run on Windows 10; nothing is known to be Windows-only in the Python, but Linux 
 
 Build one of the sample videos (`projects/sample*`) end to end before trusting the set-up.
 
+## Animation techniques (added 4 Dec 2026)
+
+The studio chooses how each scene is drawn from pages in `designed/skills/` (see `CLAUDE.md`). Everything it
+needs is in the repository except the libraries, which `npm ci` in `designed/` installs from the lock file
+(three.js, d3, flubber, roughjs and Remotion's own packages). Run `npm ci` there again after pulling this change.
+
+The 3D technique (`space`: the globe, solid objects) draws with WebGL inside headless Chrome. It has only been
+run on the owner's Windows PC, which has a graphics chip. On a server without one, check it before trusting it:
+
+```
+mkdir designed/films/demo-skills            (any name; the folder is not in git)
+copy each designed/skills/*.tsx there as s01.tsx ... s06.tsx, changing "../src/kit" to "../../src/kit",
+with an index.tsx and film.json like any folder in designed/films on the owner's PC
+cd designed/films/demo-skills && node ../../check.mjs . s01 s02 s03 s04 s05 s06
+```
+
+Every line should start `drawn`. If the space scene cannot be drawn, a film's 3D scene falls back to its plain
+layout with a WARN line in the build; the other techniques do not need a graphics chip.
+
+The two films the studio made end to end with these techniques are `projects/sampletechniques-main-en-in` and
+`projects/samplebooksinorder-main-en-in`: build both on the new machine and compare them with the owner's copies.
+
 ## Known state on 17 Nov 2026
 
 - Sarvam (Indian voices), ElevenLabs, fal video, Google Flow and posting to social networks have never
