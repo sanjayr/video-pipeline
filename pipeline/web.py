@@ -31,6 +31,7 @@ from . import footage
 from . import graphics
 from . import library
 from . import media as media_module
+from . import mockup
 from . import providers as providers_module
 from . import resolve as resolve_module
 from . import review as review_module
@@ -58,7 +59,7 @@ JOB = {"running": False, "project": None, "action": None, "log": [], "status": "
        "began": 0, "stopping": False}
 STOPPED_BY_OWNER = "You stopped it. Everything finished before that is kept."
 # Jobs that are safe to cut short: what they have made so far is whole, and the rest is simply made next time.
-STOPPABLE = {"build", "animate", "footage", "clips", "images", "characters", "voice"}
+STOPPABLE = {"build", "animate", "styles", "mockup", "footage", "clips", "images", "characters", "voice"}
 JOB_LOCK = threading.Lock()
 
 
@@ -80,6 +81,12 @@ def _next_step(folder: Path, data: dict, status: str) -> dict:
     """The one thing this video is waiting for, in the owner's words, and the step of the guided path it belongs to."""
     if status == "Released":
         return {"text": "Published", "step": "publish"}
+    if status == "Draft" and mockup.needed(data):  # style, then an approved mockup, before anything is produced
+        look = mockup.state(folder, data)
+        if not look["look"]:
+            return {"text": "Choose a style from the catalogue", "step": "style"}
+        if not look["approved"]:
+            return {"text": "Mockup waiting for your approval" if look["file"] and not look["stale"] else "Make the mockup", "step": "mockup"}
     ai = [s for s in data["scenes"] if "prompt" in s["visual"] and "file" not in s["visual"] and "design" not in s["visual"]]
     if data["picture"]["provider"] in NEEDS_STILL:
         waiting = [s for s in ai if "still" not in s["visual"]]
@@ -238,6 +245,8 @@ def _gate():
                     scenes = 1
             why = sharing.spend("animate", scenes)
         elif re.fullmatch(r"/api/projects/[^/]+/language", request.path):
+            why = sharing.spend("claude")
+        elif re.fullmatch(r"/api/projects/[^/]+/mockup", request.path) and str(body.get("notes", "")).strip():
             why = sharing.spend("claude")
     if why:
         return jsonify({"ok": False, "problems": [why]}), 403
@@ -463,6 +472,13 @@ def save():
         if not logo:
             return jsonify({"ok": False, "problems": ["Logo: please choose a PNG, JPG or WebP image"]}), 400
         data["logo"] = f"assets/{logo}"
+    # The style and mockup record is the studio's own (pipeline/mockup.py): a page that loaded the video before an
+    # approval must not undo it when it saves.
+    data.pop("mockup", None)
+    if (folder / "project.yaml").is_file():
+        kept = (yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8")) or {}).get("mockup")
+        if kept:
+            data["mockup"] = kept
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "project.yaml").write_text(
         yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=1000), encoding="utf-8", newline="\n")
@@ -1049,6 +1065,11 @@ def download(name, what):
         text = writer.script_document(data, load_settings(), built if isinstance(built, (int, float)) else None)
         return app.response_class(text, mimetype="text/markdown", headers={
             "Content-Disposition": f'attachment; filename="{name}_script.md"', "Cache-Control": "no-store"})
+    if what == "styles.pdf" or re.fullmatch(r"mockup-v\d{1,4}\.pdf", what):  # the style catalogue and each mockup version
+        if not (folder / mockup.FOLDER / what).is_file():
+            abort(404)
+        return send_from_directory(folder / mockup.FOLDER, what, as_attachment=request.args.get("save") == "1",
+                                   download_name=f"{name}_{what}", max_age=0)
     if what == "soundtrack.wav":  # the narration (and music) exactly as mixed for the video
         mix = (_read_json(folder / "manifest.json") or {}).get("mix")
         if not mix or not re.fullmatch(r"[0-9a-f]{64}", mix["key"]):
@@ -1123,7 +1144,88 @@ def act(name, action):
     }
     if action not in actions:  # publishing to GitHub was removed on the owner's request (2026-11-19)
         abort(404)
+    if action == "build":
+        waiting = _mockup_waiting(folder)
+        if waiting:
+            return jsonify({"ok": False, "problems": [waiting]}), 409
     return _start(action, name, actions[action])
+
+
+def _mockup_waiting(folder: Path) -> str:
+    """Why this video may not be produced yet (no style chosen, no approved mockup), or ""."""
+    return mockup.blocked(folder, yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8")))
+
+
+@app.get("/api/projects/<name>/mockup")
+def mockup_state(name):
+    """Where the video is on the Style and Mockup steps."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    return jsonify(mockup.state(folder, yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))))
+
+
+@app.post("/api/projects/<name>/styles")
+def make_styles(name):
+    """Draw the style catalogue: every look, with the video's own opening scenes in it, as one PDF. Under a minute."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+
+    def work(say) -> None:
+        try:
+            mockup.catalogue(folder, say)
+        except mockup.MockupError as error:
+            raise Stop(str(error), 1) from None
+    return _start("styles", name, work)
+
+
+@app.post("/api/projects/<name>/style")
+def choose_style(name):
+    """The owner picked a style from the catalogue: it becomes the video's look."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["Wait for the job on this video to finish."]}), 409
+    try:
+        return jsonify({"ok": True, "mockup": mockup.choose(folder, str((request.get_json(silent=True) or {}).get("look", "")))})
+    except mockup.MockupError as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
+
+
+@app.post("/api/projects/<name>/mockup")
+def make_mockup(name):
+    """Draw the next version of the mockup. With `notes`, the writer first changes the script as the owner asks."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    notes = str((request.get_json(silent=True) or {}).get("notes", ""))[:2000]
+
+    def work(say) -> None:
+        try:
+            if notes.strip():
+                mockup.revise(folder, notes, say)
+            else:
+                mockup.make(folder, say)
+        except (mockup.MockupError, writer.WriterError) as error:
+            raise Stop(str(error), 1) from None
+    return _start("mockup", name, work)
+
+
+@app.post("/api/projects/<name>/mockup/approve")
+def approve_mockup(name):
+    """The owner approved the latest mockup: the video may now be animated and built."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["Wait for the job on this video to finish."]}), 409
+    try:
+        version = int((request.get_json(silent=True) or {}).get("version", 0))
+        return jsonify({"ok": True, "mockup": mockup.approve(folder, version)})
+    except (mockup.MockupError, ValueError) as error:
+        return jsonify({"ok": False, "problems": [str(error)]}), 400
 
 
 @app.post("/api/projects/<name>/animate")
@@ -1139,6 +1241,9 @@ def animate_scene(name):
     if not re.fullmatch(r"s\d{2,3}|all|redo", scene):
         abort(400)
     then_build = body.get("then") == "build"
+    waiting = _mockup_waiting(folder)
+    if waiting:
+        return jsonify({"ok": False, "problems": [waiting]}), 409
 
     def work(say) -> None:
         todo = [scene]

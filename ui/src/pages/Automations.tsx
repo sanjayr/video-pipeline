@@ -14,6 +14,8 @@ const ACTION: Record<JobAction, string> = {
   social: "Post to social media",
   build: "Build",
   animate: "Animate a scene",
+  styles: "Draw the style catalogue",
+  mockup: "Make the mockup",
   footage: "Make footage",
   clips: "Make clips",
   images: "Make images",

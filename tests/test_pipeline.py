@@ -2166,6 +2166,9 @@ def test_the_whole_video_is_made_in_one_go(project, monkeypatch):
     real = load_settings()
     monkeypatch.setattr(web, "load_settings", lambda: {**real, "film": {**real["film"], "review": False}})
     edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    # A style was chosen and its mockup approved: only then may the video be made
+    edit(project, lambda d: d.update(look="minimal", mockup={"chosen": True, "version": 1}))
+    edit(project, lambda d: d["mockup"].update(approved=web.mockup.fingerprint(d)))
     done = []
     monkeypatch.setattr(web.film, "animate_all", lambda folder, todo, say: done.append(("animate", list(todo))))
     monkeypatch.setattr(web.film, "animate", lambda folder, scene, note, say: done.append(("animate", [scene])))
@@ -2187,3 +2190,141 @@ def test_the_whole_video_is_made_in_one_go(project, monkeypatch):
     done.clear()
     go({"scene": scenes[0], "note": ""})  # one scene by itself is not followed by a build
     assert done == [("animate", [scenes[0]])]
+
+
+def _designed(project: Path) -> None:
+    """The fixture as a video of designed scenes, the kind the style catalogue and mockup are for."""
+    def change(d):
+        d["scenes"][0]["visual"]["design"] = {"template": "title", "headline": "File your GST in minutes"}
+        d["scenes"][1]["visual"]["design"] = {"template": "bullets", "heading": "Book a demo", "items": ["Free", "Fast"]}
+        d["scenes"][1]["plan"] = {"title": "Call to action", "animation": "The two points arrive one by one"}
+    edit(project, change)
+
+
+@pytest.fixture
+def drawn(monkeypatch, tmp_path):
+    """Storyboard frames and PDFs without node or Chrome: frames are blank pictures, a PDF keeps the page it was given."""
+    from PIL import Image
+    from pipeline import mockup
+    seen = {"boards": [], "pages": []}
+
+    def draw(work, shape, count, say):
+        files = sorted(work.glob("s*.tsx"))
+        seen["boards"].append([json.loads(f.read_text(encoding="utf-8").split("board(", 1)[1].rsplit(")", 1)[0]) for f in files])
+        (work / "_stills").mkdir(exist_ok=True)
+        pictures = []
+        for i in range(1, count + 1):
+            Image.new("RGB", (160, 90) if shape == "wide" else (90, 160), "white").save(work / "_stills" / f"s{i:02d}.png")
+            pictures.append(work / "_stills" / f"s{i:02d}.png")
+        return pictures
+
+    def pdf(page, out, pictures):
+        seen["pages"].append(page)
+        out.write_bytes(b"%PDF-1.4 " + page.encode("utf-8"))
+
+    monkeypatch.setattr(mockup, "_draw", draw)
+    monkeypatch.setattr(mockup, "_pdf", pdf)
+    monkeypatch.setattr(mockup, "DESIGNED", tmp_path / "designed")  # board films are written here, not in designed/films
+    return seen
+
+
+def test_style_and_mockup_come_before_production(project, monkeypatch, drawn):
+    from pipeline import mockup, web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    site = web.app.test_client()
+    _designed(project)
+    saved = lambda: yaml.safe_load((project / "project.yaml").read_text(encoding="utf-8"))
+
+    # Nothing is produced before a style is chosen
+    refused = site.post("/api/projects/fixture-5s/animate", json={"scene": "all"})
+    assert refused.status_code == 409 and "Choose a style" in refused.get_json()["problems"][0]
+    assert site.post("/api/projects/fixture-5s/build", json={}).status_code == 409
+    assert web._summary(project)["next"] == {"text": "Choose a style from the catalogue", "step": "style"}
+
+    # The catalogue: both sample scenes in each of the four looks, then a PDF naming every style
+    mockup.catalogue(project, quiet)
+    boards = drawn["boards"][-1]
+    assert [b["look"] for b in boards] == ["minimal", "minimal", "editorial", "editorial", "data", "data", "cinematic", "cinematic"]
+    assert boards[1]["template"] == "bullets" and boards[1]["items"] == ["Free", "Fast"]
+    assert all(name in drawn["pages"][-1] for name in ("Minimal", "Editorial", "Data", "Cinematic", "Magazine feature"))
+    assert site.get("/api/projects/fixture-5s/mockup").get_json()["styles"] is True
+    assert site.get("/download/fixture-5s/styles.pdf").status_code == 200
+
+    assert site.post("/api/projects/fixture-5s/style", json={"look": "baroque"}).status_code == 400
+    chosen = site.post("/api/projects/fixture-5s/style", json={"look": "editorial"}).get_json()
+    assert chosen["mockup"]["look"] == "editorial" and saved()["look"] == "editorial"
+    assert "Approve the mockup" in mockup.blocked(project, saved())
+
+    # The mockup: every scene in the chosen look, with its words
+    mockup.make(project, quiet)
+    assert [b["look"] for b in drawn["boards"][-1]] == ["editorial", "editorial"]
+    page = drawn["pages"][-1]
+    assert "Mockup, version 1" in page and "Book a free demo today." in page and "The two points arrive one by one" in page
+    state = site.get("/api/projects/fixture-5s/mockup").get_json()
+    assert state["file"] == "mockup-v1.pdf" and not state["approved"]
+    assert web._summary(project)["next"]["step"] == "mockup"
+
+    assert site.post("/api/projects/fixture-5s/mockup/approve", json={"version": 2}).status_code == 400
+    assert site.post("/api/projects/fixture-5s/mockup/approve", json={"version": 1}).get_json()["mockup"]["approved"] is True
+    assert mockup.blocked(project, saved()) == ""
+
+    # A page that loaded the video before the approval cannot undo it by saving
+    stale = saved()
+    stale.pop("mockup")
+    stale["title"] = "A new title"
+    assert site.post("/api/projects", json={"name": "fixture-5s", "project": stale}).get_json()["ok"]
+    assert saved()["title"] == "A new title" and mockup.state(project, saved())["approved"]
+
+    # Changing the words afterwards needs a fresh mockup
+    edit(project, lambda d: d["scenes"][0].update(narration="File GST in two minutes."))
+    assert mockup.state(project, saved())["stale"] and "changed after the mockup" in mockup.blocked(project, saved())
+
+    # Comments: the writer changes the script, the next version is drawn and the comments are kept
+    def ask(prompt):
+        assert "Make the call to action warmer" in prompt and '"id": "s02"' in prompt
+        return json.dumps({"scenes": [{"id": "s01", "narration": "File GST in two minutes."},
+                                      {"id": "s02", "narration": "Book your free demo now.",
+                                       "design": {"template": "title", "headline": "Your free demo"}}],
+                           "summary": "Warmer closing line."})
+    mockup.revise(project, "Make the call to action warmer", quiet, ask=ask)
+    after = saved()
+    assert after["scenes"][1]["narration"] == "Book your free demo now."
+    assert after["scenes"][1]["visual"]["design"] == {"template": "title", "headline": "Your free demo"}
+    assert after["mockup"]["version"] == 2 and "approved" not in after["mockup"]
+    assert after["mockup"]["rounds"][0]["notes"] == "Make the call to action warmer" and after["mockup"]["rounds"][0]["version"] == 1
+    assert "Earlier versions" in drawn["pages"][-1]
+    assert site.get("/download/fixture-5s/mockup-v2.pdf").status_code == 200
+    assert site.get("/download/fixture-5s/mockup-v9.pdf").status_code == 404
+    assert load(project)["mockup"]["version"] == 2  # the schema accepts the record
+
+
+def test_videos_already_animated_skip_the_mockup(project):
+    from pipeline import mockup
+    _designed(project)
+    data = yaml.safe_load((project / "project.yaml").read_text(encoding="utf-8"))
+    assert mockup.needed(data)
+    data["scenes"][0]["visual"]["design"]["code"] = "film/s01.tsx"
+    assert not mockup.needed(data) and mockup.blocked(project, data) == ""
+    del data["scenes"][0]["visual"]["design"]
+    del data["scenes"][1]["visual"]["design"]
+    assert not mockup.needed(data)  # footage and pictures, not designed scenes
+
+
+def test_revision_keeps_scene_ids_and_drops_stale_voice():
+    data = {"language": "en-IN", "scenes": [
+        {"id": "s01", "narration": "One.", "voice_take": 2, "visual": {"prompt": "x", "design": {"template": "title", "headline": "One", "code": "film/s01.tsx"}}},
+        {"id": "s02", "narration": "Two.", "visual": {"prompt": "y", "design": {"template": "title", "headline": "Two"}}},
+        {"id": "s03", "narration": "Three.", "visual": {"prompt": "z", "design": {"template": "title", "headline": "Three"}}}]}
+    changed = writer.revise(data, "drop the second scene, add one at the end", ask=lambda prompt: json.dumps({
+        "scenes": [{"id": "s01", "narration": "One, changed.", "design": {"template": "title", "headline": "Changed"}},
+                   {"id": "s03", "narration": "Three.", "design": {"template": "stat", "value": "3"}},  # not a whole design
+                   {"id": "s99", "narration": "Four, new.", "title": "The end"}],
+        "look": "data", "colours": {"background": "#ffffff", "accent": "#0f766e", "text": "#111111"}}))
+    result = writer.apply_revision(data, changed)
+    assert [s["id"] for s in result["scenes"]] == ["s01", "s03", "s04"]
+    first, third, new = result["scenes"]
+    assert first["narration"] == "One, changed." and "voice_take" not in first
+    assert first["visual"]["design"] == {"template": "title", "headline": "Changed", "code": "film/s01.tsx"}
+    assert third["visual"]["design"] == {"template": "title", "headline": "Three"}  # kept: the new one was incomplete
+    assert new["visual"]["design"]["template"] == "title" and new["plan"]["title"] == "The end"
+    assert result["look"] == "data" and result["brand"]["accent"] == "#0f766e"

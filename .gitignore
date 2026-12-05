@@ -52,3 +52,6 @@ projects/*/renders/.stills/
 # the mini guides' demo videos are part of the website
 !ui/public/assets/guides/*.mp4
 !pipeline/static/assets/guides/*.mp4
+
+# style catalogue and mockup PDFs (pipeline/mockup.py): drawn again whenever needed
+projects/*/mockup/

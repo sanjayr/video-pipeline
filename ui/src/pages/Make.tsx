@@ -12,6 +12,7 @@ import { JobPanel } from "@/components/JobPanel"
 import { MiniGuide } from "@/components/MiniGuide"
 import { QuickPreview } from "@/components/QuickPreview"
 import { SceneAnimation } from "@/components/SceneAnimation"
+import { MockupPanel, StylePanel, useMockup } from "@/components/StyleMockup"
 import { noFullFor, VersionChoices, versionsFor } from "@/components/Versions"
 import { ScenePlanFields, ScriptPlanCard } from "@/components/ScriptPlan"
 import { EmptyState, PageHeader, ProjectRow, tone } from "@/components/shared"
@@ -26,7 +27,7 @@ import { blankScene, spokenSeconds } from "@/lib/project"
 import { go, useStudio } from "@/lib/studio"
 import { cn } from "@/lib/utils"
 
-type StepId = "script" | "scenes" | "characters" | "images" | "clips" | "voice" | "build" | "publish"
+type StepId = "script" | "style" | "mockup" | "scenes" | "characters" | "images" | "clips" | "voice" | "build" | "publish"
 
 export function Make({ name, step }: { name: string | null; step?: string }) {
   const { state } = useStudio()
@@ -81,6 +82,7 @@ function progressOf(job: Job, sceneCount: number): { done: number; total: number
 function Guided({ name, wanted }: { name: string; wanted?: string }) {
   const { state, job, watch, finished } = useStudio()
   const { details, draft, clips, voices, images, portraits, unsaved, saving, problem, undo, redo, missing, setScene, setScenes, setProject, save, reopen } = useProjectDraft(name)
+  const { mockup, setMockup } = useMockup(name, finished)
   const [flow, setFlow] = useState<FlowStatus | null>(null)
   const [shown, setShown] = useState<Record<string, number>>({})
   const [speaking, setSpeaking] = useState<number | null>(null)
@@ -178,6 +180,18 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
       done: scenes.every((scene) => scene.narration.trim() && (scene.visual.prompt?.trim() || scene.visual.file || scene.visual.design)),
       note: `${scenes.length} ${scenes.length === 1 ? "scene" : "scenes"}`,
     },
+    // A video the studio draws goes through a style and an approved mockup before anything is produced.
+    ...(mockup?.needed || mockup?.approved
+      ? [
+          { id: "style" as const, name: "Style", done: Boolean(mockup.look), note: mockup.look ? (mockup.looks.find((look) => look.id === mockup.look)?.name ?? mockup.look) : "not chosen" },
+          {
+            id: "mockup" as const,
+            name: "Mockup",
+            done: mockup.approved,
+            note: mockup.approved ? `version ${mockup.version} approved` : mockup.stale ? "make it again" : mockup.file ? `version ${mockup.version} to approve` : "not made",
+          },
+        ]
+      : []),
     ...(designedScenes.length
       ? [
           {
@@ -240,6 +254,36 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     const result = await api.animate(name, scene, note)
     if (!result.ok) toast.error(result.problems.join(" "))
     else watch(name, "animate")
+  }
+  async function makeStyles() {
+    if (unsaved && !(await save())) return
+    const result = await api.makeStyles(name)
+    if (!result.ok) toast.error(result.problems.join(" "))
+    else watch(name, "styles")
+  }
+  async function chooseStyle(look: string) {
+    if (unsaved && !(await save())) return
+    const result = await api.chooseStyle(name, look)
+    if (!result.ok) return toast.error(result.problems.join(" "))
+    setMockup(result.mockup)
+    await reopen()  // the video's look changed on disk
+  }
+  async function makeMockup(notes = "") {
+    if (unsaved && !(await save())) return false
+    const result = await api.makeMockup(name, notes)
+    if (!result.ok) {
+      toast.error(result.problems.join(" "))
+      return false
+    }
+    watch(name, "mockup")
+    return true
+  }
+  async function approveMockup(version: number) {
+    if (unsaved && !(await save())) return
+    const result = await api.approveMockup(name, version)
+    if (!result.ok) return toast.error(result.problems.join(" "))
+    setMockup(result.mockup)
+    toast.success("Mockup approved. The video can now be made.")
   }
   /** The rest of the video in one go: every scene without an animation is animated, then the video is built. */
   async function makeAll() {
@@ -473,7 +517,18 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
             )}
           </div>
         )}
-        {draft.script && scenes.every((scene) => scene.visual.design && !["flow", "veo"].includes(scene.made_with ?? "")) && (
+        {mockup?.needed && !mockup.approved && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3">
+            <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
+              <b className="text-foreground">Before the video is made:</b> once the script is approved, choose a style from the catalogue, then approve a mockup of
+              the whole video in that style. Nothing is animated until you approve the mockup.
+            </p>
+            <Button disabled={!scenes.every((scene) => scene.approved)} onClick={() => open("style")}>
+              Next: Style <ArrowRight />
+            </Button>
+          </div>
+        )}
+        {draft.script && !(mockup?.needed && !mockup.approved) && scenes.every((scene) => scene.visual.design && !["flow", "veo"].includes(scene.made_with ?? "")) && (
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3">
             <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
               <b className="text-foreground">Let the studio make the whole video.</b> It chooses how each scene is best drawn, animates every scene,
@@ -503,6 +558,34 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
           </p>
         </div>
       </>
+    )
+  else if (current.id === "style" && mockup)
+    panel = (
+      <StylePanel
+        name={name}
+        mockup={mockup}
+        job={job}
+        busy={busy}
+        scriptApproved={scenes.every((scene) => scene.approved)}
+        onCatalogue={() => void makeStyles()}
+        onChoose={(look) => void chooseStyle(look)}
+        onScript={() => open("script")}
+        onNext={() => open("mockup")}
+      />
+    )
+  else if (current.id === "mockup" && mockup)
+    panel = (
+      <MockupPanel
+        name={name}
+        mockup={mockup}
+        job={job}
+        busy={busy}
+        onMake={() => void makeMockup()}
+        onRevise={(notes) => makeMockup(notes)}
+        onApprove={(version) => void approveMockup(version)}
+        onStyle={() => open("style")}
+        onMakeAll={() => void makeAll()}
+      />
     )
   else if (current.id === "scenes")
     panel = (
