@@ -18,9 +18,11 @@ const STAGES: [string, string][] = [
   ["assemble", "Putting each format together"],
   ["qc", "Final checks"],
 ]
-const RUNNING = { social: "Posting to social media", build: "Building your video", animate: "Animating the scene", footage: "Google Flow is making the clip", clips: "Making the clips", images: "Making the images with Google Flow", characters: "Making the characters with Google Flow", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking every backed-up file", sync: "Saving the video projects to GitHub", publish: "Publishing to GitHub", verify: "Checking the published copy" }
-const STOPPED = { social: "Not everything was posted.", build: "The build stopped.", animate: "The scene was not animated.", footage: "The clip was not made.", clips: "Making the clips stopped.", images: "Making the images stopped.", characters: "Making the characters stopped.", voice: "Recording stopped.", backup: "The backup stopped.", "backup-check": "The check stopped.", sync: "Saving to GitHub stopped.", publish: "Publishing stopped.", verify: "The check stopped." }
+const RUNNING = { styles: "Drawing the style catalogue", mockup: "Making the mockup", social: "Posting to social media", build: "Building your video", animate: "Animating the scene", footage: "Google Flow is making the clip", clips: "Making the clips", images: "Making the images with Google Flow", characters: "Making the characters with Google Flow", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking every backed-up file", sync: "Saving the video projects to GitHub", publish: "Publishing to GitHub", verify: "Checking the published copy" }
+const STOPPED = { styles: "The style catalogue was not made.", mockup: "The mockup was not made.", social: "Not everything was posted.", build: "The build stopped.", animate: "The scene was not animated.", footage: "The clip was not made.", clips: "Making the clips stopped.", images: "Making the images stopped.", characters: "Making the characters stopped.", voice: "Recording stopped.", backup: "The backup stopped.", "backup-check": "The check stopped.", sync: "Saving to GitHub stopped.", publish: "Publishing stopped.", verify: "The check stopped." }
 const DONE = {
+  styles: "The style catalogue is ready. Open it and pick a style.",
+  mockup: "The mockup is ready. Open it, then approve it or say what to change.",
   social: "Posted. The links are under Already posted.",
   build: "Build finished. Every file passed its checks.",
   animate: "The scene is ready to watch.",
@@ -37,7 +39,7 @@ const DONE = {
 }
 
 /** Jobs that can be cut short safely; publishing and backups always run to the end. */
-const STOPPABLE = ["build", "animate", "footage", "clips", "images", "characters", "voice"]
+const STOPPABLE = ["build", "animate", "styles", "mockup", "footage", "clips", "images", "characters", "voice"]
 
 function stage(log: string[]): number {
   for (let i = log.length - 1; i >= 0; i--) {

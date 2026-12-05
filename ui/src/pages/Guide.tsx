@@ -73,6 +73,18 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             accident; <b>Unlock the script</b> lets you edit again.
           </li>
           <li>
+            <b>Style:</b> after the script is approved, the Style step makes a <b>style catalogue</b>: a PDF of every style the studio can make (Minimal,
+            Editorial, Data, Cinematic), each with its style type, what it suits, and your own opening scenes drawn in it, in your colours. It takes about half a
+            minute and costs nothing. Read it in the page or press <b>Open the PDF</b> or <b>Download</b> to share it, then press <b>Choose</b> on the style you want.
+          </li>
+          <li>
+            <b>Mockup:</b> the Mockup step then makes a PDF of the whole video in that style: one frame per scene as it will look, with its narration, the words
+            on screen, how it moves and its sound. Press <b>Approve</b> if it is right. If not, write what to change (words, scenes, order, emphasis, style or
+            colours) and press <b>Send</b>: the writer changes the script and the next version is made, with your comments listed at the end. Nothing is
+            animated, recorded or built until a mockup is approved, and if you change the script, style or colours afterwards the mockup has to be made and
+            approved again. Videos animated before this step existed carry on as before.
+          </li>
+          <li>
             <b>Source material:</b> at the top of the same page you can add what the script should be based on. Press <b>Add files</b> for PDF, Word, PowerPoint, Excel
             or text files, or paste a link and press <b>Add link</b>: a YouTube video (its captions are read), a Google Docs, Slides, Sheets or Drive file, or
             any web page. Add as many as you like. A Google file shared as "Anyone with the link" is read straight away. A private one is read through the studio's Google Drive
@@ -125,7 +137,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             the look they were made in until you press <b>Redo</b> on a scene, or <b>Redo scenes in this look</b> for all that are not final.
           </li>
           <li>
-            <b>Make the whole video:</b> on New video, <b>Make the whole video</b> takes your description all the way to a finished video with no stop in between; on the Script step the same button does the rest in one go after you have read the script. The studio animates every
+            <b>Make the whole video:</b> once the mockup is approved, <b>Make the whole video</b> on the Mockup step does the rest in one go. The studio animates every
             scene that has no animation yet, records the voice and builds the video, and you watch the progress on the Scenes step. Press{" "}
             <b>Stop</b> in the progress box at any time. Afterwards you can still ask for a change to any scene, redo it, and approve each one
             as final before publishing.

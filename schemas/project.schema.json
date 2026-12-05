@@ -395,6 +395,28 @@
       "enum": ["minimal", "editorial", "data", "cinematic"],
       "description": "The film's look: the typography, surfaces and ground of every animated scene. Changing it only shows in scenes animated afterwards"
     },
+    "mockup": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The style catalogue and mockup the owner approves before the video is produced. Written by the studio (pipeline/mockup.py), never by hand",
+      "properties": {
+        "chosen": {"type": "boolean", "description": "The owner picked the look from the style catalogue"},
+        "version": {"type": "integer", "minimum": 0, "description": "The latest mockup drawn: mockup/mockup-v<version>.pdf"},
+        "made": {"type": "string"},
+        "approved": {"type": "string", "description": "Fingerprint of the script, look and colours the latest mockup was approved for (mockup.fingerprint)"},
+        "approved_at": {"type": "string"},
+        "rounds": {
+          "type": "array",
+          "description": "The owner's comments on each version, oldest first",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version", "notes"],
+            "properties": {"version": {"type": "integer"}, "notes": {"type": "string"}, "at": {"type": "string"}, "summary": {"type": "string"}}
+          }
+        }
+      }
+    },
     "sound_effects": {
       "type": "boolean",
       "description": "Play the sound effects each scene's script notes ask for (plan.sound as the scene begins, plan.transition as it ends); made by the studio itself"

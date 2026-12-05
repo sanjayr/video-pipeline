@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react"
-import { Check, ChevronDown, FileText, Link2, LoaderCircle, Palette, PencilLine, RotateCcw, SlidersHorizontal, Sparkles, Upload, Wand2, X } from "lucide-react"
+import { Check, ChevronDown, FileText, Link2, LoaderCircle, Palette, PencilLine, RotateCcw, SlidersHorizontal, Sparkles, Upload, X } from "lucide-react"
 
 import { Field, FormatChecks, Pick } from "@/components/fields"
 import { MiniGuide } from "@/components/MiniGuide"
@@ -75,7 +75,7 @@ function Section({ title, hint, children }: { title?: string; hint?: string; chi
  * needed; every other question can be left to Claude, which then writes the full production script.
  */
 export function Start({ own = false }: { own?: boolean }) {
-  const { state, refresh, watch } = useStudio()
+  const { state, refresh } = useStudio()
   const options = state!.options
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [title, setTitle] = useState("")
@@ -217,8 +217,9 @@ export function Start({ own = false }: { own?: boolean }) {
     await addSources(links)
   }
 
-  /** `whole`: go straight on to animate every scene and build the video, with no stop at the script. */
-  async function create(script: DraftScript, whole = false) {
+  /** Saves the new video and opens its Script step. Nothing is produced from here: the owner approves the script, picks a
+   * style from the catalogue and approves a mockup first (the owner's request, 2026-12-05). */
+  async function create(script: DraftScript) {
     const project = blankProject()
     project.title = title.trim() || script.title || "Untitled video"
     project.language = language
@@ -274,15 +275,6 @@ export function Start({ own = false }: { own?: boolean }) {
     const style = asked === "No music" ? null : (options.music_styles.find(([, label]) => label === asked)?.[0] ?? script.music)
     if (style && saved.name) await api.studioMusic(saved.name, style, true) // a video without it is still a video
     await refresh()
-    if (whole && saved.name) {
-      const started = await api.animate(saved.name, "all", "", "build")
-      if (started.ok) {
-        watch(saved.name, "animate")
-        go(`make/${saved.name}/scenes`)
-        return
-      }
-      setProblems(started.problems) // the video and its script are saved: it can be made from its own page
-    }
     go(`make/${saved.name}`)
   }
 
@@ -305,7 +297,7 @@ export function Start({ own = false }: { own?: boolean }) {
     else setBrief((old) => (old.trim() ? old.trimEnd() + "\n\n" : "") + result.source.text)
   }
 
-  async function begin(whole = false) {
+  async function begin() {
     setProblems([])
     setWorking("Writing the full script… about a minute or two")
     const decided: Record<string, string> = {
@@ -330,7 +322,7 @@ export function Start({ own = false }: { own?: boolean }) {
     const result = await api.write(brief, language, Number(seconds), true, sources.map(({ name, text }) => ({ name, text })), decided, Number(sceneSeconds))
     setWorking(null)
     if (!result.ok) setProblems(result.problems)
-    else await create(result.script, whole)
+    else await create(result.script)
   }
 
   return (
@@ -816,20 +808,10 @@ export function Start({ own = false }: { own?: boolean }) {
           >
             {working ? <LoaderCircle className="animate-spin" /> : own ? <Check /> : <Sparkles />} {working ?? (own ? "Use this script" : "Write the script")}
           </Button>
-          {!own && (
-            <Button
-              size="lg"
-              variant="outline"
-              disabled={(!brief.trim() && !sources.length) || !formats.length || working !== null || reading !== null || suggesting || describing}
-              onClick={() => void begin(true)}
-            >
-              <Wand2 className="text-brand" /> Make the whole video
-            </Button>
-          )}
           <p className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
             {own
               ? "Free. Nothing is rewritten. On the next page you review the scenes, then animate each one or add your own clips."
-              : "Write the script: free, about a minute or two, and you review it before anything is made. Make the whole video: the studio writes the script, chooses how each scene is drawn, animates, records the voice and builds, about five minutes a scene; you can change anything afterwards."}
+              : "Free, about a minute or two. You approve the script, choose a style from the catalogue and approve a mockup of the whole video before anything is made."}
           </p>
         </div>
       </div>

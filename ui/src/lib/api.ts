@@ -4,7 +4,7 @@ import type { ScenePlan, ScriptPlan } from "./script"
 export type Status = "Draft" | "Built" | "Released"
 /** "clips" is Scene Studio's run (up to and including the pictures); "voice" is Voice Studio's (the voice lines only). Neither makes finished files. */
 /** "backup", "backup-check" and (in old history only) "sync" are about the whole studio, not one video: their job's project is STUDIO. */
-export type JobAction = "social" | "build" | "animate" | "footage" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
+export type JobAction = "social" | "build" | "animate" | "styles" | "mockup" | "footage" | "clips" | "images" | "characters" | "voice" | "publish" | "verify" | "backup" | "backup-check" | "sync"
 export const STUDIO = "studio"
 
 export interface ProjectSummary {
@@ -452,6 +452,36 @@ export interface Project {
   sound_effects?: boolean
   /** The look of the animated scenes: typography, surfaces and ground. */
   look?: string
+  /** The style catalogue and mockup record. The studio's own: the page never changes it (the save keeps what is on disk). */
+  mockup?: Record<string, unknown>
+}
+
+/** One style in the catalogue (a look the studio can draw). */
+export interface StyleChoice {
+  id: string
+  name: string
+  type: string
+  about: string
+  suits: string
+}
+
+/** Where a video is on the Style and Mockup steps (pipeline/mockup.py `state`). */
+export interface MockupState {
+  /** The video goes through these steps: the studio draws its scenes and none is animated yet. */
+  needed: boolean
+  /** The style catalogue PDF has been drawn. */
+  styles: boolean
+  /** The style the owner picked, or null. */
+  look: string | null
+  /** The latest mockup version (0 before the first). */
+  version: number
+  /** Its PDF's name, when it exists. */
+  file: string | null
+  approved: boolean
+  /** Approved once, but the script, style or colours changed afterwards. */
+  stale: boolean
+  rounds: { version: number; notes: string; at?: string; summary?: string }[]
+  looks: StyleChoice[]
 }
 
 /** A recurring person: a short name and what they look like. */
@@ -763,6 +793,13 @@ export const api = {
   saveDictionary: (words: Record<string, string>) => post("/api/dictionary", { words }),
   /** Has Claude Code write one scene's animation ("all": every scene without one), or change it as `note` asks. */
   /** `then: "build"` builds the video straight after the scenes are animated. */
+  mockup: (name: string) => call<MockupState>(`/api/projects/${encodeURIComponent(name)}/mockup`),
+  /** Draws the style catalogue PDF (a job). */
+  makeStyles: (name: string) => post(`/api/projects/${encodeURIComponent(name)}/styles`, {}),
+  chooseStyle: (name: string, look: string) => post<{ ok: true; mockup: MockupState }>(`/api/projects/${encodeURIComponent(name)}/style`, { look }),
+  /** Draws the next mockup (a job); with notes the writer first changes the script as asked. */
+  makeMockup: (name: string, notes: string) => post(`/api/projects/${encodeURIComponent(name)}/mockup`, { notes }),
+  approveMockup: (name: string, version: number) => post<{ ok: true; mockup: MockupState }>(`/api/projects/${encodeURIComponent(name)}/mockup/approve`, { version }),
   animate: (name: string, scene: string, note: string, then?: "build") => post(`/api/projects/${encodeURIComponent(name)}/animate`, { scene, note, then }),
   /** Makes one scene's clip with Google Flow or Google Veo; `prompt` replaces the scene's description first. */
   footage: (name: string, scene: string, maker: "flow" | "veo", prompt: string) =>

@@ -82,8 +82,9 @@ export function useProjectDraft(name: string) {
   useEffect(() => {
     if (finished !== seen.current) {
       seen.current = finished
-      // Animating a scene changes the video's own file (the scene now points at its code): read it afresh.
-      void load(job.action === "animate" || job.action === "footage")
+      // Animating a scene changes the video's own file (the scene now points at its code), and so does a mockup made
+      // from the owner's comments (the writer changed the script): read it afresh.
+      void load(job.action === "animate" || job.action === "footage" || job.action === "mockup")
     }
   }, [finished, load])
 
