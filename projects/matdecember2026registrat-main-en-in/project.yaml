@@ -1,0 +1,247 @@
+brand_kit: finshield
+budget:
+  inr: 0
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 9x16
+language: en-IN
+look: cinematic
+music:
+  file: assets/music-studio-calm.wav
+picture:
+  model: card
+  provider: dryrun
+product: matdecember2026registrat
+pronunciation:
+  AIMA: eye ma
+  CBT: C B T
+  MAT: mat
+  PBT: P B T
+  mat.aima.in: mat dot aima dot in
+  mat@aima.in: mat at aima dot in
+scenes:
+- id: s01
+  narration: Started your MAT form? You're not registered yet.
+  plan:
+    title: The Unpaid Form
+    purpose: Stop the viewer with the most costly misunderstanding and give a reason to follow the checklist.
+    content: This is the December 2026 MAT. A started application form is not a registration until the fee is paid. MAT is described on mat.aima.in as a test for graduates and final-year students across disciplines.
+    animation: In the first second, 'Form started?' is set huge beside a large empty teal checkbox. On 'not registered', the words 'Not registered yet' slam gently into place beneath. A tick begins to draw in the box, stops halfway and retracts. A small line reads 'MAT December 2026'. The scene ends with only the empty box on the light page.
+    continuity: This introduces the film's checklist box, left empty. The box remains and moves to the top left, ready to mark the first deadline.
+    progression: Within two seconds the headline, the empty box and 'Not registered yet' are fully visible. The half-drawn tick retracts and leaves the box open.
+    camera_angle: Eye level, straight on
+    shot_type: Close-up
+    composition: Large headline in the upper middle, checkbox below, captions in the lower third.
+    movement: Slow push in
+    prompt: Vertical close view of a clean paper checklist with one empty teal square box on a pale blue-grey surface, a drawn tick starting and stopping halfway, flat even light, navy and teal palette, minimal modern style.
+    sound: A soft pop as the scene begins, then an alert tone when the tick retracts.
+    transition: The empty box slides up and becomes the marker for the closing dates.
+  visual:
+    design:
+      template: title
+      headline: Started isn't registered
+      subline: MAT December 2026
+      code: film/s01.tsx
+    prompt: Show 'Started isn't registered' very large, with 'registered' in teal, then 'MAT December 2026' small beneath. Calm but direct, with a brief pause after the question.
+- id: s02
+  narration: Paper test registration closes 14 December 2026. Computer test registration closes on the 21st. Don't wait; servers slow down on the last day.
+  plan:
+    title: Two Deadlines
+    purpose: Give the two deadlines early, since missing them ends the attempt, and explain why to finish ahead of time.
+    content: Paper Based Test (PBT) registration closes on 14 December 2026. Computer Based Test (CBT) registration closes on 21 December 2026. Servers slow down on the last day, and a failed payment can cost a seat. Aim to finish well before midnight on the closing day.
+    animation: 'The checkbox from the hook sits top left with the heading ''Registration closes''. A huge ''14 DEC'' labelled PBT rises on ''Paper test''. A huge ''21 DEC'' labelled CBT rises below on ''Computer test'', each with a teal rule. On ''Don''t wait'', a thin progress bar creeps and stalls with the words ''Last day: slow servers''. The dates then shrink and only the box and one teal rule remain.'
+    continuity: The empty box from scene one now marks the deadlines. The teal rule left at the end becomes the divider between the two test modes.
+    progression: The two dates arrive one after the other and stack as a pair. A stalling bar underlines the risk before the layout clears to a single rule.
+    camera_angle: Eye level, straight on
+    shot_type: Medium
+    composition: Two large dates stacked in the centre with mode labels above each.
+    movement: Gentle downward drift
+    prompt: Vertical minimal scene of two large desk calendar blocks stacked on a pale blue-grey surface with teal markers, a thin loading bar stalling below, flat bright light, navy and teal, calm modern style.
+    lower_third: 'Source: mat.aima.in'
+    sound: A soft whoosh as the scene begins, then a click as each date lands.
+    transition: The teal rule turns upright to split the screen into mode choices.
+  visual:
+    design:
+      template: bullets
+      heading: Registration closes
+      items:
+      - 'PBT: 14 December 2026'
+      - 'CBT: 21 December 2026'
+      - Don't wait for last day
+    prompt: 'Show ''Registration closes'', then ''14 December: PBT'' and ''21 December: CBT'' with the dates emphasised, then ''Last day: servers slow''. Steady voice with clear dates.'
+- id: s03
+  narration: Choose paper or computer for ₹2,300. Or take both for ₹4,000, and use your best score for admissions.
+  plan:
+    title: Mode and Fee
+    purpose: Help the viewer choose a mode and know the cost before opening the form.
+    content: PBT only costs ₹2,300 and CBT only costs ₹2,300. Both together cost ₹4,000, less than paying for each separately, and the best score can be used for admissions. PBT suits those who prefer writing on paper or whose city has a PBT centre, and its exam is one week earlier. CBT suits those comfortable on a computer who want an extra week of preparation.
+    animation: The rule splits the screen into two panels marked PBT and CBT, each with ₹2,300 counting up. Short notes read 'On paper, one week earlier' and 'On computer, one extra week'. On 'both', the two panels slide together and a huge '₹4,000' takes the centre. On 'best score', 'Use your best score' appears with a teal tick. The panels fold into a single square box.
+    continuity: It takes the teal rule from the deadlines and makes it the divider between modes. The merged panels leave one box that opens as the preparation list.
+    progression: Two equal options appear side by side, then merge into the combined fee. The best-score line completes the picture.
+    camera_angle: Eye level, straight on
+    shot_type: Medium
+    composition: Two columns at first, then one large figure in the centre.
+    movement: Static, then a slight push on the combined fee
+    prompt: Vertical minimal scene of two clean cards, one beside a pencil and one beside a laptop, sliding together into a single teal-edged card on a pale blue-grey surface, flat soft light.
+    sound: A whoosh as the screen splits, then a chime as the two options join.
+    transition: The merged box opens downwards into a four-line checklist.
+  visual:
+    design:
+      template: stat
+      value: ₹4,000
+      label: PBT and CBT together
+      note: 'One mode: ₹2,300. Best score counts.'
+    prompt: Show 'PBT ₹2,300' and 'CBT ₹2,300', then 'Both ₹4,000' much larger, then 'Use your best score'. Helpful, even pace, stressing 'both'.
+- id: s04
+  narration: Before starting, keep a valid email, scanned photo, scanned signature and payment method ready. Check the portal's upload rules before scanning.
+  plan:
+    title: Keep These Ready
+    purpose: Prevent interruptions and rejected uploads before the viewer begins the form.
+    content: Keep a valid email ID ready, as the account is verified through it. Keep a scanned passport-style photograph and a scanned signature. Keep a debit card, credit card, net banking or UPI for the fee. Also have name, date of birth, mobile number, state and city ready, and check the portal's upload size and format rules before scanning.
+    animation: 'The box opens into a large ''Keep ready'' list of four empty boxes. Each line arrives and is ticked as it is named: email ID, photograph, signature, payment method. Under payment, ''Card, net banking or UPI'' appears small. On ''upload rules'', the photo and signature lines are bracketed with ''Check size and format first''. The four ticks gather into one box carrying the number 1.'
+    continuity: The box from the fee scene unfolds into this list. Its ticks condense into the step counter that starts the walkthrough.
+    progression: Four items tick one by one down the screen. A bracket then flags the upload rules before the list collapses into step one.
+    camera_angle: Eye level, straight on
+    shot_type: Medium close-up
+    composition: Heading at top, four large rows down the centre, captions below.
+    movement: Slow downward travel
+    prompt: Vertical top-down view of a tidy desk with a phone showing an email icon, a blank photo print, a signature on white paper and a payment card, arranged in a column on a pale blue-grey surface with teal accents.
+    sound: A soft whoosh as the list opens, then a click on each tick.
+    transition: The four ticks merge into a box marked step one.
+  visual:
+    design:
+      template: bullets
+      heading: Keep these ready
+      items:
+      - Valid email ID
+      - Passport-style photo scan
+      - Signature scan
+      - Payment method
+    prompt: Show 'Keep these ready', then 'Valid email ID', 'Scanned photograph', 'Scanned signature', 'Payment method', each ticked in turn. Practical and brisk without rushing.
+- id: s05
+  narration: At mat.aima.in, register and verify. Fill the form and upload files. Choose mode, cities and dates. Pay, then save the confirmation page and application PDF.
+  plan:
+    title: Register and Pay
+    purpose: 'Carry the main point: the exact order of steps, ending with payment and saved proof.'
+    content: Go to mat.aima.in, click Register, enter name, email ID and mobile number, complete the captcha and confirm you have read the guidelines and eligibility criteria. Verify with the OTP or link, set a password, then log in and fill personal, academic and address details. Upload photograph and signature. Choose PBT, CBT or both, with first and second preferred test cities and a preferred date for each mode. Pay online, save or download the confirmation page and application PDF, and keep the password safe for the admit card.
+    animation: 'A phone screen with a simple illustrative form shows ''mat.aima.in'' and a pointer pressing Register. Beside it, large step numbers run down a path: Register, Verify, Fill form, Upload, Choose mode, city, date, Pay, Save. The path advances on each spoken action and each station gets a tick. On ''Pay'', the station grows large and fills teal with ''Now you''re registered''. On ''save'', two page shapes labelled ''Confirmation page'' and ''Application PDF'' drop into place, then shrink into one tick.'
+    continuity: The box marked one becomes the first station on the path. The final tick travels to the next scene and becomes the marker on a timeline.
+    progression: The steps advance in order down a single path. Payment is the turning point, followed by the two saved documents.
+    camera_angle: Eye level, straight on
+    shot_type: Medium
+    composition: Small phone screen at top, large numbered path running down the frame.
+    movement: Follows the path downward
+    prompt: Vertical view of a smartphone with a plain generic registration form and a pointer tapping a teal button, above a numbered path of seven round stations ending in two saved document sheets, pale blue-grey background, flat light.
+    lower_third: Save your password for the admit card
+    sound: A whoosh as the path begins with a click on each step, then a ding when payment completes.
+    transition: The final tick slides left and becomes the first point on the exam timeline.
+  visual:
+    design:
+      template: bullets
+      heading: At mat.aima.in
+      items:
+      - Register and verify
+      - Fill form, upload files
+      - Choose mode, cities, dates
+      - Pay the fee
+      - Save confirmation and PDF
+    prompt: Show numbered words 'Register, Verify, Fill, Upload, Choose, Pay, Save' one by one, with 'Pay' emphasised. Clear, measured voice with a small pause before 'Pay'.
+- id: s06
+  narration: 'Admit cards: 17 December paper, 24 computer. Exams: 20 and 27. Check eligibility and register early at mat.aima.in. Help: mat@aima.in.'
+  plan:
+    title: Dates and Next Step
+    purpose: Show what follows registration and leave the viewer with one clear action and a way to get help.
+    content: PBT admit cards release on 17 December 2026 and the exam is on 20 December 2026. CBT admit cards release on 24 December 2026 and the exam is on 27 December 2026. Results are expected in the first week of January 2027. The exam has 150 questions in 120 minutes, with 1 mark per correct answer and 0.25 deducted per wrong answer. Check eligibility and register at mat.aima.in; help is at mat@aima.in or +91 81303 38839.
+    animation: 'The tick lands on a two-column timeline headed PBT and CBT, with ''Admit card 17 Dec / 24 Dec'' and ''Exam 20 Dec / 27 Dec'' appearing as spoken. A compact strip reads ''150 questions, 120 minutes, +1, −0.25'' and ''Results: first week of January 2027''. On ''Check eligibility'', the timeline clears and ''mat.aima.in'' is set huge. Email and phone appear beneath. The large checkbox from the opening returns and its tick draws fully, staying to the end.'
+    continuity: The tick from the steps marks the timeline, then returns to the opening checkbox. The idea resolves with the box completed beside the web address.
+    progression: A paired timeline gives the admit card and exam dates, then yields to the web address. The opening box is finally ticked and holds with the contacts.
+    camera_angle: Eye level, straight on
+    shot_type: Medium to close-up
+    composition: Timeline in the upper half first, then the web address centred with contacts below.
+    movement: Slow push, then settle
+    prompt: Vertical minimal scene of a two-column calendar timeline on a pale blue-grey page that clears to a single large teal checkbox being ticked, flat bright light, navy and teal palette.
+    lower_third: 'PBT/CBT. Results expected: first week of January 2027'
+    sound: A soft rise as the timeline appears, then a chime as the final tick completes.
+    transition: The video ends holding on the ticked box, the web address and the help contacts.
+  visual:
+    design:
+      template: title
+      headline: 'Register early: mat.aima.in'
+      subline: mat@aima.in | +91 81303 38839
+    prompt: 'Show ''Admit card: 17 / 24 Dec'' and ''Exam: 20 / 27 Dec'', then ''mat.aima.in'' very large with ''Register early'', ''mat@aima.in'' and ''+91 81303 38839''. Warm, plain close.'
+schema_version: 1
+script:
+  overview:
+    objective: Help applicants register for the December 2026 MAT on time, in the right test mode, with the right fee and without avoidable errors.
+    audience: Graduates and final-year students across disciplines who plan to take MAT.
+    category: Educational how-to guide.
+    platform: Vertical 9:16 video for Reels, Shorts, WhatsApp and similar mobile feeds.
+  creative:
+    concept: 'One checklist that fills up: each stage of registration is a large line that gets a teal tick, and the last tick lands only when the fee is paid and the proof is saved.'
+    theme: A clear path from deadline to confirmation, with nothing left half done.
+    storytelling: Start with the common trap, then walk through dates, mode and fee, preparation, steps, exam facts and the call to action.
+    mood: Calm, reassuring and practical.
+  messaging:
+    pain_points: Slow servers near the deadline, failed payments, uploads that break size or format rules, and forms that are started but never paid.
+    key_message: 'Finish early: you are registered only after the fee is paid.'
+    talking_points: PBT closes 14 December and CBT 21 December; fees are ₹2,300 for one mode and ₹4,000 for both; keep four things ready; follow the steps and save the confirmation.
+    cta: Check eligibility and register at mat.aima.in well before the deadline; for help, email mat@aima.in or call +91 81303 38839.
+  story:
+    hook: A started form is not a registration.
+    beginning: Set out the two closing dates and the reason to finish early.
+    middle: Compare the modes and fees, list what to keep ready, then walk through the registration steps.
+    climax: Payment and the saved confirmation complete the checklist, followed by the exam dates and marking.
+    ending: Ask viewers to check eligibility and register early at mat.aima.in.
+    conclusion: The filled checklist settles beside the web address and help contacts.
+  style:
+    video_style: Animated typographic checklist with very large dates, figures and numbered steps.
+    palette: 'Page #F1F5F9, accent teal #0D9488 and text #0F172A, used exactly.'
+    lighting: Flat, bright and even.
+    camera: Straight-on, with a slow push and gentle downward travel along the checklist.
+    textures: Clean flat surfaces with fine rules and plenty of space.
+    references: A well-set printed checklist and a clear transit timetable.
+  audio:
+    genre: Light minimal electronic.
+    mood: Steady, optimistic and unhurried.
+    bpm: '92'
+    instruments: Soft marimba, warm pads and light percussion.
+    progression: A sparse opening, a steady pulse through the steps, a small lift at payment and a clean resolving chord at the end.
+    ambience: None beyond a quiet musical bed.
+    transitions: Short soft whooshes between scenes and a click or ding on key ticks.
+  voiceover:
+    voice: Clear, friendly guide.
+    gender: Female
+    age: Young adult, mid to late twenties.
+    accent: Indian English.
+    delivery: Calm, reassuring and practical, with dates and fees stressed.
+    pacing: Natural.
+  consistency:
+    characters: No people or characters.
+    products: The MAT registration process at mat.aima.in; any screen is a simple illustrative form, not a copy of the real portal.
+    locations: A plain light page.
+    props: One checklist with square boxes and teal ticks, used in every scene.
+    logos: No MAT or AIMA logo is drawn; no logo file has been supplied.
+  editing:
+    cuts: Straight cuts on bare ground, with each scene handing the checklist box or tick to the next.
+    pacing: A short hook and ending, with longer middle scenes for the steps and exam facts.
+    effects: Tick draws, number counts, line wipes and a box opening into the next layout.
+    overlays: Word-by-word captions with the spoken word highlighted, kept clear of the main figures.
+    typography: Clean modern sans-serif with bold, very large headlines and figures.
+    continuity: The same teal checkbox stays the anchor and changes role from empty box to date marker, step counter and final tick.
+  checklist:
+  - 'Spelling: check MAT, AIMA, PBT, CBT, mat.aima.in, mat@aima.in and +91 81303 38839.'
+  - 'Continuity: the teal checkbox appears in every scene and is ticked for good only at the end.'
+  - 'Continuity: dates read PBT 14, 17 and 20 December, and CBT 21, 24 and 27 December 2026.'
+  - 'Audio: dates, ₹2,300, ₹4,000 and the website are spoken clearly above the music.'
+  - 'Branding: only #F1F5F9, #0D9488 and #0F172A lead the design, and no MAT or AIMA logo is invented.'
+  - 'Resolution: at 1080 by 1920, the exam dates, contacts and captions are readable on a phone and do not overlap.'
+sound_effects: true
+title: MAT December 2026 Registration Guide
+version: 1
+voice:
+  model: kokoro-v1
+  provider: kokoro
