@@ -25,7 +25,7 @@ pronunciation:
   mat@aima.in: mat at aima dot in
 scenes:
 - id: s01
-  narration: Started your MAT form? You're not registered yet.
+  narration: Register Now for your MAT exam 2026!
   plan:
     title: The Unpaid Form
     purpose: Stop the viewer with the most costly misunderstanding and give a reason to follow the checklist.
@@ -47,6 +47,7 @@ scenes:
       subline: MAT December 2026
       code: film/s01.tsx
     prompt: Show 'Started isn't registered' very large, with 'registered' in teal, then 'MAT December 2026' small beneath. Calm but direct, with a brief pause after the question.
+  approved: true
 - id: s02
   narration: Paper test registration closes 14 December 2026. Computer test registration closes on the 21st. Don't wait; servers slow down on the last day.
   plan:
@@ -73,6 +74,7 @@ scenes:
       - 'CBT: 21 December 2026'
       - Don't wait for last day
     prompt: 'Show ''Registration closes'', then ''14 December: PBT'' and ''21 December: CBT'' with the dates emphasised, then ''Last day: servers slow''. Steady voice with clear dates.'
+  approved: true
 - id: s03
   narration: Choose paper or computer for ₹2,300. Or take both for ₹4,000, and use your best score for admissions.
   plan:
@@ -96,6 +98,7 @@ scenes:
       label: PBT and CBT together
       note: 'One mode: ₹2,300. Best score counts.'
     prompt: Show 'PBT ₹2,300' and 'CBT ₹2,300', then 'Both ₹4,000' much larger, then 'Use your best score'. Helpful, even pace, stressing 'both'.
+  approved: true
 - id: s04
   narration: Before starting, keep a valid email, scanned photo, scanned signature and payment method ready. Check the portal's upload rules before scanning.
   plan:
@@ -122,6 +125,7 @@ scenes:
       - Signature scan
       - Payment method
     prompt: Show 'Keep these ready', then 'Valid email ID', 'Scanned photograph', 'Scanned signature', 'Payment method', each ticked in turn. Practical and brisk without rushing.
+  approved: true
 - id: s05
   narration: At mat.aima.in, register and verify. Fill the form and upload files. Choose mode, cities and dates. Pay, then save the confirmation page and application PDF.
   plan:
@@ -150,6 +154,7 @@ scenes:
       - Pay the fee
       - Save confirmation and PDF
     prompt: Show numbered words 'Register, Verify, Fill, Upload, Choose, Pay, Save' one by one, with 'Pay' emphasised. Clear, measured voice with a small pause before 'Pay'.
+  approved: true
 - id: s06
   narration: 'Admit cards: 17 December paper, 24 computer. Exams: 20 and 27. Check eligibility and register early at mat.aima.in. Help: mat@aima.in.'
   plan:
@@ -173,6 +178,7 @@ scenes:
       headline: 'Register early: mat.aima.in'
       subline: mat@aima.in | +91 81303 38839
     prompt: 'Show ''Admit card: 17 / 24 Dec'' and ''Exam: 20 / 27 Dec'', then ''mat.aima.in'' very large with ''Register early'', ''mat@aima.in'' and ''+91 81303 38839''. Warm, plain close.'
+  approved: true
 schema_version: 1
 script:
   overview:

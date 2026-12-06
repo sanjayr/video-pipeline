@@ -1,0 +1,171 @@
+brand_kit: mat
+budget:
+  inr: 20
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 9x16
+language: kn-IN
+look: cinematic
+music:
+  file: assets/music-studio-cinematic.wav
+picture:
+  model: card
+  provider: dryrun
+product: onegorkhaagainstfortyban
+scenes:
+- id: s01
+  narration: ಒಬ್ಬ ಸೈನಿಕ ಒಬ್ಬಂಟಿಯಾಗಿ 40 ದರೋಡೆಕೋರರನ್ನು ಎದುರಿಸಬಹುದೇ? ಅದು 2010ರ ರಾತ್ರಿ.
+  plan:
+    title: The Question
+    purpose: Hook the viewer with the question they are already asking and set the year of the story.
+    content: A Gorkha soldier of the Indian Army fought 40 armed bandits alone, armed only with his long curved knife. It happened in 2010, at night, on a train.
+    animation: At once the huge numeral 40 stands in blue on the white page, with a thin curved line beneath it. On the words 'ಒಬ್ಬಂಟಿಯಾಗಿ' a single small blue mark appears opposite the 40. The headline sits huge as the question is asked. On '2010' the curved line draws itself across the page like a track. The scene ends on the numeral, the lone mark and the year.
+    continuity: Introduces the film's one idea, the curved blade line, here still a plain curve like a track. It leaves the curve and the lone mark on screen for the next scene.
+    progression: The numeral 40 and the curve are on screen within two seconds. Then the lone mark appears and the curve draws on to the year 2010.
+    camera_angle: Eye level
+    shot_type: Medium wide
+    composition: The numeral 40 fills the upper frame and a small lone mark sits low in the lower third.
+    movement: Slow push in
+    prompt: Stylised flat illustration, vertical frame, a dark forest at night with a single small lit train window in the distance and a curved railway track leading to it; deep blue shapes, pale glow, soft paper grain, documentary mood, no people, no faces, no text, no gore.
+    sound: A low drone and a distant train rumble as the scene begins, then a soft drum hit as the year lands.
+    transition: Dip through black into the night train.
+  visual:
+    design:
+      template: title
+      headline: 40 ವಿರುದ್ಧ ಒಬ್ಬ
+      subline: '2010'
+    prompt: The headline '40 ವಿರುದ್ಧ ಒಬ್ಬ' appears first and large, with the subline '2010' arriving on the year in the voice. Emphasise the number 40. The voice is low, steady and serious, asking the question.
+  approved: true
+- id: s02
+  narration: 2010ರಲ್ಲಿ ರಾತ್ರಿ ಹನ್ನೊಂದಕ್ಕೆ, ಕಾಡಿನ ನಡುವೆ ರೈಲು ನಿಂತಿತು. 40 ಸಶಸ್ತ್ರ ದರೋಡೆಕೋರರು ಹತ್ತಿದರು. ಗೂರ್ಖಾ ಸೈನಿಕ ತನ್ನ ವಸ್ತುಗಳನ್ನು ಕೊಟ್ಟು ಸುಮ್ಮನಾದ. ಆದರೆ ಅವರು 18 ವರ್ಷದ ಹುಡುಗಿಯನ್ನು ಹಿಡಿದಾಗ, ಅವನು ಚಾಕು ಹಿರಿದು ಯುದ್ಧಘೋಷ ಮೊಳಗಿಸಿದ.
+  plan:
+    title: The Night Train
+    purpose: Carry the setup, the choice not to fight and the turning point, ending on the battle cry.
+    content: In 2010, around 11 at night, the train stopped in a dark forested stretch. 40 bandits with knives and swords boarded to loot every passenger. The soldier, alone, knew fighting 40 men was madness, so he calmly handed over his belongings and chose not to fight. Then the bandits grabbed an 18-year-old girl in front of her parents. His unit worships goddess Kali, and he stood, drew his long curved knife and gave the Gorkha battle cry.
+    animation: The curved track line from the first scene stays on screen as a row of small blue coach windows lights up along it, and the heading 'ಆ ರಾತ್ರಿ' sits above. On 'ಹನ್ನೊಂದಕ್ಕೆ' the first point appears and the line stops, on '40' the second point appears with a cluster of small blue marks closing in, and on 'ಸುಮ್ಮನಾದ' the third point appears while the line holds still. On 'ಹುಡುಗಿಯನ್ನು' one window glows and the marks close around it. On 'ಯುದ್ಧಘೋಷ' the still line snaps into a bright long curved blade shape with a flash of light. The scene ends on the lit blade shape.
+    continuity: Takes the curved line and the lone mark from the first scene, and the line turns into the blade here. It leaves the blade shape on screen for the closing scene.
+    progression: Points appear one at a time as the night builds, and the marks gather in around the single lit window. At the battle cry the picture snaps into one bright blade.
+    camera_angle: Low angle
+    shot_type: Wide, then close-up on the blade shape
+    composition: The track line runs across the lower frame with the coach windows above it, and the blade shape ends in the centre.
+    movement: Slow drift along the train, then a sharp push in on the blade
+    prompt: Stylised flat illustration, vertical frame, a stopped train in a dark forest at night seen as a row of lit windows along a curved track, a cluster of dark shapes closing in on one glowing window, then a bright long curved knife silhouette in pale light; deep blue shapes, soft paper grain, tense documentary mood, implied action only, no people, no faces, no text, no gore.
+    lower_third: 2010 · ರಾತ್ರಿ ಸುಮಾರು 11
+    sound: A long brake squeal and a hiss as the train stops, then a low heartbeat drum, then a drum hit and a rising swell at the battle cry.
+    transition: Dip through black into the outcome.
+  visual:
+    design:
+      template: bullets
+      heading: ಆ ರಾತ್ರಿ
+      items:
+      - ರಾತ್ರಿ 11, ಕಾಡಿನಲ್ಲಿ ರೈಲು ನಿಂತಿತು
+      - 40 ಸಶಸ್ತ್ರ ದರೋಡೆಕೋರರು
+      - ಅವನು ಹೋರಾಡದೆ ವಸ್ತುಗಳನ್ನು ಕೊಟ್ಟ
+      - ಆದರೆ ಹುಡುಗಿಯನ್ನು ಹಿಡಿದಾಗ…
+    prompt: 'The heading ''ಆ ರಾತ್ರಿ'' appears first, then the three points one by one on the voice: the train stops, 40 bandits, the choice. Emphasise 40 and the final word. The voice is low and tense, with a short pause before the battle cry, and then rises.'
+  approved: true
+- id: s03
+  narration: ಇಪ್ಪತ್ತು ನಿಮಿಷದಲ್ಲಿ ಹನ್ನೆರಡಕ್ಕೂ ಹೆಚ್ಚು ಮಂದಿ ಗಾಯಗೊಂಡರು, ಮೂವರು ಸತ್ತರು. ಉಳಿದವರು ಓಡಿದರು. ಹುಡುಗಿ ಸುರಕ್ಷಿತ. 2012ರಲ್ಲಿ ಸೇನಾ ಪದಕ. ಇಂತಹ ಕಥೆಗಳಿಗಾಗಿ ಸಬ್ಸ್ಕ್ರೈಬ್ ಮಾಡಿ.
+  plan:
+    title: The Medal
+    purpose: Resolve the story with the outcome and the honour, then ask the viewer to subscribe.
+    content: In 20 minutes he wounded more than 12 bandits and killed three. The bandits fled into the forest and left their loot. The girl was safe and every passenger got their belongings back. India honoured him with the Sena Medal in 2012. The call to action is to subscribe and follow for more true stories like this.
+    animation: The bright blade shape from the last scene stays in the centre, and the large headline 'ಸೇನಾ ಪದಕ 2012' draws in beneath it. On 'ಓಡಿದರು' the small blue marks that closed in earlier slide away off the edges of the frame. On 'ಸುರಕ್ಷಿತ' the single lit window glows steady. On '2012' the blade bends flat into a calm line under the year and the headline settles. The scene ends on the headline and the subline 'ಸಬ್ಸ್ಕ್ರೈಬ್ ಮಾಡಿ', held still.
+    continuity: Takes the blade shape from the scene before and turns it into the line under the year. It resolves the film's idea, ending as a calm line, and nothing follows it.
+    progression: The marks leave and the lit window steadies as the blade relaxes into a line. The call to action rises last and stays.
+    camera_angle: Eye level
+    shot_type: Medium
+    composition: The headline sits in the centre with the calm line beneath it and a lit window small in the upper corner.
+    movement: Slow gentle pull back, then static
+    prompt: Stylised flat illustration, vertical frame, a quiet forest at dawn-blue night with a train standing still and one steady glowing window, a long curved blade silhouette relaxing into a calm horizontal line; deep blue shapes on white, soft paper grain, calm and proud documentary mood, no people, no faces, no text.
+    sound: The drone falls away into soft piano as the forest goes quiet, then a single warm chime as the year lands.
+    transition: The video ends on the held call to action, then fades out with the last piano note.
+  visual:
+    design:
+      template: title
+      headline: ಸೇನಾ ಪದಕ 2012
+      subline: ಸಬ್ಸ್ಕ್ರೈಬ್ ಮಾಡಿ
+    prompt: The headline 'ಸೇನಾ ಪದಕ 2012' appears first, with the year emphasised, then the subline 'ಸಬ್ಸ್ಕ್ರೈಬ್ ಮಾಡಿ' on the last sentence. The voice softens, steady and proud, and ends plainly on the call to action.
+  approved: true
+schema_version: 1
+script:
+  overview:
+    objective: Tell the 2010 night-train story fast and respectfully, so viewers watch to the end, feel its courage, and subscribe for more true stories.
+    audience: General social and video viewers, especially Indian audiences aged 16-45 who like true stories of courage and the army.
+    category: Storytelling
+    platform: Vertical 9:16 short video for social platforms such as Reels, Shorts and other short-video feeds.
+  creative:
+    concept: 'One curved blade line, drawn in MAT blue on white, is the film''s single idea: it starts as the dark curve of the train track, becomes the soldier''s long curved knife at the turning point, and ends as the line under the Sena Medal year.'
+    theme: Courage that waits, then acts, when someone else is in danger.
+    storytelling: 'Chronological journey: the question, the night train in 2010, the choice not to fight, the turning point, the brief fight, the outcome and the medal.'
+    mood: Tense, serious and respectful, like a documentary, building to the battle cry and ending in quiet pride.
+  messaging:
+    pain_points: 'The tension is the situation itself: one soldier, a stopped train in a dark forest, 40 armed bandits, and the choice between staying safe and acting.'
+    key_message: A Gorkha soldier chose to stay calm, then stood alone against 40 bandits to protect an 18-year-old girl, and India honoured him with the Sena Medal in 2012.
+    talking_points: 2010 night train stopped in a dark forest; 40 armed bandits boarded and looted; he handed over his belongings and chose not to fight; bandits grabbed an 18-year-old girl and he drew his knife and gave the battle cry; in 20 minutes he wounded over 12 bandits and killed three; bandits fled, the girl was safe and the loot returned; Sena Medal in 2012.
+    cta: Subscribe and follow for more true stories like this.
+  story:
+    hook: Could one soldier really fight 40 bandits alone?
+    beginning: In 2010, around 11 at night, the train stops in a dark forested stretch and 40 armed bandits board and loot the passengers.
+    middle: The soldier hands over his belongings and chooses not to fight, because 40 against one is madness.
+    climax: The bandits grab the 18-year-old girl in front of her parents; he stands, draws his long curved knife and gives the Gorkha battle cry.
+    ending: In 20 minutes he wounds more than 12 bandits and kills three; the rest flee into the forest, leaving the loot. The girl is safe and every passenger gets their belongings back.
+    conclusion: He refuses the family's reward, saying saving the girl was his reward from goddess Kali, and India honours him with the Sena Medal in 2012. Subscribe for more true stories.
+  style:
+    video_style: 'Illustrated: flat, stylised illustration and large type in a documentary manner; the fight is only implied, with no gore and no drawn people or faces.'
+    palette: 'Page white #FFFFFF with MAT blue #0056A2 for accent and text, as the brand requires; night is suggested by the deep blue of shapes and thin lines, not by a dark background.'
+    lighting: Cool, low and moody; a single pale glow, like a lantern in the dark, picks out the one hero shape in each shot.
+    camera: Slow, steady pushes and drifts, one hero shape per shot, held still at the moment of the battle cry.
+    textures: Fine paper grain and soft ink-like edges on the blue shapes.
+    references: 'Documentary title sequences and graphic-novel night scenes: restrained, large type, strong silhouettes.'
+  audio:
+    genre: Cinematic and emotional underscore
+    mood: Tense and serious, rising to resolve, then calm and proud.
+    bpm: '68'
+    instruments: Low strings, deep drum pulse, a single sustained brass note and soft piano at the end.
+    progression: Quiet low drone under the question; a slow pulse as the train stops; a pause of near-silence at the choice; a swell and drum hit at the battle cry; the music resolves into soft piano for the medal and the call to action.
+    ambience: Distant rail rumble, night insects, a long train brake squeal, a faint wind in the forest.
+    transitions: A low whoosh on each dip through black, with a single drum hit into the turning point.
+  voiceover:
+    voice: Steady, low male narrator
+    gender: Male
+    age: Young adult
+    accent: Kannada (kn-IN), clear standard accent
+    delivery: Warm and friendly, serious and respectful, building to the battle cry.
+    pacing: Natural, with short pauses before the turning point.
+  consistency:
+    characters: No people or faces are drawn; the soldier appears only as the blade shape and the girl as a small lit window, kept the same in every scene.
+    products: None.
+    locations: A stopped night train in a dark forested stretch, shown by a curved track line and coach windows.
+    props: The long curved knife, shown only as a blue curved shape.
+    logos: None.
+  editing:
+    cuts: Quick dips through black between the three scenes.
+    pacing: Short first scene, a longer middle scene that carries the story, a short closing scene.
+    effects: Slow camera pushes, a line that draws itself, a shape that morphs from track to blade, and a flash of light at the battle cry.
+    overlays: Word-by-word captions with the spoken word highlighted.
+    typography: 'Large semi-bold geometric sans-serif in MAT blue #0056A2 on white.'
+    continuity: The curved blade line runs through all three scenes, and each scene starts from the shape the last one leaves.
+  checklist:
+  - 'Continuity: the same curved blade line appears in all three scenes and is never replaced by another shape.'
+  - 'Continuity: no people or faces are drawn anywhere in the film.'
+  - 'Audio: the narration is clear over the music, and the drum hit lands on the battle cry.'
+  - 'Audio: music resolves to soft piano for the call to action.'
+  - 'Branding: page is white #FFFFFF and text and accent are blue #0056A2 exactly.'
+  - 'Spelling: check the Kannada words ಗೂರ್ಖಾ, ದರೋಡೆಕೋರರು, ಯುದ್ಧಘೋಷ, ಸೇನಾ ಪದಕ and the numbers 2010, 40, 18, 2012.'
+  - 'Spelling: the on-screen headline 40 ವಿರುದ್ಧ ಒಬ್ಬ matches the narration''s meaning.'
+  - 'Resolution: 9:16 at 1080 by 1920, captions inside the safe area and fully readable.'
+  - 'Resolution: the final call to action stays on screen long enough to read.'
+sound_effects: true
+title: One Gorkha Against Forty Bandits
+transition: dip
+version: 1
+voice:
+  model: bulbul:v4-flash
+  params:
+    speaker: chetan_kn_conversation
+  provider: sarvam

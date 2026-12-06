@@ -1,0 +1,295 @@
+brand:
+  accent: '#E8730C'
+  background: '#F8F6F0'
+  text: '#14264A'
+budget:
+  inr: 0
+  usd: 0
+burned_captions:
+- 9x16
+caption_style: highlight
+cut: main
+formats:
+- 9x16
+language: en-IN
+look: editorial
+music:
+  file: assets/music-studio-calm.wav
+picture:
+  model: card
+  provider: dryrun
+product: canindiabecomeaglobalsem
+pronunciation:
+  ATMP: A T M P
+  PSMC: P S M C
+  Semicon: Semi con
+  lakh: lakh
+scenes:
+- approved: true
+  id: s01
+  narration: India imports almost every chip it uses. Can that change?
+  plan:
+    title: The Import Question
+    purpose: Hook the viewer with the question they already ask about India and chips. It sets up the whole film.
+    content: India depends on imports for almost all the semiconductors it uses. The film asks whether India can move from importing chips to exporting them.
+    animation: In the first second a thin saffron line is already drawn across the frame, and the words IMPORTS ALMOST EVERY CHIP stand huge in navy. The word CHIP is set very large in saffron. On the words 'Can that change' a question mark grows beside it, and the line bends upward. The scene exists for that question mark. It ends with the question mark large and the line leaving the frame at the bottom.
+    continuity: This introduces the film's one visual idea, the saffron chip path. It leaves the line running off the bottom for the next scene to pick up.
+    progression: The headline is fully on screen within one second. The question mark lands on the last words and the line bends.
+    camera_angle: Top down
+    shot_type: Wide
+    composition: Huge headline centred, a thin saffron line crossing below it.
+    movement: Slow push in
+    prompt: Flat soft white surface seen from above with a thin saffron line drawn across it, a small navy chip square at the edge, clean minimal graphic style, soft even light.
+    sound: A soft rise as the scene begins, then a single chime as the question mark lands.
+    transition: The saffron line carries down into the next scene.
+  visual:
+    design:
+      template: title
+      headline: Almost every chip is imported
+      subline: Can that change?
+    prompt: Show 'Imports almost every chip' first, then 'Can that change?' with the question emphasised in saffron. The voice is calm, curious and unhurried.
+    file: assets/footage-s01-1.mp4
+  made_with: flow
+- approved: true
+  id: s02
+  narration: Chips are the fourth largest traded product, a 95 billion dollar market.
+  plan:
+    title: A Trillion Dollar Market
+    purpose: Show the scale of the global chip market so the viewer understands why it matters.
+    content: Semiconductors are the fourth largest traded product after crude oil, petroleum and automobiles. The global market is about $95 billion today. It could reach $1 trillion by 2027.
+    animation: The first second shows a ranked list with chips marked as number four. A bar chart then draws four bars for crude oil, petroleum, automobiles and chips, with chips in saffron. A counter rolls up to $95 billion on the words '95 billion dollar'. The moment is the number landing in huge type. The scene ends on the number with a short line pointing towards $1 trillion by 2027.
+    continuity: The saffron line from the hook becomes the saffron chips bar. It leaves the $95 billion figure on screen for the supply chain.
+    progression: The bars rise in turn and chips lands fourth. The counter then settles on the figure.
+    camera_angle: Eye level
+    shot_type: Medium
+    composition: Four bars at left, the huge figure above, saffron bar highlighted.
+    movement: Slow push in
+    prompt: Clean bar chart on a soft white background with four navy bars and one saffron bar, minimal flat graphics, soft even light.
+    lower_third: 'Source: Markets by Zerodha'
+    sound: A soft tick as each bar lands, then a low impact as the figure settles.
+    transition: The figure shrinks to a corner as the chip path splits into three.
+  visual:
+    design:
+      template: stat
+      value: $95 billion
+      label: Global chip market today
+      note: Could reach $1 trillion by 2027
+    prompt: Show the number $95B in very large saffron type with 'Global chip market' beneath it. Add a smaller note 'could reach $1 trillion by 2027'. The voice is plain and factual.
+    file: assets/footage-s02-1.mp4
+  made_with: flow
+- approved: true
+  id: s03
+  narration: 'Three steps: design, fabrication, and assembly, testing and packaging. One advanced fab costs 20 to 30 billion dollars. Taiwan makes over 60 percent of chips, and the US leads design software.'
+  plan:
+    title: Three Steps, One Leader Each
+    purpose: Explain the supply chain and who dominates it. This is the longest scene because it is the core of the explainer.
+    content: 'The chip supply chain has three steps: design, fabrication, and assembly, testing and packaging. Design is where the chip''s blueprint and architecture are decided. Fabrication happens in fabs or foundries, and a single advanced fab costs about 20 to 30 billion dollars. Taiwan makes over 60% of the world''s chips, and the US leads design software.'
+    animation: The first second shows the saffron line splitting into three branches labelled Design, Fabrication and Assembly, Testing and Packaging. The main picture is a three-column process diagram with a simple map of Taiwan and the US beneath. On 'Fabrication' the middle column enlarges and counts up to 20 to 30 billion dollars. On 'Taiwan' a saffron 60% fills a bar, and on 'US' a marker lights over design. The scene ends on the three steps with the leaders marked.
+    continuity: The saffron line from the market figure splits into the three steps. It leaves the three steps with Taiwan and the US marked, and one path still unfinished for India.
+    progression: The steps appear one by one, then the cost counter, then the leaders light up in order. By the end the whole chain is readable at a glance.
+    camera_angle: Top down
+    shot_type: Wide
+    composition: Three columns across the frame, small maps below, figures in saffron.
+    movement: Slow pan left to right
+    prompt: Flat three-column process diagram on soft white, navy outlines, saffron highlights, simple map outlines, minimal infographic style.
+    lower_third: 'Share of chips: Taiwan over 60%'
+    sound: A whoosh as the line splits, a click as each step lands, and an impact on the fab cost.
+    transition: The unfinished path slides towards India's side of the map.
+  visual:
+    design:
+      template: bullets
+      heading: The chip supply chain
+      items:
+      - '1. Design: US leads software'
+      - '2. Fabrication: Taiwan over 60%'
+      - 3. Assembly, testing, packaging
+      - 'One advanced fab: $20-30 billion'
+    prompt: List the three steps in order, emphasise '20 to 30 billion' and '60%'. The voice is steady, with a slight stress on 'Taiwan'.
+  made_with: flow
+- approved: true
+  id: s04
+  narration: India's first fab, in Mohali, stopped after a fire in 1989. Imports could hit about 240 billion by 2035.
+  plan:
+    title: The Import Gap
+    purpose: Show where India stands and why the gap exists, as the problem the rest of the film responds to.
+    content: India started its first fab in Mohali in 1980. It stopped production after a fire in 1989, and the country then paid little attention to the industry. Imports have risen and, if the trend holds, annual imports could reach about 240 billion by 2035.
+    animation: The first second shows a timeline from 1980 to 2035 with a saffron marker at 1980. On the words 'Mohali' the marker lights, and at '1989' a break appears in the line. The main picture is a rising line chart of imports towards 240 billion at 2035. A counter climbs on 'imports could hit'. The scene ends on the figure held at the end of the line.
+    continuity: It takes the unfinished saffron path and breaks it at 1989. It leaves the line rising towards 240 billion for the response.
+    progression: The timeline draws, breaks at 1989, then restarts as a rising chart. The final figure lands last.
+    camera_angle: Eye level
+    shot_type: Wide
+    composition: Timeline across the lower third, the huge figure above it.
+    movement: Slow push in
+    prompt: Minimal timeline on soft white with a navy line broken at one point, a rising saffron line chart, flat graphic style.
+    lower_third: 'First fab: Mohali, 1980'
+    sound: A low thud at the break in 1989, then a rising tone as the line climbs.
+    transition: The rising line turns upward into a new, bolder line.
+  visual:
+    design:
+      template: stat
+      value: ~240 billion
+      label: Annual imports by 2035
+      note: If the current trend holds
+    prompt: Show 1980, 1989 and 2035 on a timeline, with the figure 240 billion in large saffron type. The voice is serious but not alarmist.
+  made_with: flow
+- approved: true
+  id: s05
+  narration: Semicon 2.0 brings 1.27 lakh crore across six pillars. Tata's 91,000 crore Gujarat fab will make 50,000 wafers a year by mid 2028.
+  plan:
+    title: Semicon 2.0 Responds
+    purpose: 'Show India''s response: the new scheme and its flagship fab.'
+    content: Semicon 2.0 was launched in July 2026 with an outlay of 1.27 lakh crore, about 70% larger than the first scheme. Its six pillars are design, machines and materials, fabs, ATMP, R&D and talent. Tata Electronics is building a 91,000 crore fab in Gujarat with PSMC of Taiwan. It will make 50,000 wafers a year and is expected to be operational by mid 2028.
+    animation: The first second shows 1.27 lakh crore in huge saffron type. The main picture is six pillars rising as columns labelled Design, Machines and Materials, Fabs, ATMP, R&D and Talent. On 'Tata' the Fabs column pulls forward and a card shows 91,000 crore and 50,000 wafers a year. The moment is the Fabs pillar lighting up on 'Gujarat'. The scene ends on a mid 2028 marker on the timeline.
+    continuity: The rising line becomes the first pillar. It leaves the mid 2028 marker on the timeline for the proof scene.
+    progression: The scheme figure lands first, the six pillars rise in order, then the Tata fab detail appears.
+    camera_angle: Low angle
+    shot_type: Wide
+    composition: Six pillars across the frame with a detail card on the right.
+    movement: Slow push in
+    prompt: Six flat vertical columns of different heights on a soft white background, one in saffron, navy outlines, minimal infographic style.
+    lower_third: Launched July 2026, about 70% larger than the first scheme
+    sound: A rise as the pillars build, a click on each one, and a chime when the Fabs pillar lights.
+    transition: The Fabs pillar fades to a row of twelve small squares.
+  visual:
+    design:
+      template: bullets
+      heading: 'Semicon 2.0: 1.27 lakh crore'
+      items:
+      - Design
+      - Machines and materials
+      - Fabs and ATMP
+      - R&D and talent
+      - 'Tata fab: 91,000 crore, mid 2028'
+    prompt: Show Semicon 2.0 with 1.27 lakh crore first, then the six pillars, then the Tata fab with 91,000 crore, 50,000 wafers and mid 2028. The voice lifts a little and stays confident.
+  made_with: flow
+- approved: true
+  id: s06
+  narration: Five of 12 approved projects already make chips, with about 2 lakh crore from government and 1 lakh crore private.
+  plan:
+    title: Five of Twelve Producing
+    purpose: Give the proof that the push is moving beyond announcements.
+    content: Of the 12 approved projects, five have started commercial production. The government has committed about 2 lakh crore, and private companies committed 1 lakh crore at Semicon India 2026. Applied Materials announced $5 billion over 10 years, and Lam Research announced 10,000 crore. Kaynes Technology expects 250 to 300 crore of semiconductor revenue in financial year 27.
+    animation: The first second shows twelve small squares in a row. On 'Five' five of them fill with saffron, and the figure 5 of 12 is set huge. Two stacked bars then grow for 2 lakh crore from government and 1 lakh crore from private companies. The moment is the fifth square lighting. The scene ends on the filled squares and the two bars side by side.
+    continuity: The twelve squares come from the Fabs pillar and keep the saffron path as their outline. It leaves five lit squares and the two bars for the final question.
+    progression: Squares fill one by one, then the two funding bars grow. The final picture shows the progress and the money together.
+    camera_angle: Eye level
+    shot_type: Medium
+    composition: Twelve squares in a row at the top, the huge figure in the centre.
+    movement: Slow push in
+    prompt: Row of twelve flat squares on a soft white background, five filled saffron and seven outlined navy, clean infographic style.
+    lower_third: 'Source: India Semiconductor Mission, Semicon India 2026'
+    sound: A tick as each square fills, and an impact as the fifth lights.
+    transition: The bars fade, leaving one saffron line and a question.
+  visual:
+    design:
+      template: stat
+      value: 5 of 12
+      label: Approved projects already producing
+      note: Government 2 lakh crore, private 1 lakh crore
+    prompt: Show 5 of 12 in very large saffron type, then the funding figures 2 lakh crore and 1 lakh crore. The voice is factual and slightly warmer.
+  made_with: flow
+- approved: true
+  id: s07
+  narration: Will partnerships and incentives be enough, or should India focus on one area? Tell us in the comments, and read the reports in the description.
+  plan:
+    title: Your View
+    purpose: End on the open question and ask for the viewer's view and for reading the reports.
+    content: The open question is whether partnerships and incentives will be enough, or whether India should focus on one area. Viewers are asked to share their view in the comments and to read the detailed reports linked in the description.
+    animation: The first second shows the saffron line ending in an open gap. The words ENOUGH OR FOCUS? are set huge in navy with FOCUS in saffron. On 'comments' a speech-bubble outline draws around the words. The moment is the open gap in the line staying open, not closed. It ends on the question with 'Reports in the description' beneath it.
+    continuity: The saffron path from the first scene ends here with a gap left open, answering the hook with a question. It leaves the question on screen as the film's last image.
+    progression: The question appears, the bubble draws, and the line stops short of its end. The closing line holds with a slow push.
+    camera_angle: Eye level
+    shot_type: Wide
+    composition: Large question centred, the saffron line ending in an open gap below.
+    movement: Slow push in
+    prompt: Soft white background with a large navy question and a saffron line ending in an open gap, flat minimal graphic style.
+    lower_third: Reports linked in the description
+    sound: A soft chime as the question appears, then a thin sustained note that fades out.
+    transition: The video ends on the open question, with the music fading to silence.
+  visual:
+    design:
+      template: title
+      headline: Enough, or focus on one area?
+      subline: Share your view in the comments
+    prompt: Show 'Enough, or focus?' large, then 'Share your view in the comments', then 'Read the reports in the description'. The voice is calm and open, with no promise.
+  made_with: flow
+schema_version: 1
+script:
+  overview:
+    objective: Explain the chip supply chain and India's semiconductor push so viewers can judge whether India can move from importing chips to exporting them.
+    audience: Indian retail investors and general viewers aged 25 to 50 who follow markets and business news.
+    category: Explainer
+    platform: Vertical 9:16 for short-form social video, with word-by-word captions.
+  creative:
+    concept: One saffron line, the chip's path, runs through every scene. It starts as a thin line across a navy-and-white world, branches into the three steps of the supply chain, then reaches India and has to become a finished chip.
+    theme: India's journey from chip importer to possible chip maker, shown as one path that has to be completed.
+    storytelling: Question first, then the global picture, then India's gap, then the response, then the proof, ending on an open question for the viewer.
+    mood: Clear, analytical and balanced, like a market explainer. Calm and confident, with no hype.
+  messaging:
+    pain_points: India's chip demand is rising but it depends on imports. Imports could reach about 240 billion by 2035. The first fab, started in Mohali in 1980, stopped after a fire in 1989 and the industry was then neglected.
+    key_message: India now has money, partners and five working projects, but whether it can become a chip exporter is still an open question.
+    talking_points: 'Chips are the 4th largest traded product; $95 billion market. Supply chain: design, fabrication, assembly, testing and packaging. Taiwan makes over 60% of chips; the US leads design software. Semicon 2.0: 1.27 lakh crore, six pillars. Tata fab: 91,000 crore, 50,000 wafers a year, mid 2028. 5 of 12 approved projects already in production.'
+    cta: Share your view in the comments on whether partnerships and incentives will be enough, and read the reports linked in the description.
+  story:
+    hook: India imports almost every chip it uses. Can that change?
+    beginning: Chips are the fourth largest traded product, in a $95 billion market that could reach $1 trillion by 2027.
+    middle: 'The three-step supply chain, who leads each step, and India''s gap: the 1989 fire and imports heading to about 240 billion by 2035.'
+    climax: Semicon 2.0 and the Tata fab, then five of 12 approved projects already producing chips.
+    ending: The money is committed, about 2 lakh crore from government and 1 lakh crore from private firms.
+    conclusion: 'The question stays open: will partnerships and incentives be enough, or should India focus on one area?'
+  style:
+    video_style: 'Clean data-led motion graphics: huge type, simple charts, a map of who leads which step, and a timeline from 1980 to 2035. No people, no clip art.'
+    palette: Soft white background, deep navy text, saffron orange accent for the path and key numbers.
+    lighting: Flat, even and bright, with a faint soft glow on the saffron line.
+    camera: Slow push-ins and gentle lateral pans over flat graphics. Nothing shakes.
+    textures: Smooth matte surfaces with a very light paper grain and thin navy rules.
+    references: 'Financial news explainers and annual-report data pages: restrained and precise.'
+  audio:
+    genre: Minimal electronic with a light corporate pulse
+    mood: Focused, thoughtful and quietly optimistic
+    bpm: '92'
+    instruments: Soft synth pads, a muted pluck, light percussion and a low sub bass
+    progression: Starts sparse under the hook, builds gently through the supply chain, lifts at Semicon 2.0 and the proof, then thins to a single sustained note on the closing question.
+    ambience: Faint digital hum and a soft room tone, nothing busy.
+    transitions: Short whooshes on scene changes, a soft tick on each figure landing, and a low rise before the final question.
+  voiceover:
+    voice: Warm, clear market-explainer narrator
+    gender: Male
+    age: Middle-aged
+    accent: English (India), natural Indian English
+    delivery: Measured, credible and neutral. A touch of curiosity on the questions, plain and factual on the numbers.
+    pacing: Natural, with a short pause before each key figure.
+  consistency:
+    characters: None. No people or faces are drawn.
+    products: The chip is shown only as a simple square die with a saffron outline.
+    locations: Flat maps of Taiwan, the US and India, drawn as simple shapes.
+    props: The saffron path line, navy rules, the chip square, and number counters.
+    logos: No logos or brand marks.
+  editing:
+    cuts: Straight cuts between scenes. The saffron line carries the eye across each cut.
+    pacing: Fast hook, steady middle, the longest scene for the supply chain, short closing scenes.
+    effects: Number counters, line draws, slow camera pushes, and shape morphs from the chip to the map.
+    overlays: Word-by-word captions in the lower safe area with the spoken word highlighted in saffron.
+    typography: Very large bold sans-serif in navy, saffron for key figures, and a mono face for small labels.
+    continuity: The saffron line starts every scene where the last one ended, and the same chip square keeps returning.
+  checklist:
+  - 'Continuity: The saffron line carries across every cut and the chip square keeps the same size and outline.'
+  - 'Audio: Narration is the loudest element and music stays low under every figure.'
+  - 'Audio: The final question is followed by a clear pause and a thin music tail.'
+  - 'Branding: Only navy, soft white and saffron appear, with no logos.'
+  - 'Spelling: Check Semicon 2.0, Tata, Gujarat, Mohali, Taiwan, wafers, lakh crore.'
+  - 'Spelling: Figures read 95 billion, 20 to 30 billion, 91,000 crore, 50,000, 1.27 lakh crore, 5 of 12.'
+  - 'Resolution: Output is 1080 by 1920 with captions inside the safe area.'
+  - 'Continuity: The six pillar names match the narration: design, machines and materials, fabs, ATMP, R&D, talent.'
+sound_effects: true
+title: Can India Become a Global Semiconductor Hub?
+version: 1
+voice:
+  model: kokoro-v1
+  params:
+    speaker: am_michael
+  provider: kokoro
+mockup:
+  chosen: true
+  version: 1
+  made: '2026-12-06T08:47:12+00:00'
