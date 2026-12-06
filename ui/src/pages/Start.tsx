@@ -5,6 +5,7 @@ import { Field, FormatChecks, Pick } from "@/components/fields"
 import { MiniGuide } from "@/components/MiniGuide"
 import { PageHeader } from "@/components/shared"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { api, type DraftScript, type Source } from "@/lib/api"
@@ -78,11 +79,11 @@ export function Start({ own = false }: { own?: boolean }) {
   const { state, refresh } = useStudio()
   const options = state!.options
   const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [quick, setQuick] = useState(false) // Quick video: made straight through once the script is written
   const [title, setTitle] = useState("")
   const [language, setLanguage] = useState("en-IN")
   const [brief, setBrief] = useState("")
   const [seconds, setSeconds] = useState("60")
-  const [sceneSeconds, setSceneSeconds] = useState("10")
   const [formats, setFormats] = useState<string[]>(["16x9", "9x16"])
   /** Suggested until the owner chooses: word-by-word captions when a phone format is made, none otherwise. */
   const [captions, setCaptions] = useState<string | null>(null)
@@ -133,7 +134,6 @@ export function Start({ own = false }: { own?: boolean }) {
   const indian = owner && !own && accent === "indian"
   const phone = formats.some((format) => format !== "16x9")
   const captionStyle = captions ?? (phone ? "highlight" : "none")
-  const sceneCount = Math.max(2, Math.round(Number(seconds) / Number(sceneSeconds)))
 
   /** What section 01 says, as one text: suggestions are made again only when this changes. */
   const basis = (given: Source[]) => brief.trim() + "|" + given.map((source) => source.name).join("|")
@@ -274,6 +274,10 @@ export function Start({ own = false }: { own?: boolean }) {
     const asked = answer("music")
     const style = asked === "No music" ? null : (options.music_styles.find(([, label]) => label === asked)?.[0] ?? script.music)
     if (style && saved.name) await api.studioMusic(saved.name, style, true) // a video without it is still a video
+    if (quick && saved.name) {
+      const started = await api.quick(saved.name)
+      if (!started.ok) setProblems(started.problems)
+    }
     await refresh()
     go(`make/${saved.name}`)
   }
@@ -319,7 +323,7 @@ export function Start({ own = false }: { own?: boolean }) {
       "Speaking pace": pace === "0.9" ? "Slow and deliberate" : pace === "1.1" ? "Brisk" : "Natural",
       "Music": answer("music"),
     }
-    const result = await api.write(brief, language, Number(seconds), true, sources.map(({ name, text }) => ({ name, text })), decided, Number(sceneSeconds))
+    const result = await api.write(brief, language, Number(seconds), true, sources.map(({ name, text }) => ({ name, text })), decided)
     setWorking(null)
     if (!result.ok) setProblems(result.problems)
     else await create(result.script)
@@ -540,6 +544,8 @@ export function Start({ own = false }: { own?: boolean }) {
                   ["60", "1 minute"],
                   ["90", "1½ minutes"],
                   ["120", "2 minutes"],
+                  ["150", "2½ minutes"],
+                  ["180", "3 minutes"],
                 ]}
               />
             </Field>
@@ -665,19 +671,6 @@ export function Start({ own = false }: { own?: boolean }) {
 
         <Section title="Style">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="How long is each scene?" htmlFor="start-scene" hint={`${sceneCount} scenes of about ${sceneSeconds} seconds each.`}>
-              <Pick
-                id="start-scene"
-                value={sceneSeconds}
-                onChange={setSceneSeconds}
-                options={[
-                  ["5", "5 seconds (fast)"],
-                  ["8", "8 seconds"],
-                  ["10", "10 seconds (suggested)"],
-                  ["15", "15 seconds (slow)"],
-                ]}
-              />
-            </Field>
             <Field label="Visual style" htmlFor="start-style">
               <Pick id="start-style" {...choice("style")} options={STYLES} />
             </Field>
@@ -801,6 +794,15 @@ export function Start({ own = false }: { own?: boolean }) {
         )}
 
         <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5">
+          {!own && (
+            <label htmlFor="start-quick" className="flex w-full items-start gap-3 rounded-xl border bg-panel/60 p-3.5 select-none sm:w-auto sm:max-w-sm">
+              <Checkbox id="start-quick" className="mt-0.5" checked={quick} onCheckedChange={(state) => setQuick(state === true)} />
+              <span className="min-w-0 text-sm">
+                <span className="block font-medium">Quick video</span>
+                <span className="text-muted-foreground">Once the script is written, the studio chooses the style, makes and approves the mockup, animates every scene and builds the video. Each step can still be changed afterwards.</span>
+              </span>
+            </label>
+          )}
           <Button
             size="lg"
             disabled={(!brief.trim() && (own || !sources.length)) || !formats.length || working !== null || reading !== null || suggesting || describing}

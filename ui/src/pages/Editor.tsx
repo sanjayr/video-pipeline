@@ -379,8 +379,8 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               ))}
             </ul>
           </div>
-          <Button variant="ghost" size="icon-sm" aria-label="Hide this message" onClick={() => setProblems([])}>
-            <X />
+          <Button variant="ghost" size="sm" onClick={() => setProblems([])}>
+            <X /> Hide this message
           </Button>
         </div>
       )}
@@ -500,14 +500,19 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                 ])}
               />
             </Field>
-            <Field label="Voice model" htmlFor="voice-model">
-              <Pick
-                id="voice-model"
-                value={draft.voice.model}
-                onChange={(model) => set({ voice: { ...draft.voice, model } })}
-                options={voiceModels.map((model) => [model, model])}
-              />
-            </Field>
+            <details className="sm:col-span-2">
+              <summary className="cursor-pointer text-sm text-primary-soft underline underline-offset-2">Advanced: voice model</summary>
+              <div className="mt-3 max-w-sm">
+                <Field label="Voice model" htmlFor="voice-model">
+                  <Pick
+                    id="voice-model"
+                    value={draft.voice.model}
+                    onChange={(model) => set({ voice: { ...draft.voice, model } })}
+                    options={voiceModels.map((model) => [model, model])}
+                  />
+                </Field>
+              </div>
+            </details>
             {draft.voice.provider === "sarvam" && (
               <Field
                 label="Speaker"
@@ -574,11 +579,10 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label="Remove this word"
                         className="text-muted-foreground hover:text-destructive"
                         onClick={() => setRows(withBlank(rows.filter((_, i) => i !== index)))}
                       >
-                        <Trash2 />
+                        <Trash2 /> Remove
                       </Button>
                     </li>
                   ))}
@@ -617,7 +621,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
           }
         >
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-3">
-            <Field label="Video" htmlFor="picture">
+            <Field label="Pictures from" htmlFor="picture">
               <Pick
                 id="picture"
                 value={draft.picture.provider}
@@ -628,14 +632,19 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                 ])}
               />
             </Field>
-            <Field label="Video model" htmlFor="picture-model">
-              <Pick
-                id="picture-model"
-                value={draft.picture.model}
-                onChange={(model) => set({ picture: { ...draft.picture, model } })}
-                options={pictureModels.map((model) => [model, model])}
-              />
-            </Field>
+            <details className="sm:col-span-1">
+              <summary className="cursor-pointer text-sm text-primary-soft underline underline-offset-2">Advanced: picture model</summary>
+              <div className="mt-3">
+                <Field label="Picture model" htmlFor="picture-model">
+                  <Pick
+                    id="picture-model"
+                    value={draft.picture.model}
+                    onChange={(model) => set({ picture: { ...draft.picture, model } })}
+                    options={pictureModels.map((model) => [model, model])}
+                  />
+                </Field>
+              </div>
+            </details>
             <Field label="Spending limit for one build (US dollars)" htmlFor="usd" hint="A build stops rather than spend more than this.">
               <NumberInput id="usd" min={0} step={0.5} value={draft.budget.usd} onChange={(usd) => set({ budget: { ...draft.budget, usd } })} />
             </Field>
@@ -732,7 +741,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
       <div role="tabpanel" id="panel-finish" aria-labelledby="tab-finish" hidden={tab !== "finish"}>
         <Panel icon={Captions} title="Captions, logo, music and end card" hint="All optional. Leave them empty for a plain video.">
           <div className="space-y-5">
-            <Field label="Draw captions on the video for" hint="Caption files (.srt and .vtt) are always made as well.">
+            <Field label="Draw captions on the video for" hint="Subtitle files are always made as well.">
               <FormatChecks
                 formats={draft.formats}
                 chosen={draft.burned_captions}
@@ -858,7 +867,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
                     onChange={(seconds) => set({ end_card: { ...draft.end_card, seconds } })}
                   />
                 </Field>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Colour label="Background" id="background" value={background} onChange={(value) => set({ brand: { ...draft.brand, background: value } })} />
                   <Colour label="Button colour" id="accent" value={accent} onChange={(value) => set({ brand: { ...draft.brand, accent: value } })} />
                 </div>
@@ -928,6 +937,8 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               ) : (
                 <span className="text-warning">You have changes that are not saved yet. Press Save.</span>
               )
+            ) : details?.up_to_date ? (
+              <span className="text-success">Up to date. The finished files match these words, designs and settings.</span>
             ) : paid ? (
               "Paid options are selected. You are shown the cost and asked to approve before anything is spent."
             ) : (
@@ -939,7 +950,7 @@ export function Editor({ name, openTab }: { name: string | null; openTab?: strin
               {saving ? <LoaderCircle className="animate-spin" /> : <Save />} Save
             </Button>
             <Button size="lg" disabled={busy} onClick={() => void run("build")}>
-              {job.running && !otherJob ? <LoaderCircle className="animate-spin" /> : <Hammer />} Save and build video
+              {job.running && !otherJob ? <LoaderCircle className="animate-spin" /> : <Hammer />} {details?.up_to_date && !unsaved ? "Build again" : "Save and build video"}
             </Button>
           </div>
         </div>

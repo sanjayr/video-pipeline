@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Check, Download, FileText, LoaderCircle, MessageSquareText, Palette, RefreshCw, Send, TriangleAlert, Wand2 } from "lucide-react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { api, type Job, type MockupState } from "@/lib/api"
@@ -91,8 +90,8 @@ export function StylePanel({
       <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3">
         <Palette className="size-5 text-brand" />
         <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
-          <b className="text-foreground">Choose how the video will look.</b> The style catalogue shows every style the studio can make, with your video's opening
-          scenes drawn in each, in your colours. It takes about half a minute and costs nothing.
+          <b className="text-foreground">Choose how the video will look.</b> The style catalogue shows every style the studio can make, with pictures of your
+          video's opening scenes drawn in each, in your colours. It takes about half a minute and costs nothing.
         </p>
         <Button variant={mockup.styles ? "outline" : "default"} disabled={busy} onClick={onCatalogue}>
           {drawing ? <LoaderCircle className="animate-spin" /> : mockup.styles ? <RefreshCw className="text-brand" /> : <Palette />}
@@ -106,10 +105,19 @@ export function StylePanel({
           const chosen = mockup.look === look.id
           return (
             <li key={look.id} className={cn("flex flex-col gap-2 rounded-xl border bg-card p-4", chosen && "border-success/60 bg-success/10")}>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{look.name}</span>
-                <Badge variant="outline">{look.type}</Badge>
-              </div>
+              {look.pictures.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {look.pictures.map((picture) => (
+                    <img
+                      key={picture}
+                      src={pdf(name, picture, job.began ?? 0)}
+                      alt={`${look.name}: a sample scene of your video`}
+                      className="aspect-video w-full rounded-lg border bg-media object-cover"
+                    />
+                  ))}
+                </div>
+              )}
+              <span className="font-medium">{look.name}</span>
               <p className="text-sm text-muted-foreground">{look.about}</p>
               <p className="text-sm">
                 <span className="text-muted-foreground">Suits:</span> {look.suits}

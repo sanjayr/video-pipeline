@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, CircleAlert, CircleCheck, LoaderCircle, Square, Wallet } from "lucide-react"
+import { Check, ChevronDown, ChevronUp, CircleAlert, CircleCheck, LoaderCircle, Square, Wallet } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -18,9 +18,10 @@ const STAGES: [string, string][] = [
   ["assemble", "Putting each format together"],
   ["qc", "Final checks"],
 ]
-const RUNNING = { styles: "Drawing the style catalogue", mockup: "Making the mockup", social: "Posting to social media", build: "Building your video", animate: "Animating the scene", footage: "Google Flow is making the clip", clips: "Making the clips", images: "Making the images with Google Flow", characters: "Making the characters with Google Flow", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking every backed-up file", sync: "Saving the video projects to GitHub", publish: "Publishing to GitHub", verify: "Checking the published copy" }
-const STOPPED = { styles: "The style catalogue was not made.", mockup: "The mockup was not made.", social: "Not everything was posted.", build: "The build stopped.", animate: "The scene was not animated.", footage: "The clip was not made.", clips: "Making the clips stopped.", images: "Making the images stopped.", characters: "Making the characters stopped.", voice: "Recording stopped.", backup: "The backup stopped.", "backup-check": "The check stopped.", sync: "Saving to GitHub stopped.", publish: "Publishing stopped.", verify: "The check stopped." }
+const RUNNING = { quick: "Making the whole video straight through", styles: "Drawing the style catalogue", mockup: "Making the mockup", social: "Posting to social media", build: "Building your video", animate: "Animating the scene", footage: "Google Flow is making the clip", clips: "Making the clips", images: "Making the images with Google Flow", characters: "Making the characters with Google Flow", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking every backed-up file", sync: "Saving the video projects to GitHub", publish: "Publishing to GitHub", verify: "Checking the published copy" }
+const STOPPED = { quick: "The video was not finished.", styles: "The style catalogue was not made.", mockup: "The mockup was not made.", social: "Not everything was posted.", build: "The build stopped.", animate: "The scene was not animated.", footage: "The clip was not made.", clips: "Making the clips stopped.", images: "Making the images stopped.", characters: "Making the characters stopped.", voice: "Recording stopped.", backup: "The backup stopped.", "backup-check": "The check stopped.", sync: "Saving to GitHub stopped.", publish: "Publishing stopped.", verify: "The check stopped." }
 const DONE = {
+  quick: "The whole video is made. Look at each scene, then publish when you are happy.",
   styles: "The style catalogue is ready. Open it and pick a style.",
   mockup: "The mockup is ready. Open it, then approve it or say what to change.",
   social: "Posted. The links are under Already posted.",
@@ -39,7 +40,7 @@ const DONE = {
 }
 
 /** Jobs that can be cut short safely; publishing and backups always run to the end. */
-const STOPPABLE = ["build", "animate", "styles", "mockup", "footage", "clips", "images", "characters", "voice"]
+const STOPPABLE = ["build", "quick", "animate", "styles", "mockup", "footage", "clips", "images", "characters", "voice"]
 
 function stage(log: string[]): number {
   for (let i = log.length - 1; i >= 0; i--) {
@@ -52,7 +53,7 @@ function stage(log: string[]): number {
 function Note({ kind, icon, children }: { kind: "ok" | "warn" | "bad"; icon: React.ReactNode; children: React.ReactNode }) {
   return (
     <div
-      role={kind === "bad" ? "alert" : "status"}
+      role={kind === "bad" ? "alert" : undefined}
       className={cn(
         "flex items-start gap-3 rounded-xl border p-4",
         kind === "ok" && "border-success/40 bg-success/10",
@@ -84,12 +85,13 @@ export function JobPanel({
 }) {
   const log = useRef<HTMLPreElement>(null)
   const [stopping, setStopping] = useState(false)
+  const [showLog, setShowLog] = useState(false) // the full log is for people who want the detail; closed by default
   useEffect(() => {
     if (!job.running) setStopping(false)
   }, [job.running])
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [job.log.length])
+  }, [job.log.length, showLog])
 
   if (!name || job.project !== name || job.status === "idle" || !job.action) return null
   const at = stage(job.log)
@@ -102,7 +104,7 @@ export function JobPanel({
         <Note kind="warn" icon={<LoaderCircle className="size-5 animate-spin" />}>
           <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
             <div className="min-w-0 flex-1 basis-64">
-              <p className="font-medium">{stopping ? "Stopping…" : `${RUNNING[job.action]}…`}</p>
+              <p role="status" className="font-medium">{stopping ? "Stopping…" : `${RUNNING[job.action]}…`}</p>
               <p className="text-sm text-muted-foreground">This page updates by itself. You can leave it open and wait.</p>
             </div>
             {STOPPABLE.includes(job.action) && (
@@ -123,6 +125,12 @@ export function JobPanel({
               </Button>
             )}
           </div>
+          {(job.action === "animate" || job.action === "mockup" || job.action === "styles" || job.action === "footage") && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {job.action === "animate" && `${job.log.filter((line) => /ready to watch/.test(line)).length} scenes ready so far · `}
+              {job.began ? `${Math.max(0, Math.floor((Date.now() / 1000 - job.began) / 60))} minutes so far` : "Starting…"}
+            </p>
+          )}
           {(job.action === "build" || job.action === "clips" || job.action === "voice") && (
             <div className="mt-3">
               <Progress value={at < 0 ? 3 : ((at + 1) / steps) * 100} className="h-2" />
@@ -156,10 +164,21 @@ export function JobPanel({
 
       {job.log.length > 0 && (
         <div>
-          <p className="mb-1.5 text-sm font-medium text-muted-foreground">Activity log</p>
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <p className="min-w-0 truncate text-sm text-muted-foreground">
+              <span className="font-medium">Activity log</span>
+              {!showLog && <span className="ml-2 font-mono text-xs">{job.log[job.log.length - 1]}</span>}
+            </p>
+            <Button variant="ghost" size="sm" aria-expanded={showLog} onClick={() => setShowLog((open) => !open)}>
+              {showLog ? <ChevronUp className="text-brand" /> : <ChevronDown className="text-brand" />}
+              {showLog ? "Hide details" : "Show details"}
+            </Button>
+          </div>
+          {showLog && (
           <pre
             ref={log}
             tabIndex={0}
+            role="region"
             aria-label="Activity log"
             className="max-h-72 overflow-auto rounded-xl border bg-media p-4 font-mono text-[13px] leading-relaxed whitespace-pre-wrap text-[#d9d6cf]"
           >
@@ -181,6 +200,7 @@ export function JobPanel({
               )
             })}
           </pre>
+          )}
         </div>
       )}
     </div>

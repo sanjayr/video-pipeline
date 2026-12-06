@@ -101,6 +101,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     if (!job.running) return
     polling.current = true
     const timer = window.setInterval(async () => {
+      if (document.hidden) return // the job keeps running; the page catches up when the tab is back
       try {
         const next = await api.job()
         setJob(next)
@@ -119,9 +120,19 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     if (wasRunning.current && !job.running) {
       setFinished((count) => count + 1)
       void refresh()
+      // Tell the owner in the tab, if they have gone to another one: the title says what happened until they come back.
+      if (document.hidden) {
+        const base = "Knobly Studio"
+        document.title = job.status === "done" ? `Done · ${base}` : `Needs you · ${base}`
+        const back = () => {
+          document.title = base
+          window.removeEventListener("focus", back)
+        }
+        window.addEventListener("focus", back)
+      }
     }
     wasRunning.current = job.running
-  }, [job.running, refresh])
+  }, [job.running, job.status, refresh])
 
   const watch = useCallback((project: string, action: JobAction) => {
     setJob({ running: true, project, action, log: [], status: "running", message: "" })

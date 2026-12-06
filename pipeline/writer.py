@@ -260,7 +260,7 @@ PART 2 - "colours": the video's colours as six-digit hex codes: {{"background": 
 PART 3 - "scenes": the narration.
 - Narration language: {language_name} ({language}). {script_rule}
 - Total narration: about {chars} characters, so it takes about {seconds} seconds to speak. Stay within 15 percent.
-- Exactly {scene_count} scenes of about {scene_seconds} seconds each: about {scene_chars} characters of narration in a scene on average, in short spoken sentences. Do NOT make the scenes equal: a film has a pace. The first scene is the shortest (about 60 percent of the average: the hook and nothing else), the scene that carries the proof or the main point is the longest (up to 140 percent), a scene that turns the story is short, and the last scene (the call to action) is short and plain. The total must still hold. The scenes must follow plan.story.
+- Between {scene_min} and {scene_max} scenes, as many as the content needs. Each scene lasts as long as its own content needs, not a fixed length: a hook, a headline or a single fact about 4 to 6 seconds (about {short_chars} characters of narration); a point with a list, a comparison or a figure about 10 to 15 seconds; a scene that carries a complex idea up to 20 seconds (up to {long_chars} characters). The scene lengths must add up to about {seconds} seconds: fewer, longer scenes for a dense message, more, shorter scenes for a quick one. Do NOT make the scenes equal: a film has a pace. The first scene is the shortest (the hook and nothing else), the scene that carries the proof or the main point is the longest, a scene that turns the story is short, and the last scene (the call to action) is short and plain. The scenes must follow plan.story.
 - The first scene is the hook. Its first sentence is at most ten words and gives this audience a reason to keep watching: a question they are already asking, a fact from the brief that surprises, or their own problem said back to them. Never a greeting, never "In this video", never the brand's name as the opening words. Its design is a title whose headline is the hook's strongest three to five words, and its "progression" says what is fully on screen within the first two seconds.
 - End with a clear call to action.
 - Write the way people speak. No stage directions in the narration, no emoji, no hashtags.
@@ -482,7 +482,7 @@ def readable_colours(colours) -> dict:
 
 
 def storyboard(brief: str, language: str, language_name: str, seconds: int, ask=_ask_claude, mixed: bool = False,
-               sources: str = "", scene_seconds: int = 10, answers: dict | None = None) -> dict:
+               sources: str = "", answers: dict | None = None) -> dict:
     """A complete production script for a video made of designed scenes. Same shape as `draft`, and also: "plan"
     (the video-wide sections in PLAN), "colours", "transition", and for every scene its on-screen "design" and a
     "plan" (SCENE_PLAN). Anything Claude leaves out or gets wrong is dropped; only the narration is essential."""
@@ -490,7 +490,6 @@ def storyboard(brief: str, language: str, language_name: str, seconds: int, ask=
     if not brief.strip() and not sources.strip():
         raise WriterError("Describe the video first, or add source material.")
     seconds = max(10, min(int(seconds), 240))
-    scene_seconds = max(4, min(int(scene_seconds or 10), 30))
     decided = "\n".join(f"- {str(label).strip()[:60]}: {' '.join(str(value).split())[:600]}"
                         for label, value in (answers or {}).items() if str(value).strip())
     mixed = mixed and language != "en-IN"
@@ -498,12 +497,13 @@ def storyboard(brief: str, language: str, language_name: str, seconds: int, ask=
     named_colours = any("olour" in str(label) and str(value).strip() for label, value in (answers or {}).items())
     answer = ask(STORYBOARD_PROMPT.format(
         palettes="; ".join(", ".join(palette) for palette in LIGHT_PALETTES),
-        answers=ANSWERS_BLOCK.format(answers=decided) if decided else "", scene_seconds=scene_seconds,
-        scene_chars=scene_seconds * CHARS_PER_SECOND,
+        answers=ANSWERS_BLOCK.format(answers=decided) if decided else "",
+        scene_min=max(2, round(seconds / 20)), scene_max=max(3, round(seconds / 4)),  # 20 s and 4 s scenes at most and least
+        short_chars=5 * CHARS_PER_SECOND, long_chars=20 * CHARS_PER_SECOND,
         brief=brief.strip() or "(No brief was typed. Make the video that best presents the source material below.)",
         sources=SOURCES_BLOCK.format(sources=sources.strip()) if sources.strip() else "",
         and_sources=" and the source material" if sources.strip() else "", language=language, language_name=language_name, seconds=seconds,
-        chars=seconds * CHARS_PER_SECOND, scene_count=max(2, round(seconds / scene_seconds)),
+        chars=seconds * CHARS_PER_SECOND,
         script_rule=language_rule(language, language_name, mixed),
         plan_fields="\n".join(f'- "{key}" ({title}): ' + ", ".join(f'"{field}" ({label.lower()})' for field, label in fields)
                               for key, title, fields in PLAN),

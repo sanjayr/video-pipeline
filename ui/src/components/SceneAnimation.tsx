@@ -4,6 +4,7 @@ import { Check, ChevronLeft, ChevronRight, Clapperboard, ImagePlus, LoaderCircle
 import { Field, Pick } from "@/components/fields"
 import { tone } from "@/components/shared"
 import { Badge } from "@/components/ui/badge"
+import { ConfirmRun } from "@/components/ConfirmRun"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { api, type Job, type Project, type Scene } from "@/lib/api"
@@ -22,14 +23,13 @@ const NAMES = { claude: "Knobly Studio", flow: "Google Flow", veo: "Google Veo",
 const isPicture = (file?: string) => /\.(png|jpe?g|webp)$/i.test(file ?? "")
 
 /** The colours of the film itself; the same in the light and the dark theme, as a strip of film would be. */
-const FILM = { base: "#17120d", edge: "#0e0b08", mark: "#d9a441", hole: "#b9ad9c" }
 
 /** The row of sprocket holes along one edge of a frame: one fixed colour, so they show in the dark theme too. */
 function Holes() {
   return (
     <div className="flex h-[18px] items-center justify-around px-1.5" aria-hidden="true">
       {Array.from({ length: 7 }, (_, at) => (
-        <span key={at} className="h-[9px] w-[13px] rounded-[2.5px]" style={{ background: FILM.hole }} />
+        <span key={at} className="h-[9px] w-[13px] rounded-[2.5px] bg-muted" />
       ))}
     </div>
   )
@@ -54,7 +54,7 @@ export function SceneAnimation({
   onOwn,
   footage: footageAllowed,
   looks,
-  onLook,
+  minutes,
   onBackdrop,
 }: {
   name: string
@@ -70,9 +70,10 @@ export function SceneAnimation({
   onFinal: (id: string, final: boolean) => void
   /** False for a tester: footage from Google Flow or Veo is made in the owner's own Chrome. */
   footage: boolean
-  /** The looks a film can have ([look, name, what it is like]) and choosing one for this video. */
+  /** About how many minutes one animated scene takes (for the confirm dialogs). */
+  minutes: number
+  /** The styles a film can have ([id, plain name, what it is like]), to show the chosen one by name. */
   looks: [string, string, string][]
-  onLook: (look: string) => void
   /** A picture to fill the frame behind one scene's animation; null takes it away. */
   onBackdrop: (scene: string, file: File | null) => Promise<void>
   /** The owner's own clip for a scene (several files fill the scenes after it too); null takes it off again. */
@@ -112,7 +113,7 @@ export function SceneAnimation({
         })
         .catch(() => undefined)
     void ask()
-    const again = drawing ? window.setInterval(ask, 6000) : undefined
+    const again = drawing ? window.setInterval(() => !document.hidden && void ask(), 6000) : undefined
     return () => {
       live = false
       window.clearInterval(again)
@@ -160,6 +161,7 @@ export function SceneAnimation({
     setChanging(false)
     setNote("")
   }
+  const [confirmRun, setConfirmRun] = useState<"all" | "redo" | null>(null)
   const start = (id: string, words: string) => {
     setWorking(id)
     setChanging(false)
@@ -208,6 +210,22 @@ export function SceneAnimation({
 
   return (
     <>
+      <ConfirmRun
+        open={confirmRun !== null}
+        onOpenChange={(open) => !open && setConfirmRun(null)}
+        title={confirmRun === "redo" ? `Write ${redoable.length} scenes again?` : `Animate ${waiting.length} scenes?`}
+        minutes={(confirmRun === "redo" ? redoable.length : waiting.length) * minutes}
+        action={confirmRun === "redo" ? "Write them again" : "Animate them"}
+        onConfirm={() => {
+          const which = confirmRun
+          setConfirmRun(null)
+          if (which) start(which, "")
+        }}
+      >
+        {confirmRun === "redo"
+          ? "The animation of these scenes that are not final is written again from nothing, in the chosen style. The earlier versions are kept. "
+          : "The studio writes an animation for each scene that has none yet. "}
+      </ConfirmRun>
       <div className="mb-5 flex flex-wrap items-end gap-4 rounded-xl border bg-card p-4">
         <div className="w-72 max-w-full">
           <Field label="Make this video's scenes with" htmlFor="scene-maker">
@@ -215,44 +233,38 @@ export function SceneAnimation({
           </Field>
         </div>
         {videoMaker === "claude" && (
-          <div className="w-56 max-w-full">
-            <Field label="Look" htmlFor="scene-look">
-              <Pick
-                id="scene-look"
-                value={project.look ?? (redoable.length ? "earlier" : "minimal")}
-                disabled={busy}
-                onChange={(value) => value !== "earlier" && onLook(value)}
-                options={[...(project.look || !redoable.length ? [] : ([["earlier", "Earlier style"]] as [string, string][])), ...looks.map(([look, label]) => [look, label] as [string, string])]}
-              />
-            </Field>
-          </div>
+          <p className="w-full text-sm">
+            <span className="text-muted-foreground">Style: </span>
+            <span className="font-medium">{looks.find(([look]) => look === project.look)?.[1] ?? "not chosen yet"}</span>{" "}
+            <a href={`#make/${name}/style`} className="text-primary-soft underline underline-offset-2">Change style</a>
+          </p>
         )}
         <p className="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
           {videoMaker === "claude"
-            ? (looks.find(([look]) => look === project.look)?.[2] ?? "The studio writes an animation for each scene.") + " About five minutes a scene, with a design review."
+            ? (looks.find(([look]) => look === project.look)?.[2] ?? "The studio writes an animation for each scene.") + " Each scene takes a few minutes."
             : `${NAMES[videoMaker]} makes footage for each scene in Flow's own Chrome window. Keep that window open while a scene is being made.`}
         </p>
         {waiting.length > 1 && (
-          <Button variant="outline" disabled={busy} onClick={() => start("all", "")}>
+          <Button variant="outline" disabled={busy} onClick={() => setConfirmRun("all")}>
             <Sparkles /> Animate all {waiting.length} remaining
           </Button>
         )}
         {videoMaker === "claude" && project.look && redoable.length > 1 && (
-          <Button variant="outline" disabled={busy} onClick={() => start("redo", "")}>
+          <Button variant="outline" disabled={busy} onClick={() => setConfirmRun("redo")}>
             <RotateCcw /> Redo {redoable.length} scenes in this look
           </Button>
         )}
       </div>
 
       {/* The roll: every scene a frame, side by side, with the film's edge markings above and sprocket holes along both edges. */}
-      <div className="rounded-xl p-0 shadow-sm" style={{ background: FILM.edge }}>
-        <div className="flex items-center justify-between px-4 pt-2 font-mono text-[10px] tracking-[0.25em] uppercase" style={{ color: FILM.mark }} aria-hidden="true">
+      <div className="rounded-xl bg-media p-0 shadow-sm">
+        <div className="flex items-center justify-between px-4 pt-2 font-mono text-[10px] tracking-[0.25em] text-primary-soft uppercase" aria-hidden="true">
           <span>Scenes</span>
           <span>
             {finals} of {scenes.length} final
           </span>
         </div>
-        <div ref={strip} role="listbox" aria-label="Scenes, in order" aria-orientation="horizontal" className="flex overflow-x-auto pb-2 [scrollbar-color:#6b5a3e_transparent]">
+        <div ref={strip} role="listbox" aria-label="Scenes, in order" aria-orientation="horizontal" className="flex overflow-x-auto pb-2 [scrollbar-color:var(--border)_transparent]">
           {scenes.map((item, index) => {
             const made = Boolean(clipOf(item))
             const chosen = item.id === scene.id
@@ -264,8 +276,7 @@ export function SceneAnimation({
                 aria-selected={chosen}
                 data-frame={item.id}
                 onClick={() => open(item.id)}
-                className="group w-60 shrink-0 text-left outline-none first:pl-1.5 last:pr-1.5 sm:w-64"
-                style={{ background: FILM.base }}
+                className="group w-60 shrink-0 bg-media text-left outline-none first:pl-1.5 last:pr-1.5 sm:w-64"
               >
                 <Holes />
                 <div className="px-1.5">
@@ -300,7 +311,7 @@ export function SceneAnimation({
                     )}
                   </div>
                 </div>
-                <div className="flex items-baseline gap-2 px-2.5 pt-1 font-mono text-[11px]" style={{ color: FILM.mark }}>
+                <div className="flex items-baseline gap-2 px-2.5 pt-1 font-mono text-[11px] text-primary-soft">
                   <span className="font-semibold">{String(index + 1).padStart(2, "0")}</span>
                   <span className="min-w-0 flex-1 truncate font-sans text-xs text-white/80">{item.plan?.title || item.narration}</span>
                   <span className="opacity-80">{Math.round(spokenSeconds(item.narration))}s</span>
@@ -495,7 +506,7 @@ export function SceneAnimation({
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
               <Wand2 className="mt-0.5 size-4 shrink-0 text-brand" />
               <span>
-                {clip ? "Techniques chosen for this scene: " : "The studio will use: "}
+                {clip ? "How this scene is drawn: " : "The studio will draw it with: "}
                 <span className="text-foreground">{techniques[scene.id].join(", ")}</span>
               </span>
             </p>

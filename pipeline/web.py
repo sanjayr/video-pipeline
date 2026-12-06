@@ -59,8 +59,12 @@ JOB = {"running": False, "project": None, "action": None, "log": [], "status": "
        "began": 0, "stopping": False}
 STOPPED_BY_OWNER = "You stopped it. Everything finished before that is kept."
 # Jobs that are safe to cut short: what they have made so far is whole, and the rest is simply made next time.
-STOPPABLE = {"build", "animate", "styles", "mockup", "footage", "clips", "images", "characters", "voice"}
+STOPPABLE = {"build", "animate", "styles", "mockup", "footage", "clips", "images", "characters", "voice", "quick"}
 JOB_LOCK = threading.Lock()
+# What a running job is doing, in words for the busy message.
+RUNNING_WORDS = {"quick": "being made straight through", "animate": "animating its scenes", "mockup": "making its mockup", "styles": "drawing its styles", "build": "being built",
+                 "footage": "making its footage", "clips": "making its clips", "images": "making its images",
+                 "characters": "making its characters", "voice": "recording its voice"}
 
 
 def _project_dir(name: str) -> Path:
@@ -334,8 +338,11 @@ def index():
 
 @app.get("/assets/<path:filename>")
 def assets(filename):
-    """Scripts, styles and fonts of the page (built from ui/ into pipeline/static)."""
-    return send_from_directory(Path(__file__).parent / "static" / "assets", filename)
+    """Scripts, styles and fonts of the page (built from ui/ into pipeline/static). Their names change with their content,
+    so the browser may keep them for a year; the guide films keep their names when re-recorded, so they are not kept."""
+    cached = not filename.startswith("guides/")
+    return send_from_directory(Path(__file__).parent / "static" / "assets", filename,
+                               max_age=31536000 if cached else 0)
 
 
 @app.get("/api/state")
@@ -381,7 +388,9 @@ def state():
             # The music the studio can make by itself: [style, name], in the order shown.
             "music_styles": [[style, label] for style, (label, _) in sound.MUSIC.items()],
             # The looks a film's animated scenes can have: [look, name, what it is like].
-            "looks": [[look, label, about.split(". Think of")[0] + "."] for look, (label, about) in film.LOOKS.items()],
+            "looks": [[look, mockup.STYLES[look][0], mockup.STYLES[look][1]] for look in film.LOOKS],  # plain names, as on the Style step
+            # About how many minutes one animated scene takes, from the writer and review settings (for the confirm dialogs).
+            "scene_minutes": round((5 if settings["film"].get("review") else 3) * (0.6 if settings["film"].get("model") == "sonnet" else 1)),
             "sizes": {**settings["aspects"], "whatsapp_short_side": settings["whatsapp"]["short_side"]},
             # Smaller versions a format can also be made in: {id: [label, shorter side in pixels]}.
             "versions": {key: [spec["label"], spec["short_side"]] for key, spec in settings["versions"].items()},
@@ -443,8 +452,11 @@ def project(name):
     thumbnails = [{"number": t["number"], "name": Path(t["file"]).name, "headline": t["headline"], "cta": t["cta"],
                    "bytes": t["bytes"], "exists": (folder / t["file"]).is_file()}
                   for t in (manifest or {}).get("thumbnails", [])]
+    # Up to date: built since the words, designs and settings were last saved, and nothing is running for this video.
+    built = folder / "manifest.json"
+    up_to_date = built.is_file() and built.stat().st_mtime >= (folder / "project.yaml").stat().st_mtime and not _busy(name)
     return jsonify({"name": name, "project": data, "summary": _summary(folder), "files": files,
-                    "thumbnails": thumbnails,
+                    "thumbnails": thumbnails, "up_to_date": up_to_date,
                     "captions": captions, "estimate": (manifest or {}).get("estimate"),
                     "release": _read_json(folder / "releases" / f"v{data['version']:03d}.json")})
 
@@ -586,7 +598,6 @@ def write_script():
         if body.get("designed"):
             script = writer.storyboard(str(body.get("brief", "")), language, LANGUAGES.get(language, language),
                                        int(body.get("seconds") or 30), mixed=bool(body.get("mixed")), sources=material,
-                                       scene_seconds=int(body.get("scene_seconds") or 10),
                                        answers=body.get("answers") if isinstance(body.get("answers"), dict) else None)
         else:
             script = writer.draft(str(body.get("brief", "")), language, LANGUAGES.get(language, language),
@@ -1065,7 +1076,8 @@ def download(name, what):
         text = writer.script_document(data, load_settings(), built if isinstance(built, (int, float)) else None)
         return app.response_class(text, mimetype="text/markdown", headers={
             "Content-Disposition": f'attachment; filename="{name}_script.md"', "Cache-Control": "no-store"})
-    if what == "styles.pdf" or re.fullmatch(r"mockup-v\d{1,4}\.pdf", what):  # the style catalogue and each mockup version
+    if what == "styles.pdf" or re.fullmatch(r"mockup-v\d{1,4}\.pdf", what) or re.fullmatch(r"look-[a-z]+-\d\.jpg", what):
+        # the style catalogue, each mockup version, and the sample pictures of each style on the Style step
         if not (folder / mockup.FOLDER / what).is_file():
             abort(404)
         return send_from_directory(folder / mockup.FOLDER, what, as_attachment=request.args.get("save") == "1",
@@ -1090,7 +1102,10 @@ def clip(key):
 def _start(action: str, name: str, work) -> tuple:
     with JOB_LOCK:
         if JOB["running"]:
-            return jsonify({"ok": False, "problems": [f"Busy with {JOB['project']}. Wait for it to finish."]}), 409
+            minutes = int((time.time() - JOB["began"]) // 60)
+            doing = RUNNING_WORDS.get(JOB["action"], "working on it")
+            return jsonify({"ok": False, "problems": [
+                f"Another video, {JOB['project']}, is {doing} ({minutes} minutes in so far). Stop it, or wait for it to finish."]}), 409
         JOB.update(running=True, project=name, action=action, log=[], status="running", message="", code=0,
                    began=time.time(), stopping=False)
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -1213,6 +1228,43 @@ def make_mockup(name):
     return _start("mockup", name, work)
 
 
+@app.post("/api/projects/<name>/quick")
+def quick_video(name):
+    """Quick video, chosen on New video: the script is taken as approved, the recommended style is chosen, the mockup is
+    made and taken as approved, every scene is animated, and the video is built. Each step can still be changed later.
+    A scene that cannot be finished is kept and named, and the build is skipped until it is."""
+    folder = _project_dir(name)
+    if not (folder / "project.yaml").is_file():
+        abort(404)
+    if _busy(name):
+        return jsonify({"ok": False, "problems": ["Wait for the job on this video to finish."]}), 409
+
+    def load() -> dict:
+        return yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))
+
+    def work(say) -> None:
+        data = load()
+        for scene in data["scenes"]:  # taken as approved, as the owner asked for it straight through
+            scene["approved"] = True
+        (folder / "project.yaml").write_text(yaml.safe_dump(data, sort_keys=True, allow_unicode=True), encoding="utf-8", newline=chr(10))
+        say("quick     the script is approved; choosing the style")
+        mockup.choose(folder, film.look_of(folder, data) or film.DEFAULT_LOOK)
+        say("quick     making the mockup")
+        mockup.make(folder, say)
+        mockup.approve(folder, mockup.state(folder, load())["version"])
+        data = load()
+        todo = [s["id"] for s in data["scenes"] if isinstance(s["visual"].get("design"), dict) and not s["visual"]["design"].get("code")
+                and s.get("made_with") not in footage.CLIPS]
+        failed = _animate_each(folder, todo, say)
+        say("")
+        run(folder, say=say)  # a build never pays for anything without the owner's approval
+        if failed:
+            raise Stop(f"{len(todo) - len(failed)} of {len(todo)} scenes are done. Not finished: {', '.join(failed)}. "
+                       "Press Animate on each to try it again.", 1)
+
+    return _start("quick", name, work)
+
+
 @app.post("/api/projects/<name>/mockup/approve")
 def approve_mockup(name):
     """The owner approved the latest mockup: the video may now be animated and built."""
@@ -1226,6 +1278,25 @@ def approve_mockup(name):
         return jsonify({"ok": True, "mockup": mockup.approve(folder, version)})
     except (mockup.MockupError, ValueError) as error:
         return jsonify({"ok": False, "problems": [str(error)]}), 400
+
+
+def _animate_each(folder: Path, todo: list, say) -> list:
+    """Write the animation of each scene in `todo`. With the design review on, one scene at a time: a scene that fails is
+    kept and named, and the rest carry on. Otherwise one sitting for all of them. Returns the scenes that failed."""
+    failed = []
+    try:
+        if load_settings()["film"].get("review"):
+            for one in todo:
+                try:
+                    film.animate(folder, one, "", say)
+                except writer.WriterError as error:
+                    say(f"animate   {one}  not finished: {str(error)[:160]}")
+                    failed.append(one)
+        elif todo:
+            film.animate_all(folder, todo, say)
+    except writer.WriterError as error:
+        raise Stop(str(error), 1) from None
+    return failed
 
 
 @app.post("/api/projects/<name>/animate")
@@ -1255,19 +1326,20 @@ def animate_scene(name):
             saved = yaml.safe_load((folder / "project.yaml").read_text(encoding="utf-8"))["scenes"]
             todo = [s["id"] for s in saved if isinstance(s["visual"].get("design"), dict) and s["visual"]["design"].get("code")
                     and not s.get("final") and s.get("made_with") not in footage.CLIPS]
-        try:
-            if scene not in ("all", "redo"):
+        if scene not in ("all", "redo"):
+            try:
                 film.animate(folder, scene, note, say)
-            elif load_settings()["film"].get("review"):  # the design review looks at one scene at a time, so each is written by itself
-                for one in todo:
-                    film.animate(folder, one, "", say)
-            else:  # one sitting for all of them: far quicker than a fresh start for each scene, but nothing reviews them
-                film.animate_all(folder, todo, say)
-        except writer.WriterError as error:
-            raise Stop(str(error), 1) from None
-        if then_build:  # free: a build never pays for anything without the owner's approval
+            except writer.WriterError as error:
+                raise Stop(str(error), 1) from None
+            failed = []
+        else:
+            failed = _animate_each(folder, todo, say)
+        if then_build and not failed:  # free: a build never pays for anything without the owner's approval
             say("")
             run(folder, say=say)
+        if failed:
+            raise Stop(f"{len(todo) - len(failed)} of {len(todo)} scenes are done. Not finished: {', '.join(failed)}. "
+                       "Press Animate on each to try it again.", 1)
     return _start("animate", name, work)
 
 

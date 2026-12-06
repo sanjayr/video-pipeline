@@ -213,7 +213,7 @@ function VideoExports({ name }: { name: string }) {
           <Panel icon={Package} title="Also included">
             <ul className="divide-y">
               {details.captions.length > 0 && (
-                <Extra icon={FileText} title="Caption files" about="SRT and WebVTT, for uploading with the video to YouTube or LinkedIn.">
+                <Extra icon={FileText} title="Subtitle files" about="For uploading with the video to YouTube or LinkedIn.">
                   {details.captions.map((caption) => (
                     <Get key={caption} href={media(caption)}>
                       {caption.split(".").pop()!.toUpperCase()}
@@ -235,13 +235,13 @@ function VideoExports({ name }: { name: string }) {
                 </Extra>
               )}
               {built?.mix && (
-                <Extra icon={Music} title="Soundtrack" about="The narration (and music, if any) exactly as mixed for the video, as a WAV file.">
-                  <Get href={`/download/${name}/soundtrack.wav`}>WAV</Get>
+                <Extra icon={Music} title="Soundtrack" about="The narration (and music, if any) exactly as mixed for the video, with no picture.">
+                  <Get href={`/download/${name}/soundtrack.wav`}>Download</Get>
                 </Extra>
               )}
               <Extra icon={FileText} title="Project record" about="The video's settings and script, and the record of what the last build made, with checksums.">
                 <Get href={`/download/${name}/project.yaml`}>Settings</Get>
-                <Get href={`/download/${name}/manifest.json`}>Build record</Get>
+                <Get href={`/download/${name}/manifest.json`}>Technical record (for support)</Get>
               </Extra>
             </ul>
             <p className="mt-4 border-t pt-4 text-sm text-muted-foreground">

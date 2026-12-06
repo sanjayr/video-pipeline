@@ -35,13 +35,23 @@ from .settings import ROOT, cache_dir, load_settings
 DESIGNED = ROOT / "designed"
 FOLDER = "mockup"  # inside the project; git-ignored, every file in it can be drawn again
 
-# How each look is offered in the catalogue: its style type and what it suits. The look's own description is film.LOOKS.
+# How each look is offered in the catalogue, in words anyone can follow: its plain name, what it looks like, and what
+# it suits. The look's own id (film.LOOKS) is what is stored in project.yaml.
 STYLES = {
-    "minimal": ("Clean product film", "Software, apps, product launches, how-it-works videos"),
-    "editorial": ("Magazine feature", "Stories, reports, thought leadership, education"),
-    "data": ("Data briefing", "Results, finance, research, anything led by numbers"),
-    "cinematic": ("Title-sequence film", "Brand stories, events, openings, emotional messages"),
+    "minimal": ("Clean and simple",
+                "Plain background, one clear idea at a time, lots of empty space. Like the product page of a company that does one thing well.",
+                "Software, apps, new products, how-it-works videos"),
+    "editorial": ("Magazine article",
+                  "Big serif headlines with small, calm text and room around the pictures. Like the cover story of a good magazine.",
+                  "Stories, reports, opinion pieces, teaching"),
+    "data": ("Charts and numbers",
+             "Clear figures and charts that draw themselves in. Like a news report about money or results.",
+             "Results, money, research, anything with numbers"),
+    "cinematic": ("Movie opening",
+                  "Big, light words over full-screen pictures that move slowly. Like the start of a film or documentary.",
+                  "Brand stories, events, launches, emotional messages"),
 }
+_LOOK_PICTURES = 2  # sample pictures kept per look, shown on the Style step
 
 
 class MockupError(Exception):
@@ -69,10 +79,11 @@ def designed_scenes(data: dict) -> list:
 
 
 def fingerprint(data: dict) -> str:
-    """What an approval is given for: the words, the designs (not their animation), the look and the colours."""
+    """What an approval is given for: the words and the designs (not their animation), and the look. Colour tweaks do not
+    re-open an approved mockup; choosing another look does, through `choose`."""
     scenes = [{"id": s["id"], "narration": s["narration"],
                "design": {k: v for k, v in s["visual"]["design"].items() if k != "code"}} for s in designed_scenes(data)]
-    text = json.dumps({"look": data.get("look"), "brand": data.get("brand"), "scenes": scenes}, sort_keys=True, ensure_ascii=False)
+    text = json.dumps({"look": data.get("look"), "scenes": scenes}, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
@@ -92,8 +103,10 @@ def state(folder: Path, data: dict) -> dict:
         # approved once, but the script, look or colours changed since: the mockup must be drawn again
         "stale": bool(saved.get("approved")) and not approved,
         "rounds": saved.get("rounds") or [],
-        "looks": [{"id": look, "name": name, "type": STYLES[look][0], "about": about, "suits": STYLES[look][1]}
-                  for look, (name, about) in film.LOOKS.items()],
+        "looks": [{"id": look, "name": STYLES[look][0], "about": STYLES[look][1], "suits": STYLES[look][2],
+                   "pictures": [f"look-{look}-{k}.jpg" for k in range(_LOOK_PICTURES)
+                                if (out / f"look-{look}-{k}.jpg").is_file()]}
+                  for look in film.LOOKS],
     }
 
 
@@ -189,6 +202,7 @@ def _pdf(page: str, out: Path, pictures: Path) -> None:
     settings = load_settings()
     source = pictures / "page.html"
     source.write_text(page, encoding="utf-8")
+    out = out.resolve()  # the browser writes the file itself, so it needs the whole path, not one relative to this folder
     with _scratch("pdf-") as profile:
         fresh = out.with_suffix(".part.pdf")
         result = subprocess.run([settings["graphics"]["browser"], "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
@@ -274,14 +288,17 @@ def catalogue(folder: Path, say=print) -> Path:
         pages = [f'<section class="page cover"><div class="kicker">Knobly Studio · Style catalogue</div><h1>{_e(data.get("title"))}</h1>'
                  f'<p class="muted" style="font-size:13pt;max-width:210mm">The script is approved. Choose the style the video will be made in. '
                  f'Each page shows the video\'s own opening scenes drawn in that style, in the video\'s colours.</p>'
-                 f'<div class="facts">' + "".join(f"<b>{_e(film.LOOKS[look][0])}</b><span>{_e(STYLES[look][0])}</span>" for look in looks)
+                 f'<div class="facts">' + "".join(f"<b>{_e(STYLES[look][0])}</b><span>{_e(film.LOOKS[look][0])}</span>" for look in looks)
                  + '</div><p class="muted" style="margin-top:10mm">Pick one on the Style step in the studio. A mockup of the whole video in that style comes next.</p></section>']
         for index, look in enumerate(looks):
-            name, about = film.LOOKS[look]
-            frames = "".join(f'<img src="{names[index * len(samples) + k]}" alt="">' for k in range(len(samples)))
+            name, about, suits = STYLES[look]
+            shown = [names[index * len(samples) + k] for k in range(len(samples))]
+            for k, picture in enumerate(shown[:_LOOK_PICTURES]):  # kept beside the PDF, so the Style step can show them
+                shutil.copy(temp / picture, out / f"look-{look}-{k}.jpg")
+            frames = "".join(f'<img src="{picture}" alt="">' for picture in shown)
             pages.append(f'<section class="page style"><div class="kicker">Style {index + 1} of {len(looks)}</div>'
-                         f'<div class="head"><h2>{_e(name)}</h2><span class="tag">{_e(STYLES[look][0])}</span></div>'
-                         f'<p style="margin:0;max-width:230mm">{_e(about)}</p><p class="muted" style="margin:0"><b>Suits:</b> {_e(STYLES[look][1])}</p>'
+                         f'<div class="head"><h2>{_e(name)}</h2><span class="tag">{_e(film.LOOKS[look][0])}</span></div>'
+                         f'<p style="margin:0;max-width:230mm">{_e(about)}</p><p class="muted" style="margin:0"><b>Suits:</b> {_e(suits)}</p>'
                          f'<div class="frames">{frames}</div></section>')
         _pdf(_doc(f"{data.get('title')} - styles", "".join(pages), shape), out / "styles.pdf", temp)
     say(f"styles    {out / 'styles.pdf'}")
@@ -338,13 +355,13 @@ def make(folder: Path, say=print) -> Path:
     seconds = [max(2.0, len(s["narration"]) / writer.CHARS_PER_SECOND) for s in scenes]
     out = folder / FOLDER
     out.mkdir(exist_ok=True)
-    name, about = film.LOOKS[look]
+    about = STYLES[look][1]
     overview = (data.get("script") or {}).get("overview") or {}
     with _scratch("mockup-") as temp:
         temp = Path(temp)
         names = [_jpeg(p, temp / f"f{i:02d}.jpg", 1200 if shape == "wide" else 500) for i, p in enumerate(pictures)]
         swatches = "".join(f'<span class="swatch" style="background:{_e(brand[k])}"></span>' for k in ("background", "accent", "text"))
-        facts = [("Style", f"{name} — {STYLES[look][0]}"), ("Scenes", f"{len(scenes)}, about {sum(seconds):.0f} seconds"),
+        facts = [("Style", STYLES[look][0]), ("Scenes", f"{len(scenes)}, about {sum(seconds):.0f} seconds"),
                  ("Shapes", ", ".join(f.replace("x", ":") for f in data.get("formats", []))), ("Objective", overview.get("objective")),
                  ("Audience", overview.get("audience"))]
         cover = (f'<section class="page cover"><div class="kicker">Knobly Studio · Mockup, version {version}</div><h1>{_e(data.get("title"))}</h1>'

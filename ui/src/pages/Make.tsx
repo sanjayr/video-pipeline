@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { ConfirmRun } from "@/components/ConfirmRun"
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Hammer, LoaderCircle, Mic, Pause, Pencil, Play, Plus, Scissors, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -85,6 +86,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
   const { mockup, setMockup } = useMockup(name, finished)
   const [flow, setFlow] = useState<FlowStatus | null>(null)
   const [shown, setShown] = useState<Record<string, number>>({})
+  const [confirmAll, setConfirmAll] = useState(false)
   const [speaking, setSpeaking] = useState<number | null>(null)
   /** The scene whose narration is open for typing on the Voice step. */
   const [retyping, setRetyping] = useState<string | null>(null)
@@ -112,7 +114,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         .then((status) => alive && setFlow(status))
         .catch(() => undefined)
     void check()
-    const timer = window.setInterval(check, flowJob ? 12000 : 30000)
+    const timer = window.setInterval(() => !document.hidden && void check(), flowJob ? 12000 : 30000)
     return () => {
       alive = false
       window.clearInterval(timer)
@@ -286,6 +288,10 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     toast.success("Mockup approved. The video can now be made.")
   }
   /** The rest of the video in one go: every scene without an animation is animated, then the video is built. */
+  /** Asks first: the whole video takes a long time, so the owner sees the time before anything starts. */
+  function askAll() {
+    setConfirmAll(true)
+  }
   async function makeAll() {
     if (unsaved && !(await save())) return
     const result = await api.animate(name, "all", "", "build")
@@ -368,8 +374,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   ? `${duration(details.summary.duration)} as built`
                   : `about ${Math.round(scenes.reduce((sum, scene) => sum + spokenSeconds(scene.narration), 0))} seconds, from the narration`,
               ],
-              ["Aspect ratio and resolution", draft.formats.map((format) => `${shape(format)} (${(options.sizes[format] as number[] | undefined)?.join("×") ?? "?"})`).join(", ")],
-              ["Frame rate", `${options.timing.fps} frames a second`],
+              ["Shape and size", draft.formats.map((format) => `${shape(format)} (${(options.sizes[format] as number[] | undefined)?.join("×") ?? "?"})`).join(", ")],
               ["Language", options.languages[draft.language] || draft.language],
             ]}
             onChange={(script) => setProject({ script })}
@@ -534,7 +539,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
               <b className="text-foreground">Let the studio make the whole video.</b> It chooses how each scene is best drawn, animates every scene,
               records the voice and builds the video. About five minutes a scene; you can stop it at any time and change any scene afterwards.
             </p>
-            <Button disabled={job.running} onClick={() => void makeAll()}>
+            <Button disabled={job.running} onClick={askAll}>
               <Wand2 /> Make the whole video
             </Button>
           </div>
@@ -584,7 +589,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         onRevise={(notes) => makeMockup(notes)}
         onApprove={(version) => void approveMockup(version)}
         onStyle={() => open("style")}
-        onMakeAll={() => void makeAll()}
+        onMakeAll={askAll}
       />
     )
   else if (current.id === "scenes")
@@ -594,6 +599,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         project={draft}
         job={job}
         busy={busy}
+        minutes={options.scene_minutes ?? 5}
         stamp={finished}
         onAnimate={(scene, note) => void animate(scene, note)}
         onFootage={(scene, maker, prompt) => void makeFootage(scene, maker, prompt)}
@@ -612,7 +618,6 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         onOwn={(scene, files, back) => ownClips(scene, files, back)}
         footage={owner}
         looks={options.looks}
-        onLook={(look) => void save({ ...draft, look })}
         onBackdrop={async (scene, file) => {
           if (unsaved && !(await save())) return
           const result = await api.backdrop(name, scene, file)
@@ -668,12 +673,12 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   <span className="absolute top-2 left-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-xs text-white">Scene {number(scene)}</span>
                   {takes.length > 1 && (
                     <span className="absolute right-2 bottom-2 flex items-center gap-1 rounded bg-black/65 px-1 py-0.5 text-xs text-white">
-                      <button type="button" aria-label="Earlier image" disabled={position <= 0} onClick={() => setShown({ ...shown, [scene.id]: position - 1 })} className="disabled:opacity-40">
-                        <ChevronLeft className="size-4" />
+                      <button type="button" disabled={position <= 0} onClick={() => setShown({ ...shown, [scene.id]: position - 1 })} className="inline-flex items-center gap-0.5 disabled:opacity-40">
+                        <ChevronLeft className="size-4" /> Earlier
                       </button>
                       {position + 1} / {takes.length}
-                      <button type="button" aria-label="Later image" disabled={position >= takes.length - 1} onClick={() => setShown({ ...shown, [scene.id]: position + 1 })} className="disabled:opacity-40">
-                        <ChevronRight className="size-4" />
+                      <button type="button" disabled={position >= takes.length - 1} onClick={() => setShown({ ...shown, [scene.id]: position + 1 })} className="inline-flex items-center gap-0.5 disabled:opacity-40">
+                        Later <ChevronRight className="size-4" />
                       </button>
                     </span>
                   )}
@@ -1055,6 +1060,16 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
 
   return (
     <>
+      <ConfirmRun
+        open={confirmAll}
+        onOpenChange={setConfirmAll}
+        title={`Animate ${scenes.filter((scene) => !scene.visual.design?.code).length} scenes and build the video?`}
+        minutes={scenes.filter((scene) => !scene.visual.design?.code).length * (options.scene_minutes ?? 5) + 5}
+        action="Start"
+        onConfirm={() => void makeAll()}
+      >
+        The studio chooses how each scene is drawn, animates every scene that has none, records the voice and builds the video.{" "}
+      </ConfirmRun>
       <WorkspaceHeader page="make" title="Make a video" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} problem={problem} undo={undo} redo={redo} busy={busy} onSave={() => void save()}>
         <Button variant="outline" asChild>
           <a href={`#p/${name}/brief`} title="Formats, captions, logo, music, end card, thumbnails and everything else">

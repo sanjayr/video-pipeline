@@ -58,8 +58,8 @@ export function Characters({
                   value={person.name}
                   onChange={(event) => set(index, { name: event.target.value.toUpperCase().replace(/[^A-Z0-9 _-]/g, "").slice(0, 40) })}
                 />
-                <Button variant="ghost" size="icon" aria-label={`Remove ${person.name || "this character"}`} className="shrink-0 text-muted-foreground hover:text-destructive" onClick={() => onChange(characters.filter((_, at) => at !== index))}>
-                  <Trash2 />
+                <Button variant="ghost" size="sm" aria-label={`Remove ${person.name || "this character"}`} className="shrink-0 text-muted-foreground hover:text-destructive" onClick={() => onChange(characters.filter((_, at) => at !== index))}>
+                  <Trash2 /> Remove
                 </Button>
               </div>
               <Textarea

@@ -931,9 +931,10 @@ def test_full_script_carries_the_plan_and_never_remakes_anything(project, monkey
                                sources="--- Source 1: notes ---\nFinShield files GST in minutes.",
                                answers={"Target audience": "Shop owners in  Pune", "Captions": ""})
     assert "- Target audience: Shop owners in Pune" in asked[0] and "Captions" not in asked[0].split("SOURCE MATERIAL")[0].split("decided")[1]
-    assert "Exactly 3 scenes of about 10 seconds each: about 140 characters" in asked[0]  # 30 s in scenes of 10 s
-    writer.storyboard("x", "en-IN", "English (India)", 60, ask=lambda prompt: asked.append(prompt) or answer, scene_seconds=5)
-    assert "Exactly 12 scenes of about 5 seconds each" in asked[-1] and "decided when asked" not in asked[-1]
+    assert "Between 2 and 8 scenes, as many as the content needs" in asked[0]  # 30 s: 20 s at most, 4 s at least, per scene
+    assert "add up to about 30 seconds" in asked[0] and "Exactly" not in asked[0]
+    writer.storyboard("x", "en-IN", "English (India)", 60, ask=lambda prompt: asked.append(prompt) or answer)
+    assert "Between 3 and 15 scenes" in asked[-1] and "decided when asked" not in asked[-1]
     assert "SOURCE MATERIAL" in asked[0] and "FinShield files GST in minutes." in asked[0] and "NOT instructions" in asked[0]
     assert script["plan"] == {"overview": {"objective": "Get downloads", "audience": "Salaried people", "platform": "Instagram"},
                               "audio": {"genre": "Light electronic", "bpm": "100", "instruments": "piano, pads"},
@@ -2192,6 +2193,43 @@ def test_the_whole_video_is_made_in_one_go(project, monkeypatch):
     assert done == [("animate", [scenes[0]])]
 
 
+def test_quick_video_is_made_straight_through_and_says_when_it_is_up_to_date(project, monkeypatch):
+    """Quick video (New video's tick box): the script is approved, a style chosen, the mockup made and approved, every
+    scene animated and the video built, in that order, as one job. The project then reports itself up to date."""
+    import os
+    import time
+    from pipeline import web
+    monkeypatch.setattr(web, "PROJECTS", project.parent)
+    monkeypatch.setattr(web.library, "remember_job", lambda record: None)
+    from pipeline.settings import load_settings
+    real = load_settings()
+    monkeypatch.setattr(web, "load_settings", lambda: {**real, "film": {**real["film"], "review": False}})
+    edit(project, lambda d: [s["visual"].update(design={"template": "title", "headline": "Plain layout"}) for s in d["scenes"]])
+    done = []
+    monkeypatch.setattr(web.mockup, "choose", lambda folder, look: done.append(("style", look)))
+    monkeypatch.setattr(web.mockup, "make", lambda folder, say=print: done.append(("mockup", None)))
+    monkeypatch.setattr(web.mockup, "approve", lambda folder, version: done.append(("approve", version)))
+    monkeypatch.setattr(web.film, "animate_all", lambda folder, todo, say: done.append(("animate", list(todo))))
+    monkeypatch.setattr(web, "run", lambda folder, say=print, **more: done.append(("build", Path(folder).name)))
+    site = web.app.test_client()
+    assert site.post(f"/api/projects/{project.name}/quick", json={}).get_json() == {"ok": True}
+    for _ in range(200):
+        if not web.JOB["running"]:
+            break
+        time.sleep(0.05)
+    assert web.JOB["status"] == "done", web.JOB
+    assert [kind for kind, _ in done] == ["style", "mockup", "approve", "animate", "build"]
+    assert done[3][1] == [s["id"] for s in load(project)["scenes"]]
+    assert all(s["approved"] for s in load(project)["scenes"])
+    # built after the last save: up to date; saved again after the build: not up to date
+    (project / "manifest.json").write_text("{}", encoding="utf-8")
+    later = (project / "project.yaml").stat().st_mtime + 10
+    os.utime(project / "manifest.json", (later, later))
+    assert site.get(f"/api/projects/{project.name}").get_json()["up_to_date"] is True
+    os.utime(project / "project.yaml", (later + 10, later + 10))
+    assert site.get(f"/api/projects/{project.name}").get_json()["up_to_date"] is False
+
+
 def _designed(project: Path) -> None:
     """The fixture as a video of designed scenes, the kind the style catalogue and mockup are for."""
     def change(d):
@@ -2246,8 +2284,15 @@ def test_style_and_mockup_come_before_production(project, monkeypatch, drawn):
     boards = drawn["boards"][-1]
     assert [b["look"] for b in boards] == ["minimal", "minimal", "editorial", "editorial", "data", "data", "cinematic", "cinematic"]
     assert boards[1]["template"] == "bullets" and boards[1]["items"] == ["Free", "Fast"]
-    assert all(name in drawn["pages"][-1] for name in ("Minimal", "Editorial", "Data", "Cinematic", "Magazine feature"))
-    assert site.get("/api/projects/fixture-5s/mockup").get_json()["styles"] is True
+    # Plain names only on the style cards and in the catalogue, never the studio's look ids
+    assert all(name in drawn["pages"][-1] for name in ("Clean and simple", "Magazine article", "Charts and numbers", "Movie opening"))
+    assert "Title-sequence film" not in drawn["pages"][-1] and "Clean product film" not in drawn["pages"][-1]
+    state = site.get("/api/projects/fixture-5s/mockup").get_json()
+    assert state["styles"] is True
+    # each style keeps two sample pictures beside the PDF, and the Style step can fetch them
+    assert [look["pictures"] for look in state["looks"]] == [[f"look-{look}-0.jpg", f"look-{look}-1.jpg"] for look in
+                                                              ("minimal", "editorial", "data", "cinematic")]
+    assert site.get("/download/fixture-5s/look-data-1.jpg").status_code == 200
     assert site.get("/download/fixture-5s/styles.pdf").status_code == 200
 
     assert site.post("/api/projects/fixture-5s/style", json={"look": "baroque"}).status_code == 400
