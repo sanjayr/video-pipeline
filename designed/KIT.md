@@ -298,6 +298,9 @@ file. Do not reach for a technique the brief did not choose unless the scene pla
 | `type.md` | Type as the picture: lines fitted to the measure, letter by letter | `fitType`, `Letters`, `textWidth` |
 | `organic.md` | Movement that is alive: waves, drift | `wave`, `wander` |
 | `sketch.md` | Hand-drawn strokes that draw themselves | `sketch`, `Sketch` |
+| `captions.md` | A line of words that light up one by one as they are spoken | `appear`, `alpha` (the line's timing is copied into the scene) |
+| `countdown.md` | A deadline counting to zero, digits rolling over | `tween`, `Bar`, `Rise`, `Label` |
+| `infographic.md` | Three to five key facts, each an icon, a counting figure and a label, joined by rules | `Figure`, `countTo`, `Label`, `Rule`, `appear` |
 | `layers.md` | A thing taken apart into named layers | `apart`, `seen` (with `Space`, `Solid`) |
 | `flow.md` | A process as one line through its steps | `stations`, `link` (with `drawn`, `along`) |
 | `time.md` | A ranking that changes; a heat map of hours, days or months | `race`, `heat` |

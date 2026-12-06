@@ -20,7 +20,7 @@ import { STUDIO } from "@/lib/api"
 import { fileSize } from "@/lib/format"
 import { go, useStudio } from "@/lib/studio"
 
-const JOB_WORDS = { social: "Posting to social media", build: "Building", animate: "Animating a scene", footage: "Making footage", clips: "Making clips", images: "Making images", characters: "Making characters", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking the backup", sync: "Saving to GitHub", publish: "Publishing", verify: "Checking the published copy of" }
+const JOB_WORDS = { quick: "Making the whole video", styles: "Drawing the style catalogue", mockup: "Making the mockup", social: "Posting to social media", build: "Building", animate: "Animating a scene", footage: "Making footage", clips: "Making clips", images: "Making images", characters: "Making characters", voice: "Recording the voice", backup: "Backing up", "backup-check": "Checking the backup", sync: "Saving to GitHub", publish: "Publishing", verify: "Checking the published copy of" }
 
 const ACTIONS: { icon: LucideIcon; title: string; about: string; hash: string }[] = [
   { icon: FolderOpen, title: "Open a video", about: "Edit, rebuild or share", hash: "projects" },

@@ -65,12 +65,25 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             colours, and the studio follows its guidelines when writing the script.
           </li>
           <li>
-            <b>Scene length:</b> the video is divided into scenes of the length you choose under More choices, 10 seconds unless you change it. A one-minute video has six
-            scenes of about 10 seconds each.
+            <b>Scene length:</b> each scene lasts as long as its own content needs: a headline or a single fact takes a few seconds, a list or a figure
+            takes longer. Choose the length of the whole video (20 seconds to 3 minutes); the studio picks how many scenes it needs. A one-minute video has
+            about three to fifteen scenes.
           </li>
           <li>
             When the script is right, press <b>Approve the script</b> at the bottom of the Script step. That locks every scene so nothing changes by
             accident; <b>Unlock the script</b> lets you edit again.
+          </li>
+          <li>
+            <b>Style:</b> after the script is approved, the Style step makes a <b>style catalogue</b>: a PDF of every style the studio can make (Clean and simple,
+            Magazine article, Charts and numbers, Movie opening), each with pictures of your own opening scenes drawn in it, in your colours, and what it suits. It takes about half a
+            minute and costs nothing. Read it in the page or press <b>Open the PDF</b> or <b>Download</b> to share it, then press <b>Choose</b> on the style you want.
+          </li>
+          <li>
+            <b>Mockup:</b> the Mockup step then makes a PDF of the whole video in that style: one frame per scene as it will look, with its narration, the words
+            on screen, how it moves and its sound. Press <b>Approve</b> if it is right. If not, write what to change (words, scenes, order, emphasis, style or
+            colours) and press <b>Send</b>: the writer changes the script and the next version is made, with your comments listed at the end. Nothing is
+            animated, recorded or built until a mockup is approved, and if you change the script, style or colours afterwards the mockup has to be made and
+            approved again. Videos animated before this step existed carry on as before.
           </li>
           <li>
             <b>Source material:</b> at the top of the same page you can add what the script should be based on. Press <b>Add files</b> for PDF, Word, PowerPoint, Excel
@@ -107,7 +120,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             real thing the narration talks about, moving on screen (an app in a phone, a chart drawing itself, a total counting up). It takes a few
             minutes a scene. Watch the clip; use <b>Wide</b> and <b>Tall</b> to see both shapes. To correct it, press <b>Ask for a change</b>, say what to
             change in your own words, and only that scene is redone. When it is right, press <b>Approve as final</b>. <b>Animate all remaining</b> is the
-            quickest way to a first version: the studio writes every remaining scene in one sitting. Then correct the scenes that need it, one at a time.
+            quickest way to a first version: the studio writes every remaining scene in one sitting. It asks first, and says about how long. If one scene
+            cannot be finished, the others are kept and the box names the scene to try again. Then correct the scenes that need it, one at a time.
           </li>
           <li>
             <b>Brand:</b> a <To hash="brands">brand kit</To> is used by itself only when the video is about that brand: when its name (for example
@@ -119,16 +133,21 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             your brand kit has them. Captions follow: a pale box with dark text on a light video, a dark box with white text on a dark one.
           </li>
           <li>
-            <b>The look:</b> at the top of the Scenes step, <b>Look</b> sets the style of every animated scene: <b>Minimal</b> (quiet, exact, lots of
-            space), <b>Editorial</b> (serif headlines, like a magazine feature), <b>Data</b> (figures and charts, like a briefing) or <b>Cinematic</b>{" "}
-            (large light type over full-frame pictures). A new video starts with the look its script's style asks for. Scenes already animated keep
-            the look they were made in until you press <b>Redo</b> on a scene, or <b>Redo scenes in this look</b> for all that are not final.
+            <b>The style:</b> the Scenes step shows the style you chose on the Style step, with a <b>Change style</b> link. The style applies to every
+            animated scene. Scenes already animated keep the style they were made in until you press <b>Redo</b> on a scene, or <b>Redo scenes in this
+            style</b> for all that are not final.
           </li>
           <li>
-            <b>Make the whole video:</b> on New video, <b>Make the whole video</b> takes your description all the way to a finished video with no stop in between; on the Script step the same button does the rest in one go after you have read the script. The studio animates every
-            scene that has no animation yet, records the voice and builds the video, and you watch the progress on the Scenes step. Press{" "}
+            <b>Make the whole video:</b> once the mockup is approved, <b>Make the whole video</b> on the Mockup step does the rest in one go. The studio animates every
+            scene that has no animation yet, records the voice and builds the video. First a box shows how many scenes and about how long it will take:
+            press <b>Start</b> only when you are ready. While it runs the progress box shows how many scenes are ready and how many minutes it has taken. Press{" "}
             <b>Stop</b> in the progress box at any time. Afterwards you can still ask for a change to any scene, redo it, and approve each one
             as final before publishing.
+          </li>
+          <li>
+            <b>Quick video:</b> tick it on New video before <b>Write the script</b>. Once the script is written the studio approves the script, chooses the
+            style that suits it, makes the mockup and approves it, animates every scene and builds the video, in one job you can Stop. Every step can still be
+            changed afterwards. A scene that cannot be finished is kept and named; press <b>Animate</b> on it to try again.
           </li>
           <li>
             <b>Detailed scenes:</b> the script says three things about every scene besides its spoken words, and shows them under the scene on the
@@ -496,7 +515,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           video only to override the kit.
         </li>
         <li>Captions can be drawn on the picture for the formats you tick, either a whole line at a time or with each word highlighted as it is spoken.</li>
-        <li>Caption files (.srt and .vtt) are always made as well, for uploading to YouTube or LinkedIn.</li>
+        <li>Subtitle files are always made as well, for uploading to YouTube or LinkedIn.</li>
         <li>
           Captions follow the voice: the studio listens to each recorded line on this computer and lights every word when it is really spoken. A line it
           cannot hear clearly enough is timed by estimate instead, and the activity log says how many lines were timed from the recording.
@@ -555,7 +574,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           tick a lighter copy, <b>HD (720p)</b> or <b>SD (480p)</b>, and a <b>WhatsApp</b> version: under 16 MB, so it sends and plays on
           every phone. Each is made from the full-size file, so it adds little time. Full HD is the largest the studio makes; there is no 4K.
         </li>
-        <li>Every finished file is checked automatically (size, length, loudness, picture). A file that fails is not offered for download; the reason is shown.</li>
+        <li>Every finished file is checked automatically (size, length, volume, picture). A file that fails is not offered for download; the reason is shown.</li>
         <li>File names are made for you from the product, cut, version, format and language.</li>
         <li>
           <b>Watch on your phone:</b> once a video is built, the last step has <b>Make a phone link</b>. Copy the link to a phone on the same Wi-Fi to
@@ -572,7 +591,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
       <>
         <p>
           <To hash="exports">Export Studio</To> is where a video's files are collected. Formats are chosen in one place, the Build step; Export Studio shows them, lets you add a WhatsApp
-          version, build, and download each video with its resolution, length, size and check result. It also gives you the caption files, the chosen thumbnail, the soundtrack as a WAV, and
+          version, build, and download each video with its resolution, length, size and check result. It also gives you the caption files, the chosen thumbnail, the soundtrack as a sound file, and
           the project's settings and build record.
         </p>
         <p>
@@ -627,7 +646,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <ul>
           <li>Narrow it down with the search box, the kind of file, the video, and <b>In use only</b>. Switch between a grid and a list at the top right.</li>
           <li>
-            Click a file to see it larger, play it, and read where it came from: the description or words it was made from, the model, the take, when it was made,
+            Click a file to see it larger, play it, and read where it came from: the description or words it was made from, the model, the attempt, when it was made,
             its size and its checksum.
           </li>
           <li>Earlier attempts that a video no longer uses stay in the library; the studio never deletes them.</li>

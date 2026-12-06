@@ -268,7 +268,7 @@ function BrandForm({ kit }: { kit: BrandKit | null }) {
                   onChange={(seconds) => setLine({ seconds: Math.min(10, Math.max(1, seconds)) })}
                 />
               </Field>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Colour
                   label="Background"
                   id="brand-background"

@@ -259,7 +259,7 @@ function EditorView({ name }: { name: string }) {
           <p className="text-sm">{scene.narration || <span className="text-muted-foreground">No narration yet</span>}</p>
           <dl className="space-y-1.5 text-sm">
             {[
-              ["Starts at", timecode(slot.start, timing.fps)],
+              ["Starts at", `${Math.round(slot.start)} seconds in`],
               ["Length", `${slot.duration.toFixed(2)} s`],
               ["Voice", `${slot.voice.toFixed(2)} s${slot.recorded ? "" : " (estimate, not recorded)"}`],
               ["Picture", kind === "ai" ? "AI clip" : kind === "file" ? "Your own file" : "Designed scene"],
@@ -273,7 +273,7 @@ function EditorView({ name }: { name: string }) {
           <Field label="Hold the scene for at least (seconds)" htmlFor="ve-min" hint={`It lasts ${slot.natural.toFixed(2)} s from its voice alone. A scene cannot be shorter than its narration; 0 for no minimum.`}>
             <NumberInput id="ve-min" min={0} max={60} step={0.5} value={scene.min_duration ?? 0} onChange={(value) => patchScene(scene.id, { min_duration: value || undefined })} />
           </Field>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <Button variant="outline" disabled={slot.index === 0} onClick={() => move(scene.id, slot.index - 1)}>
               <ArrowLeft /> Earlier
             </Button>
@@ -373,7 +373,7 @@ function EditorView({ name }: { name: string }) {
         <p className="font-mono text-xs text-muted-foreground">
           {timecode(cue.start, timing.fps)} to {timecode(cue.end, timing.fps)}
         </p>
-        <Field label="Draw captions on the video for" hint="Caption files (.srt and .vtt) are always made as well.">
+        <Field label="Draw captions on the video for" hint="Subtitle files are always made as well.">
           <FormatChecks
             formats={draft.formats}
             chosen={draft.burned_captions}
@@ -486,7 +486,7 @@ function EditorView({ name }: { name: string }) {
             </span>
             {file && (
               <span className="font-mono text-xs text-muted-foreground">
-                {file.width} × {file.height} · {timing.fps} fps · {shape(file.format)}
+                {file.width} × {file.height} · {shape(file.format)}
                 {file.variant ? " " + variantName(file.variant) : ""}
               </span>
             )}

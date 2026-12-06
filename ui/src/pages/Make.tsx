@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { ConfirmRun } from "@/components/ConfirmRun"
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, Clapperboard, Hammer, LoaderCircle, Mic, Pause, Pencil, Play, Plus, Scissors, Sparkles, Trash2, TriangleAlert, Wand2 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -12,6 +13,7 @@ import { JobPanel } from "@/components/JobPanel"
 import { MiniGuide } from "@/components/MiniGuide"
 import { QuickPreview } from "@/components/QuickPreview"
 import { SceneAnimation } from "@/components/SceneAnimation"
+import { MockupPanel, StylePanel, useMockup } from "@/components/StyleMockup"
 import { noFullFor, VersionChoices, versionsFor } from "@/components/Versions"
 import { ScenePlanFields, ScriptPlanCard } from "@/components/ScriptPlan"
 import { EmptyState, PageHeader, ProjectRow, tone } from "@/components/shared"
@@ -26,7 +28,7 @@ import { blankScene, spokenSeconds } from "@/lib/project"
 import { go, useStudio } from "@/lib/studio"
 import { cn } from "@/lib/utils"
 
-type StepId = "script" | "scenes" | "characters" | "images" | "clips" | "voice" | "build" | "publish"
+type StepId = "script" | "style" | "mockup" | "scenes" | "characters" | "images" | "clips" | "voice" | "build" | "publish"
 
 export function Make({ name, step }: { name: string | null; step?: string }) {
   const { state } = useStudio()
@@ -81,8 +83,10 @@ function progressOf(job: Job, sceneCount: number): { done: number; total: number
 function Guided({ name, wanted }: { name: string; wanted?: string }) {
   const { state, job, watch, finished } = useStudio()
   const { details, draft, clips, voices, images, portraits, unsaved, saving, problem, undo, redo, missing, setScene, setScenes, setProject, save, reopen } = useProjectDraft(name)
+  const { mockup, setMockup } = useMockup(name, finished)
   const [flow, setFlow] = useState<FlowStatus | null>(null)
   const [shown, setShown] = useState<Record<string, number>>({})
+  const [confirmAll, setConfirmAll] = useState(false)
   const [speaking, setSpeaking] = useState<number | null>(null)
   /** The scene whose narration is open for typing on the Voice step. */
   const [retyping, setRetyping] = useState<string | null>(null)
@@ -110,7 +114,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         .then((status) => alive && setFlow(status))
         .catch(() => undefined)
     void check()
-    const timer = window.setInterval(check, flowJob ? 12000 : 30000)
+    const timer = window.setInterval(() => !document.hidden && void check(), flowJob ? 12000 : 30000)
     return () => {
       alive = false
       window.clearInterval(timer)
@@ -178,6 +182,18 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
       done: scenes.every((scene) => scene.narration.trim() && (scene.visual.prompt?.trim() || scene.visual.file || scene.visual.design)),
       note: `${scenes.length} ${scenes.length === 1 ? "scene" : "scenes"}`,
     },
+    // A video the studio draws goes through a style and an approved mockup before anything is produced.
+    ...(mockup?.needed || mockup?.approved
+      ? [
+          { id: "style" as const, name: "Style", done: Boolean(mockup.look), note: mockup.look ? (mockup.looks.find((look) => look.id === mockup.look)?.name ?? mockup.look) : "not chosen" },
+          {
+            id: "mockup" as const,
+            name: "Mockup",
+            done: mockup.approved,
+            note: mockup.approved ? `version ${mockup.version} approved` : mockup.stale ? "make it again" : mockup.file ? `version ${mockup.version} to approve` : "not made",
+          },
+        ]
+      : []),
     ...(designedScenes.length
       ? [
           {
@@ -241,7 +257,41 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
     if (!result.ok) toast.error(result.problems.join(" "))
     else watch(name, "animate")
   }
+  async function makeStyles() {
+    if (unsaved && !(await save())) return
+    const result = await api.makeStyles(name)
+    if (!result.ok) toast.error(result.problems.join(" "))
+    else watch(name, "styles")
+  }
+  async function chooseStyle(look: string) {
+    if (unsaved && !(await save())) return
+    const result = await api.chooseStyle(name, look)
+    if (!result.ok) return toast.error(result.problems.join(" "))
+    setMockup(result.mockup)
+    await reopen()  // the video's look changed on disk
+  }
+  async function makeMockup(notes = "") {
+    if (unsaved && !(await save())) return false
+    const result = await api.makeMockup(name, notes)
+    if (!result.ok) {
+      toast.error(result.problems.join(" "))
+      return false
+    }
+    watch(name, "mockup")
+    return true
+  }
+  async function approveMockup(version: number) {
+    if (unsaved && !(await save())) return
+    const result = await api.approveMockup(name, version)
+    if (!result.ok) return toast.error(result.problems.join(" "))
+    setMockup(result.mockup)
+    toast.success("Mockup approved. The video can now be made.")
+  }
   /** The rest of the video in one go: every scene without an animation is animated, then the video is built. */
+  /** Asks first: the whole video takes a long time, so the owner sees the time before anything starts. */
+  function askAll() {
+    setConfirmAll(true)
+  }
   async function makeAll() {
     if (unsaved && !(await save())) return
     const result = await api.animate(name, "all", "", "build")
@@ -324,8 +374,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   ? `${duration(details.summary.duration)} as built`
                   : `about ${Math.round(scenes.reduce((sum, scene) => sum + spokenSeconds(scene.narration), 0))} seconds, from the narration`,
               ],
-              ["Aspect ratio and resolution", draft.formats.map((format) => `${shape(format)} (${(options.sizes[format] as number[] | undefined)?.join("×") ?? "?"})`).join(", ")],
-              ["Frame rate", `${options.timing.fps} frames a second`],
+              ["Shape and size", draft.formats.map((format) => `${shape(format)} (${(options.sizes[format] as number[] | undefined)?.join("×") ?? "?"})`).join(", ")],
               ["Language", options.languages[draft.language] || draft.language],
             ]}
             onChange={(script) => setProject({ script })}
@@ -473,13 +522,24 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
             )}
           </div>
         )}
-        {draft.script && scenes.every((scene) => scene.visual.design && !["flow", "veo"].includes(scene.made_with ?? "")) && (
+        {mockup?.needed && !mockup.approved && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3">
+            <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
+              <b className="text-foreground">Before the video is made:</b> once the script is approved, choose a style from the catalogue, then approve a mockup of
+              the whole video in that style. Nothing is animated until you approve the mockup.
+            </p>
+            <Button disabled={!scenes.every((scene) => scene.approved)} onClick={() => open("style")}>
+              Next: Style <ArrowRight />
+            </Button>
+          </div>
+        )}
+        {draft.script && !(mockup?.needed && !mockup.approved) && scenes.every((scene) => scene.visual.design && !["flow", "veo"].includes(scene.made_with ?? "")) && (
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border bg-card px-4 py-3">
             <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
               <b className="text-foreground">Let the studio make the whole video.</b> It chooses how each scene is best drawn, animates every scene,
               records the voice and builds the video. About five minutes a scene; you can stop it at any time and change any scene afterwards.
             </p>
-            <Button disabled={job.running} onClick={() => void makeAll()}>
+            <Button disabled={job.running} onClick={askAll}>
               <Wand2 /> Make the whole video
             </Button>
           </div>
@@ -504,6 +564,34 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         </div>
       </>
     )
+  else if (current.id === "style" && mockup)
+    panel = (
+      <StylePanel
+        name={name}
+        mockup={mockup}
+        job={job}
+        busy={busy}
+        scriptApproved={scenes.every((scene) => scene.approved)}
+        onCatalogue={() => void makeStyles()}
+        onChoose={(look) => void chooseStyle(look)}
+        onScript={() => open("script")}
+        onNext={() => open("mockup")}
+      />
+    )
+  else if (current.id === "mockup" && mockup)
+    panel = (
+      <MockupPanel
+        name={name}
+        mockup={mockup}
+        job={job}
+        busy={busy}
+        onMake={() => void makeMockup()}
+        onRevise={(notes) => makeMockup(notes)}
+        onApprove={(version) => void approveMockup(version)}
+        onStyle={() => open("style")}
+        onMakeAll={askAll}
+      />
+    )
   else if (current.id === "scenes")
     panel = (
       <SceneAnimation
@@ -511,6 +599,7 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         project={draft}
         job={job}
         busy={busy}
+        minutes={options.scene_minutes ?? 5}
         stamp={finished}
         onAnimate={(scene, note) => void animate(scene, note)}
         onFootage={(scene, maker, prompt) => void makeFootage(scene, maker, prompt)}
@@ -529,7 +618,6 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
         onOwn={(scene, files, back) => ownClips(scene, files, back)}
         footage={owner}
         looks={options.looks}
-        onLook={(look) => void save({ ...draft, look })}
         onBackdrop={async (scene, file) => {
           if (unsaved && !(await save())) return
           const result = await api.backdrop(name, scene, file)
@@ -585,12 +673,12 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
                   <span className="absolute top-2 left-2 rounded bg-black/65 px-1.5 py-0.5 font-mono text-xs text-white">Scene {number(scene)}</span>
                   {takes.length > 1 && (
                     <span className="absolute right-2 bottom-2 flex items-center gap-1 rounded bg-black/65 px-1 py-0.5 text-xs text-white">
-                      <button type="button" aria-label="Earlier image" disabled={position <= 0} onClick={() => setShown({ ...shown, [scene.id]: position - 1 })} className="disabled:opacity-40">
-                        <ChevronLeft className="size-4" />
+                      <button type="button" disabled={position <= 0} onClick={() => setShown({ ...shown, [scene.id]: position - 1 })} className="inline-flex items-center gap-0.5 disabled:opacity-40">
+                        <ChevronLeft className="size-4" /> Earlier
                       </button>
                       {position + 1} / {takes.length}
-                      <button type="button" aria-label="Later image" disabled={position >= takes.length - 1} onClick={() => setShown({ ...shown, [scene.id]: position + 1 })} className="disabled:opacity-40">
-                        <ChevronRight className="size-4" />
+                      <button type="button" disabled={position >= takes.length - 1} onClick={() => setShown({ ...shown, [scene.id]: position + 1 })} className="inline-flex items-center gap-0.5 disabled:opacity-40">
+                        Later <ChevronRight className="size-4" />
                       </button>
                     </span>
                   )}
@@ -972,6 +1060,16 @@ function Guided({ name, wanted }: { name: string; wanted?: string }) {
 
   return (
     <>
+      <ConfirmRun
+        open={confirmAll}
+        onOpenChange={setConfirmAll}
+        title={`Animate ${scenes.filter((scene) => !scene.visual.design?.code).length} scenes and build the video?`}
+        minutes={scenes.filter((scene) => !scene.visual.design?.code).length * (options.scene_minutes ?? 5) + 5}
+        action="Start"
+        onConfirm={() => void makeAll()}
+      >
+        The studio chooses how each scene is drawn, animates every scene that has none, records the voice and builds the video.{" "}
+      </ConfirmRun>
       <WorkspaceHeader page="make" title="Make a video" name={name} projectTitle={draft.title} unsaved={unsaved} saving={saving} problem={problem} undo={undo} redo={redo} busy={busy} onSave={() => void save()}>
         <Button variant="outline" asChild>
           <a href={`#p/${name}/brief`} title="Formats, captions, logo, music, end card, thumbnails and everything else">

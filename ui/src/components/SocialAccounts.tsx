@@ -66,12 +66,21 @@ export function SocialAccounts() {
   // While a sign-in is open in another tab, look for its result every few seconds.
   useEffect(() => {
     if (!waiting) return
+    let looking = false // a slow answer is not overtaken by the next look
     const timer = window.setInterval(async () => {
-      const found = (await api.social()).platforms
-      setAccounts(found)
-      if (found.find((account) => account.id === waiting)?.connected) {
-        setWaiting(null)
-        toast.success("Connected.")
+      if (document.hidden || looking) return
+      looking = true
+      try {
+        const found = (await api.social()).platforms
+        setAccounts(found)
+        if (found.find((account) => account.id === waiting)?.connected) {
+          setWaiting(null)
+          toast.success("Connected.")
+        }
+      } catch {
+        /* the next look tries again */
+      } finally {
+        looking = false
       }
     }, 3000)
     return () => window.clearInterval(timer)

@@ -7,6 +7,10 @@ formats:
 - 16x9
 language: en-IN
 look: minimal
+music:
+  file: assets/music-studio-corporate.wav
+no_full:
+- 16x9
 picture:
   model: card
   provider: dryrun
@@ -17,123 +21,128 @@ pronunciation:
   PM: P M
   matsyaai.com: Matsya A I dot com
 scenes:
-- id: s01
+- final: true
+  id: s01
   narration: Your task list isn't doing any work.
   plan:
-    animation: In the first second the words 'Your list isn't working' are set huge, with one unticked task card reading 'Follow up with lead' beneath. On 'task list' a few more plain task rows stack behind the card. On 'any work' everything holds completely still and the empty tick box is outlined in accent colour. This stillness is the moment of the scene. It ends with the rows falling away and the one card remaining at centre.
-    camera_angle: eye level
-    composition: Huge headline in the upper half, the task card centred below.
-    content: A task list records work but does not do it. Most project tools help you organise. The example task on the card is a follow-up with a lead, still not done.
-    continuity: This introduces the film's single idea, the unfinished task card. The card stays at centre with its empty box for the next scene to pick up.
-    movement: slow push in
-    progression: The headline and the unticked card are fully on screen within the first two seconds. Extra rows pile up, then clear to leave the one card.
-    prompt: A single blank task card with an empty checkbox resting on a clean off-white surface, a few more blank cards stacked softly behind it, flat bright even light, blue accent on the checkbox, dark navy details, minimal matte 3D style, no people.
-    purpose: Stop the viewer by saying their own problem back to them before any product is named.
-    shot_type: medium close-up
-    sound: A soft pop as the card appears, then a low impact when the list goes still.
     title: The Stuck List
+    purpose: Stop the viewer by saying their own problem back to them before any product is named.
+    content: A task list records work but does not do it. Most project tools help you organise. The example task on the card is a follow-up with a lead, still not done.
+    animation: In the first second the words 'Your list isn't working' are set huge, with one unticked task card reading 'Follow up with lead' beneath. On 'task list' a few more plain task rows stack behind the card. On 'any work' everything holds completely still and the empty tick box is outlined in accent colour. This stillness is the moment of the scene. It ends with the rows falling away and the one card remaining at centre.
+    continuity: This introduces the film's single idea, the unfinished task card. The card stays at centre with its empty box for the next scene to pick up.
+    progression: The headline and the unticked card are fully on screen within the first two seconds. Extra rows pile up, then clear to leave the one card.
+    camera_angle: eye level
+    shot_type: medium close-up
+    composition: Huge headline in the upper half, the task card centred below.
+    movement: slow push in
+    prompt: A single blank task card with an empty checkbox resting on a clean off-white surface, a few more blank cards stacked softly behind it, flat bright even light, blue accent on the checkbox, dark navy details, minimal matte 3D style, no people.
+    sound: A soft pop as the card appears, then a low impact when the list goes still.
     transition: The remaining card holds its place across a straight cut.
   visual:
     design:
+      template: title
       headline: Your list isn't working
       subline: 'Follow up with lead: not done'
-      template: title
       code: film/s01.tsx
     prompt: 'Show ''Your list isn''t working'' very large, with ''working'' in the accent colour, and the smaller line ''Follow up with lead: not done'' after it. Voice is direct and calm, with a pause afterwards.'
-- id: s02
+- final: true
+  id: s02
   narration: 'Meet Matsya PM plus CRM: projects and sales pipeline, with an AI teammate called BRU.'
   plan:
-    animation: In the first second the task card from the hook sits at centre. On 'Matsya PM plus CRM' the product name is set very large and the card slides into a simplified product screen. On 'projects and sales pipeline' the screen splits into a task column and a lead pipeline. On 'BRU' a round accent marker labelled BRU arrives beside the card, which is the moment of the scene. It ends with the screen filled and the card highlighted.
-    camera_angle: eye level
-    composition: Product name across the top, product screen centred beneath, BRU marker at the card's right.
-    content: 'Matsya PM + CRM is Projects and Pipeline with an AI teammate, part of the Matsya platform. You manage tasks, track leads and run your team. BRU, the AI agent, actually completes the work you assign. The product page puts it as: not just a tool, a worker.'
-    continuity: The unfinished card from scene one becomes the first item inside the product. The screen with its card is left in place for the feature views.
-    movement: gentle pull back
-    progression: The card is absorbed into a product screen as the name lands. The BRU marker arrives last and stays beside the card.
-    prompt: A clean minimal project dashboard on a floating screen against off-white, one task card highlighted, a column of tasks beside a staged sales pipeline, a round blue assistant marker next to the card, flat bright light, navy and blue palette, no people.
-    purpose: Name the product and say what it is, answering the problem just raised.
-    shot_type: wide
-    sound: A whoosh as the screen builds, then a chime when the BRU marker arrives.
     title: Meet PM CRM
+    purpose: Name the product and say what it is, answering the problem just raised.
+    content: 'Matsya PM + CRM is Projects and Pipeline with an AI teammate, part of the Matsya platform. You manage tasks, track leads and run your team. BRU, the AI agent, actually completes the work you assign. The product page puts it as: not just a tool, a worker.'
+    animation: In the first second the task card from the hook sits at centre. On 'Matsya PM plus CRM' the product name is set very large and the card slides into a simplified product screen. On 'projects and sales pipeline' the screen splits into a task column and a lead pipeline. On 'BRU' a round accent marker labelled BRU arrives beside the card, which is the moment of the scene. It ends with the screen filled and the card highlighted.
+    continuity: The unfinished card from scene one becomes the first item inside the product. The screen with its card is left in place for the feature views.
+    progression: The card is absorbed into a product screen as the name lands. The BRU marker arrives last and stays beside the card.
+    camera_angle: eye level
+    shot_type: wide
+    composition: Product name across the top, product screen centred beneath, BRU marker at the card's right.
+    movement: gentle pull back
+    prompt: A clean minimal project dashboard on a floating screen against off-white, one task card highlighted, a column of tasks beside a staged sales pipeline, a round blue assistant marker next to the card, flat bright light, navy and blue palette, no people.
+    sound: A whoosh as the screen builds, then a chime when the BRU marker arrives.
     transition: The product screen stays and the view moves into its first features on a straight cut.
   visual:
     design:
+      template: title
       headline: Matsya PM + CRM
       subline: Projects & Pipeline, with an AI teammate
-      template: title
       code: film/s02.tsx
     prompt: Show 'Matsya PM + CRM' large, then 'Projects & Pipeline, with an AI teammate' below, with 'AI teammate' emphasised. Voice is bright and welcoming.
-- id: s03
+- final: true
+  id: s03
   narration: Create and prioritise tasks. Track every lead to close, plan your calendar, and log hours in timesheets.
   plan:
-    animation: In the first second the product screen shows the task card with a due date, priority tag and attachment clip. On 'Track every lead' the card travels along a status pipeline from 'First contact' to 'Close'. On 'calendar' the card drops onto a month view at its deadline. On 'timesheets' a weekly row of hour bars grows beside it, without any figures. The moment is the card moving unbroken through all four views, and it ends on the four headings with the card beside them.
-    camera_angle: eye level
-    composition: Feature names on the left third, the changing product view on the right two thirds.
-    content: 'Task Management: create, assign and prioritise, set due dates, add attachments and track progress. Lead and Pipeline: track leads from first contact to close with an activity log, status pipeline and source tracking, so follow-ups are not lost. Calendar and Events: schedule meetings, set reminders and plan sprints in month and day views, synced with task deadlines. Timesheets: log hours against tasks and projects, with weekly views, team reports and utilisation tracking.'
-    continuity: The same card and screen from scene two are reused, now moving through each feature. It leaves the card at the left edge, ready to join the team view.
-    movement: steady sideways travel
-    progression: The view changes from task detail to pipeline to calendar to hours as each is spoken. All four names remain listed at the end.
-    prompt: A minimal software screen shown in sequence as a task card, a staged sales pipeline, a month calendar and weekly hour bars, one highlighted card moving between them, off-white background, blue accent, navy details, flat bright light, no people.
-    purpose: Show the features that run day-to-day work and sales follow-ups.
-    shot_type: medium
-    sound: A whoosh as the screen starts moving, with a light click as each feature lands.
     title: Tasks And Leads
+    purpose: Show the features that run day-to-day work and sales follow-ups.
+    content: 'Task Management: create, assign and prioritise, set due dates, add attachments and track progress. Lead and Pipeline: track leads from first contact to close with an activity log, status pipeline and source tracking, so follow-ups are not lost. Calendar and Events: schedule meetings, set reminders and plan sprints in month and day views, synced with task deadlines. Timesheets: log hours against tasks and projects, with weekly views, team reports and utilisation tracking.'
+    animation: In the first second the product screen shows the task card with a due date, priority tag and attachment clip. On 'Track every lead' the card travels along a status pipeline from 'First contact' to 'Close'. On 'calendar' the card drops onto a month view at its deadline. On 'timesheets' a weekly row of hour bars grows beside it, without any figures. The moment is the card moving unbroken through all four views, and it ends on the four headings with the card beside them.
+    continuity: The same card and screen from scene two are reused, now moving through each feature. It leaves the card at the left edge, ready to join the team view.
+    progression: The view changes from task detail to pipeline to calendar to hours as each is spoken. All four names remain listed at the end.
+    camera_angle: eye level
+    shot_type: medium
+    composition: Feature names on the left third, the changing product view on the right two thirds.
+    movement: steady sideways travel
+    prompt: A minimal software screen shown in sequence as a task card, a staged sales pipeline, a month calendar and weekly hour bars, one highlighted card moving between them, off-white background, blue accent, navy details, flat bright light, no people.
+    sound: A whoosh as the screen starts moving, with a light click as each feature lands.
     transition: The card slides on into the team view across a straight cut.
   visual:
     design:
+      template: bullets
       heading: Run work and sales
       items:
       - 'Tasks: assign, prioritise'
       - 'Leads: contact to close'
       - 'Calendar: synced with deadlines'
       - 'Timesheets: hours and utilisation'
-      template: bullets
       code: film/s03.tsx
     prompt: 'Show the heading ''Run work and sales'', then reveal ''Tasks: assign, prioritise'', ''Leads: contact to close'', ''Calendar: synced with deadlines'' and ''Timesheets: hours and utilisation'' one by one with the voice. Pace is brisk and even.'
-- id: s04
+- final: true
+  id: s04
   narration: Workspaces, documents and decisions keep your team in one place.
   plan:
-    animation: In the first second the card lands inside a box labelled as a workspace. On 'documents' file sheets fan out beside it. On 'decisions' a small vote panel appears and fills to a tick, without numbers. On 'one place' everything draws together into a single workspace, which is the moment. It ends with the card lifted forward and its assignee field empty.
-    camera_angle: slightly high angle
-    composition: Workspace frame centred with documents at left, decision panel at right and the card in the middle.
-    content: Workspaces organise by team, project or client, each with its own tasks, leads, documents and members with role-based access. Documents hold articles and files. Decisions let you propose, gather votes and reach consensus, tracking what was decided, when and by whom. No more lost message threads.
-    continuity: The card arrives from the feature run and sits among the team's tools. Its empty assignee field is what the next scene fills.
-    movement: slow push in
-    progression: Documents and a decision gather around the card inside one workspace. The card then lifts forward, waiting to be assigned.
-    prompt: A tidy digital workspace on an off-white surface with blank document sheets, a simple voting panel and one highlighted task card in the centre, blue accent, navy details, soft flat light, minimal 3D layers, no people.
-    purpose: Complete the picture of the product and turn the story towards who does the work.
-    shot_type: wide
-    sound: Soft clicks as items gather, then a gentle rise as the card lifts forward.
     title: Team In Sync
+    purpose: Complete the picture of the product and turn the story towards who does the work.
+    content: Workspaces organise by team, project or client, each with its own tasks, leads, documents and members with role-based access. Documents hold articles and files. Decisions let you propose, gather votes and reach consensus, tracking what was decided, when and by whom. No more lost message threads.
+    animation: In the first second the card lands inside a box labelled as a workspace. On 'documents' file sheets fan out beside it. On 'decisions' a small vote panel appears and fills to a tick, without numbers. On 'one place' everything draws together into a single workspace, which is the moment. It ends with the card lifted forward and its assignee field empty.
+    continuity: The card arrives from the feature run and sits among the team's tools. Its empty assignee field is what the next scene fills.
+    progression: Documents and a decision gather around the card inside one workspace. The card then lifts forward, waiting to be assigned.
+    camera_angle: slightly high angle
+    shot_type: wide
+    composition: Workspace frame centred with documents at left, decision panel at right and the card in the middle.
+    movement: slow push in
+    prompt: A tidy digital workspace on an off-white surface with blank document sheets, a simple voting panel and one highlighted task card in the centre, blue accent, navy details, soft flat light, minimal 3D layers, no people.
+    sound: Soft clicks as items gather, then a gentle rise as the card lifts forward.
     transition: A straight cut keeps the lifted card at centre for the handover to BRU.
   visual:
     design:
+      template: bullets
       heading: One workspace
       items:
       - Workspaces with role-based access
       - Documents and files
       - Decisions with votes
-      template: bullets
       code: film/s04.tsx
     prompt: Show the heading 'One workspace', then 'Workspaces with role-based access', 'Documents and files' and 'Decisions with votes' one by one. Voice is relaxed, slowing slightly at the end.
 - id: s05
   narration: Now assign a task to BRU in plain words. It picks from over 50 skills, does the work, and posts the result on the task. You review and approve.
   plan:
-    animation: 'In the first second the lifted card is on a product screen with a pointer over its empty assignee field. On ''assign'' the pointer picks BRU and a plain-language brief types in: ''Research this lead and draft a follow-up email''. On ''over 50 skills'' a huge ''50+'' appears with the words Research, Write, Email and Build, and some light up. On ''posts the result'' a result block unfolds on the card. On ''approve'' the pointer presses Approve and the tick draws itself, the moment of the film, then notification tags DM, Email and Telegram pop out.'
-    camera_angle: eye level
-    composition: The task card large at centre, steps counted along the left, BRU marker at upper right.
-    content: 'Step 1: you assign a task to BRU in plain language. Step 2: BRU reads the brief, picks from 50+ skills such as research, write, email and build, and starts working. Step 3: the result is posted back to the task, and you review and approve. Step 4: you get notified by DM, email or Telegram. The product page says: you create the task, I do the task, that''s the deal.'
-    continuity: The unassigned card from scene four is given to the BRU marker first seen in scene two. It leaves the card ticked at centre for the closing scene.
-    movement: slow push in, then hold on the approval
-    progression: The card is assigned, worked on and returned with a result. It ends approved and ticked, with three notification tags beside it.
-    prompt: Close view of a minimal task screen where a pointer assigns a card to a round blue AI assistant marker, small skill tiles lighting up, a result panel unfolding on the card and a tick appearing, off-white background, blue and navy, crisp flat light, no people.
-    purpose: 'Deliver the main proof: assigning a task to BRU gets the work done.'
-    shot_type: close-up
-    sound: A click as the task is assigned, then a bright ding when the approval tick lands.
     title: BRU Does It
+    purpose: 'Deliver the main proof: assigning a task to BRU gets the work done.'
+    content: 'Step 1: you assign a task to BRU in plain language. Step 2: BRU reads the brief, picks from 50+ skills such as research, write, email and build, and starts working. Step 3: the result is posted back to the task, and you review and approve. Step 4: you get notified by DM, email or Telegram. The product page says: you create the task, I do the task, that''s the deal.'
+    animation: 'In the first second the lifted card is on a product screen with a pointer over its empty assignee field. On ''assign'' the pointer picks BRU and a plain-language brief types in: ''Research this lead and draft a follow-up email''. On ''over 50 skills'' a huge ''50+'' appears with the words Research, Write, Email and Build, and some light up. On ''posts the result'' a result block unfolds on the card. On ''approve'' the pointer presses Approve and the tick draws itself, the moment of the film, then notification tags DM, Email and Telegram pop out.'
+    continuity: The unassigned card from scene four is given to the BRU marker first seen in scene two. It leaves the card ticked at centre for the closing scene.
+    progression: The card is assigned, worked on and returned with a result. It ends approved and ticked, with three notification tags beside it.
+    camera_angle: eye level
+    shot_type: close-up
+    composition: The task card large at centre, steps counted along the left, BRU marker at upper right.
+    movement: slow push in, then hold on the approval
+    prompt: Close view of a minimal task screen where a pointer assigns a card to a round blue AI assistant marker, small skill tiles lighting up, a result panel unfolding on the card and a tick appearing, off-white background, blue and navy, crisp flat light, no people.
+    sound: A click as the task is assigned, then a bright ding when the approval tick lands.
     transition: The ticked card holds at centre across a straight cut.
   visual:
     design:
+      template: bullets
       heading: Assign it to BRU
       items:
       - Tell it in plain language
@@ -141,42 +150,92 @@ scenes:
       - Result posted to the task
       - You review and approve
       - 'Notified: DM, email, Telegram'
-      template: bullets
       code: film/s05.tsx
     prompt: 'Show the heading ''Assign it to BRU'', then ''Tell it in plain language'', ''BRU picks from 50+ skills'', ''Result posted to the task'', ''You review and approve'' and ''Notified: DM, email, Telegram'' one by one, with ''50+'' emphasised. Voice lifts with energy and slows on the approval.'
-- id: s06
+  final: true
+- final: true
+  id: s06
   narration: Stop managing tasks. Start completing them. Get started free at matsyaai.com.
   plan:
-    animation: In the first second the ticked card from the demonstration sits at centre. On 'Stop managing' the word 'Managing' is set huge, and on 'completing' it changes into 'Completing' as the tick passes across it. This change is the moment. On 'matsyaai.com' the address settles large with 'Free tier, no credit card required' beneath. It ends on the address, the Matsya name, the tagline and the small ticked card, all holding.
-    camera_angle: eye level
-    composition: Headline centred, address below it, small ticked card above.
-    content: Stop managing tasks and start completing them. There is a free tier and no credit card is required. Get started free at matsyaai.com. Matsya's tagline is 'Your Business on Auto mode.'
-    continuity: The card that began unfinished is now ticked and rests beside the Matsya name. This resolves the film's idea and nothing further moves.
-    movement: static
-    progression: The closing line transforms from managing to completing. The address and free offer then settle and stay.
-    prompt: A single task card with a completed blue tick resting calmly on a spacious off-white background, soft flat light, navy and blue accents, minimal matte style, generous empty space, no people.
-    purpose: Leave one memorable line and a clear action.
-    shot_type: medium
-    sound: A soft whoosh as the line changes, then a chime when the web address lands.
     title: Start Free Today
+    purpose: Leave one memorable line and a clear action.
+    content: Stop managing tasks and start completing them. There is a free tier and no credit card is required. Get started free at matsyaai.com. Matsya's tagline is 'Your Business on Auto mode.'
+    animation: In the first second the ticked card from the demonstration sits at centre. On 'Stop managing' the word 'Managing' is set huge, and on 'completing' it changes into 'Completing' as the tick passes across it. This change is the moment. On 'matsyaai.com' the address settles large with 'Free tier, no credit card required' beneath. It ends on the address, the Matsya name, the tagline and the small ticked card, all holding.
+    continuity: The card that began unfinished is now ticked and rests beside the Matsya name. This resolves the film's idea and nothing further moves.
+    progression: The closing line transforms from managing to completing. The address and free offer then settle and stay.
+    camera_angle: eye level
+    shot_type: medium
+    composition: Headline centred, address below it, small ticked card above.
+    movement: static
+    prompt: A single task card with a completed blue tick resting calmly on a spacious off-white background, soft flat light, navy and blue accents, minimal matte style, generous empty space, no people.
+    sound: A soft whoosh as the line changes, then a chime when the web address lands.
     transition: The video ends holding on the address and the ticked card as the music resolves.
   visual:
     design:
+      template: title
       headline: Start completing tasks
       subline: Get started free at matsyaai.com
-      template: title
       code: film/s06.tsx
     prompt: Show 'Start completing tasks' large with 'completing' in the accent colour, then 'Get started free at matsyaai.com'. Voice is assured and unhurried.
 schema_version: 1
 script:
+  overview:
+    objective: 'Present Matsya PM + CRM, Projects and Pipeline: what it is, what it includes, and how its AI agent BRU completes the tasks assigned to it.'
+    audience: Founders, business owners and team leads who run projects and sales follow-ups.
+    category: Product explainer that ends in an invitation to start free.
+    platform: A 16:9 presentation video for the product page, YouTube and sales presentations.
+  creative:
+    concept: 'One task card travels through the whole film: it starts as a task stuck unfinished on a list, moves through the product, is handed to BRU and ends ticked as done.'
+    theme: From managing work to getting work completed.
+    storytelling: Problem, product, features, then a step-by-step demonstration of one task being done by BRU, then the invitation.
+    mood: Confident, clear and optimistic.
+  messaging:
+    pain_points: Tasks sit in lists, follow-ups get lost and decisions disappear into long message threads.
+    key_message: Matsya PM + CRM helps you organise work and execute it, because BRU does the tasks you assign.
+    talking_points: Tasks, leads and pipeline, calendar, timesheets, workspaces, documents, decisions and notifications in one place; BRU picks from 50+ skills, posts the result on the task and you review and approve.
+    cta: Get started free at matsyaai.com.
+  story:
+    hook: Your task list is not doing any work.
+    beginning: Matsya PM + CRM is introduced as projects and pipeline with an AI teammate.
+    middle: 'The features are shown in two groups: running work and sales, then running the team.'
+    climax: A task is assigned to BRU, which picks the skills, does the work and posts the result for approval.
+    ending: The task card is approved, ticked and the owner is notified.
+    conclusion: 'Stop managing tasks, start completing them: get started free at matsyaai.com.'
+  style:
+    video_style: Clean motion design with very large bold type and a simplified product screen driven by a pointer.
+    palette: 'Page #FAFAFA, accent #4080C0 and text #1A1A2E, used exactly.'
+    lighting: Flat, bright and even, with only a very soft shadow under the task card.
+    camera: Slow, purposeful pushes and sideways travels that follow the task card.
+    textures: Smooth matte surfaces, thin rules and generous empty space.
+    references: Modern software launch films with Inter-style geometric type and bold tight headlines.
   audio:
-    ambience: None beyond a few soft interface sounds.
-    bpm: 104 beats per minute.
     genre: Corporate and optimistic.
-    instruments: Soft synth pads, muted plucks, light percussion and a warm bass.
     mood: Bright, forward-moving and assured.
+    bpm: 104 beats per minute.
+    instruments: Soft synth pads, muted plucks, light percussion and a warm bass.
     progression: Starts sparse on the hook, gains rhythm through the features, lifts when BRU takes the task and resolves calmly on the call to action.
+    ambience: None beyond a few soft interface sounds.
     transitions: Short soft whooshes as the task card carries one scene into the next.
+  voiceover:
+    voice: Clear, friendly presenter.
+    gender: Female.
+    age: Around thirty.
+    accent: English (India).
+    delivery: Confident, plain-spoken and warm, with a little lift when BRU starts working.
+    pacing: Moderate and unhurried, with a short pause after the hook.
+  consistency:
+    characters: No people are shown; BRU appears only as its name on a round accent-coloured marker.
+    products: Matsya PM + CRM, shown as one simplified screen with the same layout and colours throughout.
+    locations: 'A plain #FAFAFA stage.'
+    props: The single task card, a pointer, a status pipeline and the BRU marker.
+    logos: The name Matsya set in bold type; a supplied logo may be placed on the last scene.
+  editing:
+    cuts: Straight cuts, with the task card holding its position or direction across each cut.
+    pacing: A quick hook, a steady feature run, a longer BRU demonstration and a short plain ending.
+    effects: Cards sliding, words setting large, a pipeline marker moving and a tick drawing itself.
+    overlays: Burned-in words only where the scene design calls for them.
+    typography: Inter-style geometric sans-serif with bold tight headlines and regular-weight labels.
+    continuity: The same task card and accent colour appear in every scene and change state as the story advances.
   checklist:
   - 'Continuity: the same task card is visible or carried over in all six scenes and ends ticked as done.'
   - 'Audio: the female voice is clear above the music, and BRU is spoken as one word, Broo.'
@@ -184,55 +243,6 @@ script:
   - 'Spelling: check ''Matsya'', ''PM + CRM'', ''BRU'', ''Timesheets'', ''Workspaces'' and ''matsyaai.com''.'
   - 'Continuity: the four BRU steps appear in order: assign, pick skills and work, post result for approval, notify.'
   - 'Resolution: the export is 16:9 at 1920x1080 with all small labels readable.'
-  consistency:
-    characters: No people are shown; BRU appears only as its name on a round accent-coloured marker.
-    locations: 'A plain #FAFAFA stage.'
-    logos: The name Matsya set in bold type; a supplied logo may be placed on the last scene.
-    products: Matsya PM + CRM, shown as one simplified screen with the same layout and colours throughout.
-    props: The single task card, a pointer, a status pipeline and the BRU marker.
-  creative:
-    concept: 'One task card travels through the whole film: it starts as a task stuck unfinished on a list, moves through the product, is handed to BRU and ends ticked as done.'
-    mood: Confident, clear and optimistic.
-    storytelling: Problem, product, features, then a step-by-step demonstration of one task being done by BRU, then the invitation.
-    theme: From managing work to getting work completed.
-  editing:
-    continuity: The same task card and accent colour appear in every scene and change state as the story advances.
-    cuts: Straight cuts, with the task card holding its position or direction across each cut.
-    effects: Cards sliding, words setting large, a pipeline marker moving and a tick drawing itself.
-    overlays: Burned-in words only where the scene design calls for them.
-    pacing: A quick hook, a steady feature run, a longer BRU demonstration and a short plain ending.
-    typography: Inter-style geometric sans-serif with bold tight headlines and regular-weight labels.
-  messaging:
-    cta: Get started free at matsyaai.com.
-    key_message: Matsya PM + CRM helps you organise work and execute it, because BRU does the tasks you assign.
-    pain_points: Tasks sit in lists, follow-ups get lost and decisions disappear into long message threads.
-    talking_points: Tasks, leads and pipeline, calendar, timesheets, workspaces, documents, decisions and notifications in one place; BRU picks from 50+ skills, posts the result on the task and you review and approve.
-  overview:
-    audience: Founders, business owners and team leads who run projects and sales follow-ups.
-    category: Product explainer that ends in an invitation to start free.
-    objective: 'Present Matsya PM + CRM, Projects and Pipeline: what it is, what it includes, and how its AI agent BRU completes the tasks assigned to it.'
-    platform: A 16:9 presentation video for the product page, YouTube and sales presentations.
-  story:
-    beginning: Matsya PM + CRM is introduced as projects and pipeline with an AI teammate.
-    climax: A task is assigned to BRU, which picks the skills, does the work and posts the result for approval.
-    conclusion: 'Stop managing tasks, start completing them: get started free at matsyaai.com.'
-    ending: The task card is approved, ticked and the owner is notified.
-    hook: Your task list is not doing any work.
-    middle: 'The features are shown in two groups: running work and sales, then running the team.'
-  style:
-    camera: Slow, purposeful pushes and sideways travels that follow the task card.
-    lighting: Flat, bright and even, with only a very soft shadow under the task card.
-    palette: 'Page #FAFAFA, accent #4080C0 and text #1A1A2E, used exactly.'
-    references: Modern software launch films with Inter-style geometric type and bold tight headlines.
-    textures: Smooth matte surfaces, thin rules and generous empty space.
-    video_style: Clean motion design with very large bold type and a simplified product screen driven by a pointer.
-  voiceover:
-    accent: English (India).
-    age: Around thirty.
-    delivery: Confident, plain-spoken and warm, with a little lift when BRU starts working.
-    gender: Female.
-    pacing: Moderate and unhurried, with a short pause after the hook.
-    voice: Clear, friendly presenter.
 sound_effects: true
 title: 'Matsya PM + CRM: Assign It, Done'
 version: 1
@@ -241,5 +251,5 @@ voice:
   params:
     speaker: af_heart
   provider: kokoro
-music:
-  file: assets/music-studio-corporate.wav
+whatsapp_formats:
+- 16x9

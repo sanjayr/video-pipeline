@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react"
 import { BookOpen, ChevronDown, SquarePlay, Clapperboard, DatabaseBackup, Film, FolderOpen, Home as HomeIcon, Images, LayoutPanelLeft, LoaderCircle, LogOut, type LucideIcon, Mic, Moon, Palette, PanelLeftClose, PanelLeftOpen, Play, Plus, Search, Send, Settings as SettingsIcon, Sun, TriangleAlert, Wand2, Workflow } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
@@ -7,23 +7,25 @@ import { STUDIO } from "@/lib/api"
 import { go, StudioProvider, useStudio, type Route } from "@/lib/studio"
 import { useRemembered, useTheme, type Theme } from "@/lib/theme"
 import { cn } from "@/lib/utils"
-import { Brands } from "@/pages/Brands"
 import { Dashboard } from "@/pages/Dashboard"
-import { Editor } from "@/pages/Editor"
-import { Exports } from "@/pages/Exports"
-import { Guide } from "@/pages/Guide"
-import { Samples } from "@/pages/Samples"
-import { SceneStudio } from "@/pages/SceneStudio"
-import { Storyboard } from "@/pages/Storyboard"
-import { VideoEditor } from "@/pages/VideoEditor"
-import { VoiceStudio } from "@/pages/VoiceStudio"
-import { Automations } from "@/pages/Automations"
-import { Backups } from "@/pages/Backups"
-import { Make } from "@/pages/Make"
-import { MediaLibrary } from "@/pages/MediaLibrary"
-import { Start } from "@/pages/Start"
-import { Projects } from "@/pages/Projects"
-import { Settings } from "@/pages/Settings"
+
+// Each page loads when it is first opened, so the first screen is quick.
+const Brands = lazy(() => import("@/pages/Brands").then((module) => ({ default: module.Brands })))
+const Editor = lazy(() => import("@/pages/Editor").then((module) => ({ default: module.Editor })))
+const Exports = lazy(() => import("@/pages/Exports").then((module) => ({ default: module.Exports })))
+const Guide = lazy(() => import("@/pages/Guide").then((module) => ({ default: module.Guide })))
+const Samples = lazy(() => import("@/pages/Samples").then((module) => ({ default: module.Samples })))
+const SceneStudio = lazy(() => import("@/pages/SceneStudio").then((module) => ({ default: module.SceneStudio })))
+const Storyboard = lazy(() => import("@/pages/Storyboard").then((module) => ({ default: module.Storyboard })))
+const VideoEditor = lazy(() => import("@/pages/VideoEditor").then((module) => ({ default: module.VideoEditor })))
+const VoiceStudio = lazy(() => import("@/pages/VoiceStudio").then((module) => ({ default: module.VoiceStudio })))
+const Automations = lazy(() => import("@/pages/Automations").then((module) => ({ default: module.Automations })))
+const Backups = lazy(() => import("@/pages/Backups").then((module) => ({ default: module.Backups })))
+const Make = lazy(() => import("@/pages/Make").then((module) => ({ default: module.Make })))
+const MediaLibrary = lazy(() => import("@/pages/MediaLibrary").then((module) => ({ default: module.MediaLibrary })))
+const Start = lazy(() => import("@/pages/Start").then((module) => ({ default: module.Start })))
+const Projects = lazy(() => import("@/pages/Projects").then((module) => ({ default: module.Projects })))
+const Settings = lazy(() => import("@/pages/Settings").then((module) => ({ default: module.Settings })))
 
 interface NavItem {
   hash: string
@@ -58,7 +60,7 @@ const GUIDE: NavItem = { hash: "guide", label: "User Guide", icon: BookOpen }
 const SAMPLES: NavItem = { hash: "samples", label: "Samples", icon: SquarePlay }
 const ALL = [...WORK, ...STUDIOS, ...LIBRARY, ...MANAGE, SAMPLES, GUIDE, SETTINGS]
 
-const JOB_WORDS = { social: "Posting", build: "Building", animate: "Animating a scene of", footage: "Making footage for", clips: "Making clips for", images: "Making images for", characters: "Making characters for", voice: "Recording voice for", backup: "Backing up", "backup-check": "Checking the backup of", sync: "Saving to GitHub:", publish: "Publishing", verify: "Checking" }
+const JOB_WORDS = { quick: "Making the whole video", styles: "Drawing styles for", mockup: "Making the mockup of", social: "Posting", build: "Building", animate: "Animating a scene of", footage: "Making footage for", clips: "Making clips for", images: "Making images for", characters: "Making characters for", voice: "Recording voice for", backup: "Backing up", "backup-check": "Checking the backup of", sync: "Saving to GitHub:", publish: "Publishing", verify: "Checking" }
 
 /** Which menu line is lit for a page. */
 function activeHash(route: Route): string {
@@ -381,6 +383,14 @@ function Shell({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => 
 }
 
 function Page({ route }: { route: Route }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <PageContent route={route} />
+    </Suspense>
+  )
+}
+
+function PageContent({ route }: { route: Route }) {
   const tester = useStudio().state?.role === "tester"
   if (route.page === "editor") return <Editor key={route.name ?? "new"} name={route.name} openTab={route.tab} />
   if (route.page === "projects") return <Projects />

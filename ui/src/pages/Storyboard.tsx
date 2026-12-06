@@ -228,7 +228,7 @@ function Board({ name, wanted }: { name: string; wanted?: string }) {
               <Button variant={locked ? "outline" : "default"} className="w-full" onClick={() => setScene(scene.id, { approved: !locked })}>
                 {locked ? <LockOpen /> : <Lock />} {locked ? "Unlock scene" : "Approve and lock"}
               </Button>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Button variant="outline" onClick={duplicate}>
                   <Copy /> Duplicate
                 </Button>

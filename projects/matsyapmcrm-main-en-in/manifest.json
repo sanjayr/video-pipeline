@@ -51,13 +51,72 @@
       "text": "Stop managing tasks. Start completing them. Get started free at Matsya A I dot com."
     }
   ],
-  "clips": [],
-  "deliverables": [],
+  "clips": [
+    {
+      "scene": "s01",
+      "designed": "title",
+      "seconds": 2.4
+    },
+    {
+      "scene": "s02",
+      "designed": "title",
+      "seconds": 6.9
+    },
+    {
+      "scene": "s03",
+      "designed": "bullets",
+      "seconds": 6.9667
+    },
+    {
+      "scene": "s04",
+      "designed": "bullets",
+      "seconds": 4.2333
+    },
+    {
+      "scene": "s05",
+      "designed": "bullets",
+      "seconds": 9.3667
+    },
+    {
+      "scene": "s06",
+      "designed": "title",
+      "seconds": 6.0
+    }
+  ],
+  "deliverables": [
+    {
+      "format": "16x9",
+      "variant": "whatsapp",
+      "file": "renders/matsyapmcrm_main_v001_16x9_en-IN_720p_whatsapp.mp4",
+      "key": "38cce752136d1bb446df02691d8656e66deb75bed953949fbebad65f131e22b4",
+      "sha256": "47d68cb24b1e9ba9aa9f7ddc5f8826eadf15bf106b7d68e97bc84ce3b04d4301",
+      "bytes": 12722294,
+      "cached": false,
+      "qc": {
+        "passed": true,
+        "checks": {
+          "video_codec": "ok",
+          "profile": "ok",
+          "pixel_format": "ok",
+          "resolution": "ok",
+          "constant_frame_rate": "ok",
+          "audio": "ok",
+          "duration": "ok",
+          "faststart": "ok",
+          "loudness": "ok",
+          "no_b_frames": "ok",
+          "size": "ok"
+        }
+      }
+    }
+  ],
   "captions": {
     "cues": 9,
     "files": [
       "build/captions.srt",
-      "build/captions.vtt"
+      "build/captions.vtt",
+      "renders/matsyapmcrm_main_v001_en-IN.srt",
+      "renders/matsyapmcrm_main_v001_en-IN.vtt"
     ],
     "timed_from_speech": 6
   },
@@ -67,13 +126,99 @@
     "cached": true,
     "target_lufs": -14
   },
+  "estimate": {
+    "voice": {
+      "usd": 0,
+      "inr": 0
+    },
+    "picture": {
+      "usd": 0,
+      "inr": 0
+    },
+    "total": {
+      "usd": 0,
+      "inr": 0
+    }
+  },
+  "thumbnails": [
+    {
+      "number": 1,
+      "file": "renders/matsyapmcrm_main_v001_en-IN_thumb1.jpg",
+      "key": "014f04f6d314b322b74aeb8b44d983f9128c3a2753f19b9378ad993119881139",
+      "sha256": "39db36da5567baaf4903fd536c39dc18673c72825aa6452c321dba5455b566ca",
+      "bytes": 91573,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Matsya PM + CRM: Assign It, Done",
+      "cta": "matsyaai.com"
+    },
+    {
+      "number": 2,
+      "file": "renders/matsyapmcrm_main_v001_en-IN_thumb2.jpg",
+      "key": "7140de454eca721243b523e3b9c2d11e26eaec9477641348f64c16472ed21a12",
+      "sha256": "006af5826b04bd2106c9433dc7752fa581dfc5ab0259534ce90e12554a08f67d",
+      "bytes": 76571,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Get Started with Matsya",
+      "cta": "matsyaai.com"
+    },
+    {
+      "number": 3,
+      "file": "renders/matsyapmcrm_main_v001_en-IN_thumb3.jpg",
+      "key": "0ee2a951e8dedadd2b24499a5afb5a1f0a7181bcb5796e1ff032a8c3cbe976cb",
+      "sha256": "5764bf830d1c8cfa5b8cd2b80b23884e7bdc4684372f83132a6e16b28da11f86",
+      "bytes": 84874,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Your task list isn't doing any work",
+      "cta": "matsyaai.com"
+    },
+    {
+      "number": 4,
+      "file": "renders/matsyapmcrm_main_v001_en-IN_thumb4.jpg",
+      "key": "382585775a71eb7970642262c6f6f63f47025e6c953712ba348c7876933771d6",
+      "sha256": "3ac943b22feefaac684a1b893cb5a176a4b09955a387fa7888fd6814d417631c",
+      "bytes": 41560,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "One platform. Your business on Auto mode.",
+      "cta": "matsyaai.com"
+    },
+    {
+      "number": 5,
+      "file": "renders/matsyapmcrm_main_v001_en-IN_thumb5.jpg",
+      "key": "f6514e27592fece339da1b5643f16643e49d08bae22288b6871f0027875d189f",
+      "sha256": "b659fcaeb82346e1e8356775b8aaab2e86f555f0cb7cf789a8ac6898e6fda017",
+      "bytes": 102763,
+      "cached": true,
+      "size": [
+        1280,
+        720
+      ],
+      "headline": "Workspaces, documents and decisions keep your team in one…",
+      "cta": "matsyaai.com"
+    }
+  ],
   "run": {
-    "started": "2026-12-04T18:43:24+00:00",
+    "started": "2026-12-05T00:19:07+00:00",
     "pipeline": "0.1.0",
-    "commit": "c6a9d6b",
-    "stopped_after": "mix",
-    "cache_hits": 24,
-    "cache_misses": 0,
+    "commit": "e7aa6aa",
+    "stopped_after": "qc",
+    "cache_hits": 42,
+    "cache_misses": 1,
     "spent": {
       "usd": 0,
       "inr": 0

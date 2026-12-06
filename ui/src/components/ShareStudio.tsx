@@ -28,12 +28,15 @@ export function ShareStudio() {
   const { refresh } = useStudio()
 
   useEffect(() => {
-    void api.sharing().then(setSharing)
+    api.sharing().then(setSharing).catch(() => undefined)
   }, [])
   // The link takes a few seconds to arrive after sharing starts: keep looking until it is there.
   useEffect(() => {
     if (!sharing?.on || sharing.link || sharing.problem) return
-    const timer = window.setInterval(() => void api.sharing().then(setSharing), 2000)
+    const timer = window.setInterval(() => {
+      if (document.hidden) return // no need to look while the tab is in the background
+      api.sharing().then(setSharing).catch(() => undefined) // the next tick tries again
+    }, 2000)
     return () => window.clearInterval(timer)
   }, [sharing])
 

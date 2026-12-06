@@ -37,11 +37,10 @@
       ]
     },
     {
-      "title": "Write the script, or make it all",
-      "text": "Press Write the script to read and change it first. Or press Make the whole video and the studio does every step by itself.",
+      "title": "Write the script",
+      "text": "Press Write the script. You read and approve it, choose a style and approve a mockup before the video is made.",
       "shots": [
-        { "hash": "new", "focus": { "button": "Write the script" } },
-        { "hash": "new", "focus": { "button": "Make the whole video" }, "zoom": 1.4 }
+        { "hash": "new", "focus": { "button": "Write the script" } }
       ]
     },
     {

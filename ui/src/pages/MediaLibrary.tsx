@@ -265,7 +265,7 @@ export function MediaLibrary() {
               <dl className="mt-3 space-y-1.5 text-sm">
                 {(
                   [
-                    ["Kind", TYPE_NAME[open.type]],
+                    ["Type of file", TYPE_NAME[open.type]],
                     ["Video", open.title],
                     ["Version", `v${open.version} · ${languages[open.language] || open.language}`],
                     ["Model", [open.provider, open.model].filter(Boolean).join(" · ")],

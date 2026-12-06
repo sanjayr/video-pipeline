@@ -71,8 +71,9 @@ export function matchesBuild(now: Layout, built: BuiltTimeline | null): boolean 
 }
 
 /** 75.5 seconds at 30 frames a second reads 01:15:15 (minutes, seconds, frames). */
-export function timecode(seconds: number, fps: number): string {
-  const frame = Math.round(seconds * fps)
-  const two = (value: number) => String(value).padStart(2, "0")
-  return `${two(Math.floor(frame / fps / 60))}:${two(Math.floor(frame / fps) % 60)}:${two(frame % fps)}`
+/** A time as minutes and seconds, for people (no frames): 0:12, 1:05. `fps` is kept so callers need not change. */
+export function timecode(seconds: number, fps?: number): string {
+  void fps
+  const whole = Math.max(0, Math.round(seconds))
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`
 }

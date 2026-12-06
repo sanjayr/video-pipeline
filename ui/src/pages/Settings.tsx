@@ -61,7 +61,7 @@ export function Settings() {
             </TableBody>
           </Table>
           <p className="mt-4 text-sm text-muted-foreground">
-            Prices, sizes, loudness and backup folders are edited in{" "}
+            Prices, sizes, volume and backup folders are edited in{" "}
             <code className="rounded bg-muted px-1 py-0.5 text-foreground">D:\VideoPipeline\config\settings.yaml</code>.
           </p>
         </Panel>

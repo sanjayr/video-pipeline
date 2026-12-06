@@ -36,7 +36,7 @@ WORDS = ("amber", "birch", "cedar", "delta", "ember", "fjord", "grove", "harbor"
 # What a tester may never reach, whatever video it concerns.
 CLOSED = re.compile(r"^/(api/(social|backups|library|system|flow|dictionary|sharing|deleted)|oauth)(/|$)")
 # Things a tester may not do even to a tester's own video: [the last part of /api/projects/<name>/<this>].
-CLOSED_ACTIONS = {"post", "publish", "verify", "review", "footage", "images", "characters", "clips", "still", "resolve", "edited"}
+CLOSED_ACTIONS = {"post", "publish", "verify", "review", "footage", "images", "characters", "clips", "still", "resolve", "edited", "quick"}
 # Work that spends the owner's Claude allowance, and which daily limit it counts against.
 COUNTED = {"/api/write": "claude", "/api/describe": "claude", "/api/suggest": "claude", "/api/design": "claude",
            "/api/import-scenes": "claude", "/api/thumbnail-text": "claude", "/api/brands/suggest": "claude"}
